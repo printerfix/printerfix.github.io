@@ -7,6 +7,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>PrinterTool.Core</RootNamespace>
     <AssemblyName>PrinterTool.Core</AssemblyName>
+    <Version>1.0.1</Version>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 

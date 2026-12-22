@@ -10,7 +10,7 @@ elseif (-not [System.IO.Path]::IsPathRooted($Output)) { $Output = Join-Path $roo
 
 [xml]$projectXml = Get-Content -LiteralPath $project
 $version = @($projectXml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
-if ([string]::IsNullOrWhiteSpace($version)) { $version = "1.0.0" }
+if ([string]::IsNullOrWhiteSpace($version)) { $version = "1.0.1" }
 
 $appDir = Join-Path $Output "app"
 if (Test-Path -LiteralPath $appDir) { Remove-Item -LiteralPath $appDir -Recurse -Force }
