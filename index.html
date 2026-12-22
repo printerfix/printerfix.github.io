@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrinterTool — Fix one printer. Keep its network address.</title>
+<meta name="description" content="PrinterTool fixes one printer on Windows 10 and 11. It saves settings, installs a recent signed driver, and adds the printer again at the same address. Includes Wake on LAN, an IP scanner, and PDF export.">
+<meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1317" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PrinterTool — Fix one printer. Keep its network address.">
+<meta property="og:description" content="Save settings, install a recent signed driver, and add the printer again at the same address. For Windows 10 and 11 x64.">
+<meta property="og:url" content="https://printerfix.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23175d73'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M7 8V4h10v4'/%3E%3Crect x='3' y='8' width='18' height='9' rx='2'/%3E%3Cpath d='M7 14h10v6H7z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --wrap:1120px;
+  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,Menlo,monospace;
+  --bg:#f3f7f8; --surface:#ffffff; --surface-2:#f2f6f7;
+  --ink:#112127; --body:#3a4f57; --muted:#5e7077; --faint:#8698a0;
+  --line:#dbe4e6; --line-strong:#c3d0d4;
+  --accent:#175d73; --accent-2:#2c87a7; --accent-hover:#104b5e;
+  --accent-ink:#0f4a5c; --accent-soft:#e2eef2; --accent-line:#b9d5dd;
+  --primary:#175d73; --primary-hover:#104b5e; --primary-fg:#ffffff;
+  --green:#23704b; --green-soft:#e3f2ea; --green-ink:#1b6542;
+  --amber:#a86312; --amber-soft:#fbf1e2; --amber-ink:#8a5010; --amber-line:#ecd8b8;
+  --red:#a83b2f; --red-ink:#923327; --red-soft:#fbedeb;
+  --slate:#4f6874; --slate-soft:#e9f0f2;
+  --shadow-lg:0 34px 80px -34px rgba(12,38,48,.42),0 2px 6px rgba(12,38,48,.06);
+  --shadow-md:0 18px 40px -22px rgba(12,38,48,.32),0 1px 3px rgba(12,38,48,.05);
+  --shadow-sm:0 1px 2px rgba(12,38,48,.05);
+  --nav-bg:rgba(243,247,248,.82);
+  --ring:rgba(44,135,167,.38);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1317; --surface:#111d22; --surface-2:#16262d;
+    --ink:#ecf3f5; --body:#b4c5cb; --muted:#8ea3aa; --faint:#6f858d;
+    --line:#21343b; --line-strong:#31484f;
+    --accent:#56b9d4; --accent-2:#6fc9e0; --accent-hover:#7ad3e8;
+    --accent-ink:#9cdcee; --accent-soft:#122b35; --accent-line:#234854;
+    --primary:#1f7d97; --primary-hover:#2a90ad; --primary-fg:#ffffff;
+    --green:#5cc08b; --green-soft:#122a20; --green-ink:#7bd3a3;
+    --amber:#dfa357; --amber-soft:#2a2114; --amber-ink:#f0bd7b; --amber-line:#493a22;
+    --red:#e07a6c; --red-ink:#f0968a; --red-soft:#2d1a18;
+    --slate:#93a9b1; --slate-soft:#1a2b32;
+    --shadow-lg:0 34px 80px -34px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.35);
+    --shadow-md:0 18px 40px -22px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.3);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+    --nav-bg:rgba(11,19,23,.82);
+    --ring:rgba(86,185,212,.42);
+  }
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);font-size:16px;line-height:1.6;color:var(--ink);background-color:var(--bg);
+  background-image:radial-gradient(900px 520px at 88% -60px,var(--accent-soft),transparent 70%),radial-gradient(720px 460px at -8% 240px,var(--accent-soft),transparent 70%);
+  background-repeat:no-repeat;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+h1,h2,h3,p,ul,ol{margin-top:0}
+a{color:inherit}
+img,svg{display:block}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:8px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(18px,4vw,32px)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.skip{position:absolute;left:16px;top:-48px;z-index:100;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:9px 14px;font-weight:650;font-size:14px;text-decoration:none;box-shadow:var(--shadow-md)}
+.skip:focus{top:12px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+section[id],main[id]{scroll-margin-top:84px}
+
+/* Header */
+.top{position:sticky;top:0;z-index:50;background:var(--nav-bg);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.02em;font-size:1.06rem;flex:none}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#2585a0,#114a5c);color:#fff;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px -4px rgba(15,60,74,.55)}
+.mark .ic{width:19px;height:19px;stroke-width:1.9}
+.mark-sm{width:30px;height:30px;border-radius:9px}
+.mark-sm .ic{width:17px;height:17px}
+.nav{display:flex;align-items:center;gap:2px}
+.nav a{padding:8px 12px;border-radius:9px;font-size:.9rem;font-weight:600;color:var(--body);text-decoration:none;transition:background .15s,color .15s}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.top-cta{display:flex;align-items:center;gap:8px;flex:none}
+.icon-link{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;color:var(--body);text-decoration:none;transition:background .15s,color .15s}
+.icon-link:hover{background:var(--surface-2);color:var(--ink)}
+.ic-fill{fill:currentColor;stroke:none;width:19px;height:19px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid transparent;font:inherit;font-size:.94rem;font-weight:650;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+.btn .ic{width:18px;height:18px}
+.btn-lg{min-height:52px;padding:0 22px;font-size:.98rem;border-radius:13px}
+.btn-sm{min-height:38px;padding:0 13px;font-size:.86rem;border-radius:10px}
+.btn-primary{background:var(--primary);color:var(--primary-fg);box-shadow:0 12px 26px -14px rgba(23,93,115,.7),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);border-color:var(--line-strong);color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn-secondary:hover{background:var(--surface-2);border-color:var(--accent-line);transform:translateY(-1px)}
+
+/* Hero */
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(60px,7vw,88px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(32px,5vw,60px);align-items:center}
+.ver-pill{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-ink);font-size:.8rem;font-weight:650;letter-spacing:.01em}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px var(--accent-soft);flex:none}
+h1{margin:20px 0 0;font-size:clamp(2.5rem,5.2vw,4rem);line-height:1.03;letter-spacing:-.038em;font-weight:700}
+.grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:20px 0 0;max-width:50ch;font-size:clamp(1.02rem,1.35vw,1.13rem);line-height:1.62;color:var(--body)}
+.cta-row{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+.hero-points{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hero-points li{display:flex;align-items:center;gap:9px;font-size:.9rem;color:var(--muted)}
+.hero-points .ic{width:17px;height:17px;color:var(--green-ink);stroke-width:2.2}
+
+/* App preview */
+.shot-wrap{position:relative;padding-bottom:30px}
+.app-shot{position:relative;background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;box-shadow:var(--shadow-lg);font-size:12px;line-height:1.4;text-align:left}
+.shot-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:34px;padding:0 14px 0 16px;background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:17px 17px 0 0;color:var(--muted);font-size:11.5px}
+.shot-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot-dots{display:flex;gap:5px;flex:none}
+.shot-dots i{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
+.shot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 11px}
+.shot-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.shot-brand div{min-width:0}
+.shot-brand strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.shot-brand span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot-refresh{font-size:11px;font-weight:650;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:6px 10px;white-space:nowrap;flex:none}
+.shot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);border-top:1px solid var(--line);padding-bottom:26px}
+.shot-list{padding:10px 8px 12px 8px;border-right:1px solid var(--line);min-width:0}
+.shot-list-head{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:2px 8px 7px}
+.shot-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;padding:8px 8px;border-radius:9px;position:relative}
+.shot-row div{min-width:0}
+.shot-row strong{display:block;font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.shot-row .meta{display:block;font-size:9.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;color:var(--muted)}
+.shot-row .meta.amber{color:var(--amber-ink)}
+.shot-row .meta.green{color:var(--green-ink)}
+.shot-row .meta.slate{color:var(--slate)}
+.shot-row .meta.red{color:var(--red-ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.dot.amber{color:var(--amber)} .dot.green{color:var(--green)} .dot.slate{color:var(--slate)} .dot.red{color:var(--red)}
+.shot-row.is-sel{background:var(--accent-soft)}
+.shot-row.is-sel::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--accent)}
+.shot-detail{padding:13px 16px 15px;min-width:0;display:flex;flex-direction:column}
+.shot-kicker{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.shot-title{margin:4px 0 6px;font-size:16.5px;letter-spacing:-.02em;line-height:1.15;font-weight:700}
+.shot-detail p{margin:0 0 10px;font-size:10.6px;line-height:1.5;color:var(--body)}
+.shot-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.shot-steps li{display:flex;align-items:center;gap:7px;font-size:10.4px;color:var(--body)}
+.shot-steps b{width:16px;height:16px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:9px;font-weight:700;display:grid;place-items:center;flex:none}
+.shot-actions{margin-top:auto;display:flex;gap:7px}
+.shot-btn{font-size:11px;font-weight:650;padding:7px 12px;border-radius:8px;border:1px solid transparent;line-height:1.2}
+.shot-btn.p{background:var(--primary);color:#fff}
+.shot-btn.s{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.shot-chip{position:absolute;left:16px;right:16px;bottom:-26px;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line-strong);border-radius:13px;box-shadow:var(--shadow-md)}
+.chip-ic{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.chip-ic .ic{width:17px;height:17px}
+.shot-chip div{min-width:0}
+.shot-chip strong{display:block;font-size:11.5px;font-weight:650;line-height:1.3}
+.shot-chip span{display:block;font-size:10.3px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Sections */
+.section{padding:clamp(44px,6vw,76px) 0}
+.sec-head{max-width:680px;margin-bottom:clamp(24px,3.6vw,38px)}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 12px}
+.kicker::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--accent-2)}
+h2{margin:0;font-size:clamp(1.75rem,3.1vw,2.45rem);line-height:1.1;letter-spacing:-.03em;font-weight:700}
+.sec-sub{margin:12px 0 0;max-width:60ch;color:var(--muted);font-size:1rem;line-height:1.62}
+.tile{width:38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.tile .ic{width:19px;height:19px}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px 20px 22px;box-shadow:var(--shadow-sm);transition:border-color .18s,box-shadow .18s,transform .18s}
+.step:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.step-num{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.step h3{margin:0 0 6px;font-size:1.04rem;letter-spacing:-.015em;font-weight:700}
+.step p{margin:0;font-size:.9rem;line-height:1.58;color:var(--muted)}
+
+/* Feature bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;transition:border-color .18s,box-shadow .18s,transform .18s}
+.card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.card h3{margin:4px 0 0;font-size:1.08rem;letter-spacing:-.018em;font-weight:700;line-height:1.3}
+.card p{margin:0;font-size:.92rem;line-height:1.6;color:var(--body)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.chip{font-size:11.5px;font-weight:650;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tool-list{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.tool{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.tool-ic{width:34px;height:34px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-ink)}
+.tool-ic .ic{width:17px;height:17px}
+.tool strong{display:block;font-size:.93rem;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.tool span{display:block;font-size:.87rem;color:var(--muted);line-height:1.5;margin-top:1px}
+
+/* Download */
+.dl-panel{border-radius:24px;border:1px solid var(--accent-line);background:radial-gradient(760px 340px at 100% 0%,var(--accent-soft),transparent 72%),var(--surface);box-shadow:var(--shadow-md);overflow:hidden}
+.download-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.6vw,44px);padding:clamp(24px,3.8vw,42px);align-items:start}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+.tag{font-size:12px;font-weight:650;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--body);white-space:nowrap}
+.tag.ver{color:var(--accent-ink);background:var(--accent-soft);border-color:var(--accent-line)}
+.tag.warn{color:var(--amber-ink);background:var(--amber-soft);border-color:var(--amber-line)}
+.fine{margin:16px 0 0;font-size:.86rem;line-height:1.6;color:var(--muted)}
+.fine a{color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.install{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,2.8vw,26px);box-shadow:var(--shadow-sm)}
+.install h3{margin:0 0 16px;font-size:1.02rem;letter-spacing:-.015em;font-weight:700;display:flex;align-items:center;gap:9px}
+.install h3 .ic{width:18px;height:18px;color:var(--accent-ink)}
+.install ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:ins}
+.install li{counter-increment:ins;display:grid;grid-template-columns:25px minmax(0,1fr);gap:11px;font-size:.92rem;line-height:1.55;color:var(--body)}
+.install li::before{content:counter(ins);width:23px;height:23px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.break{overflow-wrap:anywhere}
+.note{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.55;margin-top:18px}
+.note .ic{width:17px;height:17px;margin-top:2px}
+.note.warn{background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber-ink)}
+.note.info{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink)}
+.note strong{font-weight:700}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--ink)}
+.note code{background:transparent;border-color:currentColor;color:inherit;opacity:.9}
+
+/* Demo and requirements */
+.split{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:14px;align-items:stretch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,28px);box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.panel h3{margin:0 0 8px;font-size:1.14rem;letter-spacing:-.02em;font-weight:700;display:flex;align-items:center;gap:10px}
+.panel h3 .ic{width:19px;height:19px;color:var(--accent-ink)}
+.panel > p{margin:0 0 4px;font-size:.93rem;line-height:1.6;color:var(--body)}
+.code-label{margin:16px 0 0;font-size:.84rem;font-weight:600;color:var(--muted)}
+pre.code{position:relative;margin:8px 0 0;padding:12px 62px 12px 14px;background:#0e1a1f;color:#e6eef0;border:1px solid #22343b;border-radius:12px;overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.65;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;font-family:var(--font);font-size:11px;font-weight:650;line-height:1.2;color:#cfe0e4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:5px 8px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.copy:hover{background:rgba(255,255,255,.14);color:#fff}
+.copy.ok{color:#8fe0b1;border-color:rgba(143,224,177,.45)}
+.checks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:.92rem;line-height:1.58;color:var(--body)}
+.checks .ic{width:18px;height:18px;margin-top:3px;color:var(--green-ink);stroke-width:2.2}
+.checks strong{color:var(--ink);font-weight:650}
+.panel .fine{margin-top:auto;padding-top:16px}
+
+/* Docs */
+.docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.doc{display:flex;flex-direction:column;gap:6px;padding:18px 18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:inherit;box-shadow:var(--shadow-sm);transition:border-color .18s,box-shadow .18s,transform .18s}
+.doc:hover{border-color:var(--accent-line);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.doc .k{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.doc strong{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.98rem;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.doc strong .ic{width:16px;height:16px;color:var(--faint);transition:transform .18s,color .18s}
+.doc:hover strong .ic{transform:translateX(3px);color:var(--accent-ink)}
+.doc span{font-size:.86rem;line-height:1.52;color:var(--muted)}
+
+/* Footer */
+.foot{margin-top:clamp(24px,4vw,48px);border-top:1px solid var(--line);background:var(--surface);padding:28px 0 34px}
+.foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+.foot-links a{font-size:.86rem;font-weight:600;color:var(--body);text-decoration:none;padding:4px 0}
+.foot-links a:hover{color:var(--accent-ink)}
+.foot-note{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+
+/* Motion */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .hero-copy > *{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+  .hero-copy > :nth-child(2){animation-delay:.06s}
+  .hero-copy > :nth-child(3){animation-delay:.12s}
+  .hero-copy > :nth-child(4){animation-delay:.18s}
+  .hero-copy > :nth-child(5){animation-delay:.24s}
+  .shot-wrap{animation:rise .7s .1s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* Responsive */
+@media (max-width:1060px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  .hero-copy{max-width:720px}
+  .lead{max-width:58ch}
+  .shot-wrap{max-width:720px;margin:0 auto;width:100%}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span2,.span3{grid-column:auto}
+  .span4{grid-column:span 2}
+  .download-grid{grid-template-columns:minmax(0,1fr)}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .docs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:880px){
+  .nav{display:none}
+}
+@media (max-width:660px){
+  .bento{grid-template-columns:minmax(0,1fr)}
+  .span2,.span3,.span4{grid-column:auto}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .docs{grid-template-columns:minmax(0,1fr)}
+  .shot-wrap{padding-bottom:0}
+  .shot-body{grid-template-columns:minmax(0,1fr)}
+  .shot-list{border-right:0;border-bottom:1px solid var(--line)}
+  .shot-chip{position:static;margin:12px;box-shadow:none}
+  .cta-row .btn{flex:1 1 auto}
+}
+@media (max-width:420px){
+  .top-in{gap:8px}
+  .brand{font-size:1rem}
+  .btn-sm{padding:0 11px}
+  .icon-link{width:34px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v6H7z"/><path d="M17 11h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M7.5 6.5a7 7 0 1 0 9 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13h5M10 17h5"/></symbol>
+  <symbol id="i-rollback" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 2 9"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M5 10a10 10 0 0 1 14 0"/><path d="M8.5 13.5a5 5 0 0 1 7 0"/><circle cx="12" cy="18" r="1"/><path d="m4 4 16 16"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="PrinterTool, back to top">
+      <span class="mark"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg></span>
+      <span>PrinterTool</span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="#demo">Demo</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <div class="top-cta">
+      <a class="icon-link" href="https://github.com/printerfix/printerfix.github.io" aria-label="Source code on GitHub" title="Source on GitHub"><svg class="ic ic-fill" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/printerfix/printerfix.github.io/releases"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Releases</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="ver-pill"><span class="pulse" aria-hidden="true"></span><span>v<span data-release-version>1.1.0</span> · Windows 10 &amp; 11 x64</span></span>
+        <h1>Fix one printer.<br><span class="grad">Keep its address.</span></h1>
+        <p class="lead">PrinterTool saves the printer's settings and old driver, removes the printer, installs a recent signed driver, and adds the printer again at the same network address. Plain words. One guided flow.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="https://github.com/printerfix/printerfix.github.io/releases/latest"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download latest release</a>
+          <a class="btn btn-secondary btn-lg" href="https://github.com/printerfix/printerfix.github.io/releases">All releases<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="hero-points">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Settings and old driver saved first</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed driver list, checked before removal</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Roll back to the saved printer if something is wrong</li>
+        </ul>
+      </div>
+
+      <div class="shot-wrap">
+        <div class="app-shot" aria-hidden="true">
+          <div class="shot-bar"><span>PrinterTool — Office Canon iR-ADV</span><span class="shot-dots"><i></i><i></i><i></i></span></div>
+          <div class="shot-head">
+            <div class="shot-brand">
+              <span class="mark"><svg class="ic"><use href="#i-printer"/></svg></span>
+              <div><strong>PrinterTool</strong><span>Fix one printer without changing its network address.</span></div>
+            </div>
+            <span class="shot-refresh">Refresh</span>
+          </div>
+          <div class="shot-body">
+            <div class="shot-list">
+              <div class="shot-list-head"><span>Printers</span><span>4 found</span></div>
+              <div class="shot-row is-sel"><span class="dot amber"></span><div><strong>Office Canon iR-ADV</strong><span class="meta amber">Needs attention · 192.168.1.40</span></div></div>
+              <div class="shot-row"><span class="dot green"></span><div><strong>Front HP LaserJet</strong><span class="meta green">Ready · 192.168.1.41</span></div></div>
+              <div class="shot-row"><span class="dot slate"></span><div><strong>Back Kyocera TASKalfa</strong><span class="meta slate">Offline · USB</span></div></div>
+              <div class="shot-row"><span class="dot red"></span><div><strong>Copy Room Brother MFC</strong><span class="meta red">Jobs stuck · 192.168.1.52</span></div></div>
+            </div>
+            <div class="shot-detail">
+              <span class="shot-kicker">Selected printer</span>
+              <div class="shot-title">Office Canon iR-ADV</div>
+              <p>Windows finds this printer at 192.168.1.40. PrinterTool installs a recent driver and adds the printer again at the same address.</p>
+              <ul class="shot-steps">
+                <li><b>1</b>Save settings and old driver</li>
+                <li><b>2</b>Check the new driver</li>
+                <li><b>3</b>Reinstall at 192.168.1.40</li>
+              </ul>
+              <div class="shot-actions"><span class="shot-btn p">Fix printer</span><span class="shot-btn s">Details</span></div>
+            </div>
+          </div>
+          <div class="shot-chip">
+            <span class="chip-ic"><svg class="ic"><use href="#i-search"/></svg></span>
+            <div><strong>Tools · Network scan</strong><span>192.168.1.0/24 → 11 devices, 8 printers · Export PDF</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">How it works</span>
+        <h2>Four steps, one guided flow.</h2>
+        <p class="sec-sub">PrinterTool takes a backup before it changes anything, checks the new driver before removal, and puts the printer back at the same network address.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-top"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg></span><span class="step-num">01</span></div>
+          <h3>Save</h3>
+          <p>Saves queue settings, port details, and the old driver before it changes anything.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="step-num">02</span></div>
+          <h3>Check</h3>
+          <p>Checks the download size, SHA-256 hash, INF model, and driver package signature.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg></span><span class="step-num">03</span></div>
+          <h3>Reinstall</h3>
+          <p>Removes the printer, installs the new driver, and adds the printer again at the same network address.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="step-num">04</span></div>
+          <h3>Test</h3>
+          <p>Puts the settings back and asks you to print a test page. Roll back is there if something is wrong.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Features</span>
+        <h2>Everything it does, in plain words.</h2>
+        <p class="sec-sub">Built for help desks: fix the printer, keep the settings, and give the same window a few network tools.</p>
+      </div>
+      <div class="bento">
+        <article class="card span2">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>
+          <h3>Plain status</h3>
+          <p>Lists installed printers with a plain status: <strong>Ready</strong>, <strong>Needs attention</strong>, <strong>Offline</strong>, or <strong>Jobs stuck</strong>. No technical words on the main screen; raw output stays behind Details.</p>
+        </article>
+        <article class="card span2">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <h3>Signed driver list</h3>
+          <p>HP Universal Print Driver, Kyocera KX Driver, and Brother Universal Printer Driver for PCL. Other models fall back to the saved driver, a driver folder you choose, or <strong>Remove only</strong>.</p>
+          <div class="chips"><span class="chip">HP</span><span class="chip">Kyocera</span><span class="chip">Brother</span></div>
+        </article>
+        <article class="card span2">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-rollback"/></svg></span>
+          <h3>Roll back</h3>
+          <p>Every change saves the old queue, port details, and driver first. If the new driver does not work, choose <strong>Roll back</strong> to restore the saved printer.</p>
+          <div class="chips"><span class="chip">Saved settings</span><span class="chip">Exported driver</span></div>
+        </article>
+
+        <article class="card span4">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
+          <h3>Tools page: Wake on LAN, IP scanner, PDF export</h3>
+          <p>A small network toolkit in the same window, next to Refresh. It does not touch the reinstall flow.</p>
+          <div class="tool-list">
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
+              <div><strong>Wake on LAN</strong><span>Send a wake packet to a printer. Pick a network printer to fill in its MAC address from Windows, or type the MAC address.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <div><strong>IP scanner</strong><span>Scan up to 1024 IPv4 addresses, such as 192.168.1.1-254 or 192.168.1.0/24. See devices, open printer ports, and matching printer queues.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <div><strong>PDF export</strong><span>Save the scan list as a PDF file. The PDF writer is built in; no third-party package is used.</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span2">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <h3>Multifunction printers</h3>
+          <p>Finds multifunction printers from HP, Canon, Kyocera, and Brother. Checks for an installed scanner, shows the result on the Check page, the Done page, and in Details, and names the vendor package when none is found.</p>
+          <div class="chips"><span class="chip">Print drivers only</span><span class="chip">HP</span><span class="chip">Canon</span><span class="chip">Kyocera</span><span class="chip">Brother</span></div>
+        </article>
+
+        <article class="card span3">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg></span>
+          <h3>Quiet and clear</h3>
+          <p>One WPF window, no browser and no extra runtime. PrinterTool opens no console window and starts its PowerShell helper hidden. Plain words on screen, raw command output behind Details.</p>
+          <div class="chips"><span class="chip">Windows 10 / 11</span><span class="chip">.NET 8</span><span class="chip">WPF</span></div>
+        </article>
+        <article class="card span3">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg></span>
+          <h3>Works offline</h3>
+          <p>Internet access is needed only when the selected driver must be downloaded. With no network, use the saved driver, a driver folder you choose, or <strong>Remove only</strong>.</p>
+          <div class="chips"><span class="chip">Saved driver</span><span class="chip">Driver folder</span><span class="chip">Remove only</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="dl-panel">
+        <div class="download-grid">
+          <div>
+            <span class="kicker">Download</span>
+            <h2>Get the latest release.</h2>
+            <p class="sec-sub">Releases live on GitHub. Open the latest release, download the zip, and unzip it. No installer and no account.</p>
+            <div class="meta-row">
+              <span class="tag ver">Version <span data-release-version>1.1.0</span></span>
+              <span class="tag">Windows x64</span>
+              <span class="tag">Self-contained .exe</span>
+              <span class="tag warn">Not code-signed yet</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn btn-primary btn-lg" href="https://github.com/printerfix/printerfix.github.io/releases/latest"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download latest release</a>
+              <a class="btn btn-secondary btn-lg" href="https://github.com/printerfix/printerfix.github.io/releases">All releases<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <p class="fine">Release files live only under GitHub Releases. They are not committed to this repository. <a href="https://github.com/printerfix/printerfix.github.io/blob/main/RELEASE_NOTES.md">Read the release notes</a>.</p>
+          </div>
+          <div class="install">
+            <h3><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Install in four steps</h3>
+            <ol>
+              <li><span class="break">Download <code data-release-file>PrinterTool-&lt;version&gt;-win-x64.zip</code> from Releases and unzip it.</span></li>
+              <li><span>Run <code>PrinterTool.exe</code>. Windows asks for administrator rights.</span></li>
+              <li><span>Keep the <code>catalog</code> and <code>third_party</code> folders next to <code>PrinterTool.exe</code>.</span></li>
+              <li><span>Check <code>SHA256SUMS.txt</code> if you want to verify the zip file. It lists the SHA-256 hash of the zip.</span></li>
+            </ol>
+            <div class="note warn"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><strong>SmartScreen warning:</strong> release builds are not code-signed yet, so Windows may show a warning.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Try it first</span>
+        <h2>Run the demo, or check what you need.</h2>
+        <p class="sec-sub">Demo mode uses sample printers and makes no changes to the PC. The release exe still asks for administrator rights.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg>Demo mode</h3>
+          <p>From the release exe, run:</p>
+          <pre class="code" tabindex="0"><code>PrinterTool.exe --demo</code></pre>
+          <p class="code-label">From a local SDK build, without elevation and with a hidden console:</p>
+          <pre class="code" tabindex="0"><code>Start-Process dotnet -ArgumentList 'src/PrinterTool.App/bin/Debug/net8.0-windows/PrinterTool.dll','--demo' -WindowStyle Hidden</code></pre>
+          <p class="fine"><code>PrinterTool.exe</code> is a Windows app and opens no console window. PrinterTool also starts its <code>powershell.exe</code> helper with a hidden window.</p>
+        </div>
+        <div class="panel">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Requirements</h3>
+          <ul class="checks">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Windows 10 22H2 or Windows 11, x64.</strong> Windows Server 2019/2022 x64 is also a target.</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Windows PowerShell 5.1,</strong> included with Windows.</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Internet access only when the selected driver must be downloaded.</strong></span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Administrator rights.</strong> Windows asks when <code>PrinterTool.exe</code> starts.</span></li>
+          </ul>
+          <div class="note info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><strong>Multifunction printers:</strong> PrinterTool installs print drivers only. It checks for an installed scanner and names the vendor scan package when none is found.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="docs">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Documentation</span>
+        <h2>Read the details.</h2>
+      </div>
+      <div class="docs">
+        <a class="doc" href="https://github.com/printerfix/printerfix.github.io/blob/main/README.md">
+          <span class="k">Guide</span>
+          <strong>README <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></strong>
+          <span>Install steps, demo mode, build and test commands.</span>
+        </a>
+        <a class="doc" href="https://github.com/printerfix/printerfix.github.io/blob/main/RELEASE_NOTES.md">
+          <span class="k">Changes</span>
+          <strong>Release notes <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></strong>
+          <span>What changed in each version, in short.</span>
+        </a>
+        <a class="doc" href="https://github.com/printerfix/printerfix.github.io/blob/main/IMPLEMENTATION_PLAN.md">
+          <span class="k">Design</span>
+          <strong>Implementation plan <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></strong>
+          <span>Product decisions, the fix flow, and honest limits.</span>
+        </a>
+        <a class="doc" href="https://github.com/printerfix/printerfix.github.io/blob/main/docs/test-matrix.md">
+          <span class="k">Checks</span>
+          <strong>Test matrix <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></strong>
+          <span>Test cases, results, and what was not tested.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="#top" aria-label="PrinterTool, back to top">
+        <span class="mark mark-sm"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg></span>
+        <span>PrinterTool</span>
+      </a>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/printerfix/printerfix.github.io/releases/latest">Latest release</a>
+        <a href="https://github.com/printerfix/printerfix.github.io/releases">All releases</a>
+        <a href="https://github.com/printerfix/printerfix.github.io/blob/main/RELEASE_NOTES.md">Release notes</a>
+        <a href="https://github.com/printerfix/printerfix.github.io">Source</a>
+      </nav>
+    </div>
+    <p class="foot-note"><span>PrinterTool installs print drivers only. Scanner drivers and software come from the vendor.</span><span>Windows 10 22H2 / 11 x64 · .NET 8 · WPF</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = 'printerfix/printerfix.github.io';
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (err) { reject(err); }
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('pre.code'), function (box) {
+    var code = box.querySelector('code');
+    if (!code) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy command');
+    btn.addEventListener('click', function () {
+      copyText(code.innerText).then(function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('ok');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1600);
+      }, function () {});
+    });
+    box.appendChild(btn);
+  });
+
+  if (!window.fetch) return;
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.tag_name) return;
+      var version = String(rel.tag_name).replace(/^v/i, '');
+      if (!/^[0-9A-Za-z._-]+$/.test(version)) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-release-version]'), function (el) { el.textContent = version; });
+      var zip = (rel.assets || []).filter(function (a) { return /^PrinterTool-.*-win-x64\.zip$/i.test(a.name); })[0];
+      var name = zip ? zip.name : 'PrinterTool-' + version + '-win-x64.zip';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-release-file]'), function (el) { el.textContent = name; });
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
