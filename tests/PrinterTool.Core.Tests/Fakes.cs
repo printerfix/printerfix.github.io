@@ -17,6 +17,8 @@ public sealed class FakePrintAdapter : IPrintManagementAdapter
     public string? UnsupportedConfigField { get; set; }
     public string? SpoolerQuarantineFolder { get; private set; }
     public bool ShareConflict { get; set; }
+    public List<ScanDeviceInfo> Scanners { get; set; } = new();
+    public bool ScannerCheckOk { get; set; } = true;
 
     public FakePrintAdapter(IEnumerable<PrinterQueue> queues)
     {
@@ -49,8 +51,9 @@ public sealed class FakePrintAdapter : IPrintManagementAdapter
 
     public Task<RawInventory> GetInventoryAsync(CancellationToken ct = default)
     {
-        var inv = new RawInventory();
+        var inv = new RawInventory { ScannerCheckOk = ScannerCheckOk };
         foreach (var q in Queues) inv.Queues.Add(q.CloneShallow());
+        inv.Scanners = Scanners.Select(s => s.Clone()).ToList();
         return Task.FromResult(inv);
     }
 

@@ -32,6 +32,11 @@ public sealed class PrintManagementAdapter : IPrintManagementAdapter
             if (string.IsNullOrWhiteSpace(r.Name)) continue;
             inv.Queues.Add(ToQueue(r));
         }
+        inv.Scanners = (dto.Scanners ?? new List<RawScanDto>())
+            .Where(s => !string.IsNullOrWhiteSpace(s.Name))
+            .Select(s => new ScanDeviceInfo { Name = s.Name!.Trim(), Status = (s.Status ?? "").Trim() })
+            .ToList();
+        inv.ScannerCheckOk = dto.ScannerCheckOk ?? false;
         return inv;
     }
 
@@ -297,7 +302,17 @@ public sealed class PrintManagementAdapter : IPrintManagementAdapter
         await OpAsync(new { action = "print-test", name = queueName }, ct).ConfigureAwait(false);
 
     // DTOs
-    private sealed class InventoryDto { public List<RawQueueDto>? Queues { get; set; } }
+    private sealed class InventoryDto
+    {
+        public List<RawQueueDto>? Queues { get; set; }
+        public List<RawScanDto>? Scanners { get; set; }
+        public bool? ScannerCheckOk { get; set; }
+    }
+    private sealed class RawScanDto
+    {
+        public string? Name { get; set; }
+        public string? Status { get; set; }
+    }
     private sealed class RawQueueDto
     {
         public string? Name { get; set; }

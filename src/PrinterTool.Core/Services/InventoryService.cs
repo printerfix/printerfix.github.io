@@ -32,6 +32,10 @@ public sealed class InventoryService : IInventoryService
             {
                 Classify(q);
                 q.CatalogMatch = _catalog.Match(q);
+                q.ScannerCheckOk = raw.ScannerCheckOk;
+                q.Scanners = raw.ScannerCheckOk
+                    ? ScannerSupport.Match(q, raw.Scanners)
+                    : new List<ScanDeviceInfo>();
                 await EvaluateAsync(q, _probe, ct).ConfigureAwait(false);
                 live.Add(q);
             }
@@ -126,6 +130,8 @@ public sealed class InventoryService : IInventoryService
 
         q.Wsd = q.Port.Wsd;
         DetectBrandAndModel(q);
+        // Shared connections use the scanner on the host PC; local scanner detection does not apply.
+        q.Multifunction = q.Connection != ConnectionKind.SharedFromAnotherPc && ScannerSupport.IsMultifunction(q);
         q.Driver.Old = q.Driver.DriverDate.HasValue && q.Driver.DriverDate.Value < new DateTime(2018, 1, 1);
         q.Driver.Generic = q.Driver.Generic || PrintManagementAdapter.IsGenericDriver(q.DriverName) || PrintManagementAdapter.IsGenericDriver(q.Driver.Manufacturer);
     }
@@ -136,10 +142,10 @@ public sealed class InventoryService : IInventoryService
         var brands = new (string Name, string Pattern)[]
         {
             ("HP", @"\bhp\b|hewlett[- ]packard|laserjet|officejet|pagewide|deskjet|envy"),
-            ("Canon", @"canon|imagerunner|pixma|imageclass|\blbp\b|selphy"),
+            ("Canon", @"canon|imagerunner|pixma|imageclass|maxify|i-?sensys|\blbp\b|selphy"),
             ("Kyocera", @"kyocera|taskalfa|ecosys"),
             ("Xerox", @"xerox|versalink|altalink|workcentre|phaser"),
-            ("Brother", @"brother|\bhl-|\bmfc-"),
+            ("Brother", @"brother|\bhl-|\bmfc-|\bdcp-"),
             ("Epson", @"epson|workforce|ecotank"),
             ("Ricoh", @"ricoh|imagistics|lanier|savin"),
             ("Lexmark", @"lexmark"),

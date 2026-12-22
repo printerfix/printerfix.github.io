@@ -4,7 +4,7 @@ This matrix comes from `IMPLEMENTATION_PLAN.md` section 8. Destructive cases run
 
 ## Status on this workstation (22 December 2026)
 
-- Automated Core tests: 53 xUnit tests pass with fake adapters (`eng/test.ps1`).
+- Automated Core tests: 105 xUnit tests pass with fake adapters (`eng/test.ps1`).
 - UI flows were checked in `--demo` mode with UI Automation. Demo mode uses in-memory adapters and makes no real changes.
 - Real printer cases are **not run**: this workstation has no physical Canon, HP, Kyocera, or Brother printer. Real backend paths that add, remove, or change queues were not run here.
 - The real app manifest requires administrator rights. No real `PrinterTool.exe` run was done on this workstation.
@@ -62,6 +62,8 @@ This matrix comes from `IMPLEMENTATION_PLAN.md` section 8. Destructive cases run
 
 Brother (not a plan matrix row): catalog entry `brother-universal-pcl-win-x64` was checked against the official package on 22 December 2026: HTTPS host, size 12,202,928 bytes, SHA-256, INF model `Brother Mono Universal Printer (PCL)`, required files present after 7za extraction, and Authenticode-valid `.cat` signed by Microsoft Windows Hardware Compatibility Publisher. A real `DriverFetchService` run downloaded, extracted, and verified the package. Catalog matching for all listed models and rejection of inkjet/colour/unlisted models, EXE extraction, and dotted/packed driver version comparison are covered by Core tests. A real driver install was not run.
 
+Scanner detection (not a destructive matrix row): `ScannerSupport` marks multifunction models for HP, Canon, Kyocera, and Brother from the model, queue name, and driver name, and excludes known print-only models (HP DeskJet 1112, OfficeJet Pro 8200 series, Canon PIXMA TS202, TR150, G1020, G5020). Core tests cover detection, matching of real Windows-style imaging device names (series names such as “HP LaserJet Pro MFP M428f/M429f”, “HP OfficeJet Pro 9010 series”, “Canon MF440 Series”, “Canon MF750C Series”, “Canon TS8300 series”, “Canon MB5400 series”, “Brother MFC-L2750DW series”), non-matching sibling models, vendor package hints, the inventory fields, the plan fields, the “could not check” case, and exclusion of shared connections. `inventory.ps1` reads `Win32_PnPEntity` class `Image`. A read-only run on this workstation returned `scanners: []` and `scannerCheckOk: true` (this PC has no imaging device). PrinterTool never installs, removes, or changes scanner drivers or software. A real scanner or multifunction printer was not tested.
+
 ## E. Failure and hardening
 
 | ID | Case | Result | Notes |
@@ -76,6 +78,8 @@ Brother (not a plan matrix row): catalog entry `brother-universal-pcl-win-x64` w
 ## Known limits
 
 - Real catalog includes HP, Kyocera, and Brother entries; Canon downloads need a reviewed, verified direct link before they can be added. The Brother entry is the Universal Printer Driver for PCL 1.10.1.0 for Brother’s listed monochrome PCL models. Brother inkjet, color-laser, and unlisted models fall back to the saved driver, manual driver folder, or Remove only.
+- PrinterTool installs print drivers only. Scanner drivers and scanner software stay outside the catalog and the INF flow. HP scan software (HP Universal Scan Software or HP Full Feature Software), Canon scan software (ScanGear MF with MF Scan Utility, ScanGear with IJ Scan Utility, or Network ScanGear), Kyocera TWAIN/WIA drivers with Quick Scan, and the Brother Full Driver & Software Package are vendor installers. The app shows when a scanner is found or missing and points to the vendor package; it does not install or remove scanner drivers or software.
+- Multifunction detection and scanner matching use model-name patterns and family-name rules, not a vendor device database. A model with an unusual name can be missed, and families not on the print-only exclusion list (for example some HP DeskJet, ENVY, or Canon PIXMA models) can get a scanner warning even when they cannot scan. “No matching scanner found” means no installed imaging device name matched; the scanner may still be present under an unknown name. If several devices match the same tokens, all of their names are shown.
 - Rollback does not delete the new driver package; it stays installed and unused, as the plan requires.
 - In demo mode, rolling back the Office Canon restores the queue, port, and settings, but shows the newer registered Canon driver version because the old and new packages share one driver name. The real backend has the same Windows name constraint for same-name driver packages.
 - Release signing, Inno Setup installer, and code-signing certificate are not done. `eng/publish.ps1` produces an unsigned self-contained build (`release/PrinterTool-<version>-win-x64.zip`) that `.github/workflows/release.yml` attaches to GitHub Releases. A published single-file exe was laid out and checked, but not run, because the manifest requires administrator rights.

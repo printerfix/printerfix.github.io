@@ -682,6 +682,17 @@ public partial class MainWindow
         };
         sections.Children.Add(DrawerSection("Driver", driverRows, null, false));
 
+        if (p.Multifunction)
+        {
+            var scannerFound = p.Scanners.Count > 0;
+            var scannerRows = new List<(string, string, bool)>
+            {
+                ("Status", scannerFound ? "Found" : (!p.ScannerCheckOk ? "Not checked" : "No match"), false),
+                ("Device", scannerFound ? string.Join(", ", p.Scanners.Select(ScannerDeviceLabel)) : (p.ScannerCheckOk ? "—" : "Scanner check did not run"), false)
+            };
+            sections.Children.Add(DrawerSection("Scanner", scannerRows, null, false));
+        }
+
         var printerRows = new List<(string, string, bool)>
         {
             ("Queue name", p.Name, false),

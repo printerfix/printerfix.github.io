@@ -555,6 +555,144 @@ public class CoreTests
         finally { Directory.Delete(root, true); }
     }
 
+    [Theory]
+    [InlineData("HP", "HP LaserJet Pro MFP M428fdw", true)]
+    [InlineData("HP", "HP LaserJet Pro M428fdw", true)]
+    [InlineData("HP", "HP OfficeJet Pro 9730e", true)]
+    [InlineData("HP", "HP PageWide Pro 477dw MFP", true)]
+    [InlineData("HP", "HP DeskJet 1112", false)]
+    [InlineData("HP", "HP OfficeJet Pro 8210", false)]
+    [InlineData("HP", "HP LaserJet Pro M404dn", false)]
+    [InlineData("HP", "HP LaserJet Enterprise M507dn", false)]
+    [InlineData("HP", "HP PageWide Pro 552dw", false)]
+    [InlineData("HP", "HP Color LaserJet Enterprise M554", false)]
+    [InlineData("Canon", "imageRUNNER ADVANCE C5235", true)]
+    [InlineData("Canon", "imageRUNNER 2630i", true)]
+    [InlineData("Canon", "imageCLASS MF445dw", true)]
+    [InlineData("Canon", "Color imageCLASS X MF1238", true)]
+    [InlineData("Canon", "i-SENSYS MF445dw", true)]
+    [InlineData("Canon", "MAXIFY MB5420", true)]
+    [InlineData("Canon", "MAXIFY GX7020", true)]
+    [InlineData("Canon", "PIXMA TS8320", true)]
+    [InlineData("Canon", "PIXMA TS202", false)]
+    [InlineData("Canon", "PIXMA TR150", false)]
+    [InlineData("Canon", "PIXMA G5020", false)]
+    [InlineData("Canon", "PIXMA G6020", true)]
+    [InlineData("Canon", "imageCLASS LBP236dw", false)]
+    [InlineData("Canon", "MAXIFY iB4120", false)]
+    [InlineData("Canon", "PIXMA iP8720", false)]
+    [InlineData("Canon", "i-SENSYS LBP236dw", false)]
+    [InlineData("Kyocera", "TASKalfa 3554ci", true)]
+    [InlineData("Kyocera", "ECOSYS M3860idn", true)]
+    [InlineData("Kyocera", "ECOSYS MA2100cfx", true)]
+    [InlineData("Kyocera", "ECOSYS P3150dn", false)]
+    [InlineData("Kyocera", "ECOSYS FS-2100DN", false)]
+    [InlineData("Brother", "MFC-L2750DW", true)]
+    [InlineData("Brother", "DCP-L2540DW", true)]
+    [InlineData("Brother", "HL-L2395DW", true)]
+    [InlineData("Brother", "HL-L2390DW", true)]
+    [InlineData("Brother", "HL-L3290CDW", true)]
+    [InlineData("Brother", "HL-L2370DW", false)]
+    [InlineData("Brother", "HL-L2350DW", false)]
+    [InlineData("Xerox", "Xerox VersaLink C405", false)]
+    [InlineData("Other", "Acme MFP 500", true)]
+    public void ScannerSupport_DetectsMultifunctionPrinters(string brand, string model, bool expected) =>
+        Assert.Equal(expected, ScannerSupport.IsMultifunction(brand, model, model));
+
+    [Fact]
+    public void ScannerSupport_MatchesInstalledScannersBySeriesName()
+    {
+        var devices = new List<ScanDeviceInfo>
+        {
+            new() { Name = "HP LaserJet Pro MFP M428f/M429f", Status = "OK" },
+            new() { Name = "HP OfficeJet Pro 9010 series", Status = "OK" },
+            new() { Name = "Canon MF440 Series", Status = "OK" },
+            new() { Name = "Canon MF750C Series", Status = "OK" },
+            new() { Name = "Canon TS8300 series _B9DA35000000", Status = "OK" },
+            new() { Name = "Canon MB5400 series", Status = "OK" },
+            new() { Name = "Canon imageRUNNER ADVANCE C5235", Status = "OK" },
+            new() { Name = "KYOCERA ECOSYS M3860idn", Status = "OK" },
+            new() { Name = "Brother MFC-L2750DW series", Status = "OK" },
+            new() { Name = "Brother HL-L2370DW series", Status = "OK" }
+        };
+        string? One(string brand, string model) => ScannerSupport.Match(brand, model, "Queue", null, devices).SingleOrDefault()?.Name;
+        Assert.Equal("HP LaserJet Pro MFP M428f/M429f", One("HP", "HP LaserJet Pro M428fdw"));
+        Assert.Equal("HP OfficeJet Pro 9010 series", One("HP", "HP OfficeJet Pro 9015"));
+        Assert.Equal("Canon MF440 Series", One("Canon", "imageCLASS MF445dw"));
+        Assert.Equal("Canon MF750C Series", One("Canon", "Color imageCLASS MF753Cdw"));
+        Assert.Equal("Canon TS8300 series _B9DA35000000", One("Canon", "PIXMA TS8320"));
+        Assert.Equal("Canon MB5400 series", One("Canon", "MAXIFY MB5420"));
+        Assert.Equal("Canon imageRUNNER ADVANCE C5235", One("Canon", "imageRUNNER ADVANCE C5235"));
+        Assert.Equal("KYOCERA ECOSYS M3860idn", One("Kyocera", "ECOSYS M3860idn"));
+        Assert.Equal("Brother MFC-L2750DW series", One("Brother", "MFC-L2750DW"));
+        Assert.Empty(ScannerSupport.Match("Brother", "MFC-L2710DW", "Queue", null, devices));
+        Assert.Empty(ScannerSupport.Match("Kyocera", "TASKalfa 3554ci", "Queue", null, devices));
+        Assert.Empty(ScannerSupport.Match("HP", "HP LaserJet Pro M404dn", "Queue", null, devices));
+        Assert.Empty(ScannerSupport.Match("Canon", "imageCLASS LBP236dw", "Queue", null, devices));
+    }
+
+    [Theory]
+    [InlineData("HP", "HP LaserJet Pro M428fdw", "To scan, install HP Full Feature Software or HP Scan Software.")]
+    [InlineData("Canon", "imageRUNNER ADVANCE C5235", "To scan, install Canon Network ScanGear.")]
+    [InlineData("Canon", "imageCLASS MF445dw", "To scan, install Canon MF Drivers with ScanGear MF and MF Scan Utility.")]
+    [InlineData("Canon", "PIXMA TS8320", "To scan, install the Canon IJ Scan Utility.")]
+    [InlineData("Canon", "MAXIFY MB5420", "To scan, install the Canon IJ Scan Utility.")]
+    [InlineData("Kyocera", "TASKalfa 3554ci", "To scan, install the Kyocera TWAIN/WIA driver and Quick Scan.")]
+    [InlineData("Brother", "MFC-L2750DW", "To scan, install the Brother Full Driver & Software Package.")]
+    [InlineData("Other", "Acme MFP 500", "To scan, install the full software package from the manufacturer.")]
+    public void ScannerSupport_ScanPackageHint_NamesVendorPackage(string brand, string model, string expected) =>
+        Assert.Equal(expected, ScannerSupport.ScanPackageHint(brand, model));
+
+    [Fact]
+    public void ScannerSupport_DetectsMultifunctionFromDriverName()
+    {
+        Assert.True(ScannerSupport.IsMultifunction("HP", "Front Office", "Front Office", "HP LaserJet MFP M428f PCL-6"));
+        Assert.False(ScannerSupport.IsMultifunction("HP", "HP DeskJet 1112", "Desk 1", "HP DeskJet 1110 series"));
+        Assert.False(ScannerSupport.IsMultifunction("Brother", "HL-L2370DW", "HL-L2370DW", "Brother HL-L2370DW series"));
+    }
+
+    [Fact]
+    public async Task Inventory_MarksMultifunctionPrintersAndMatchesScanners()
+    {
+        var dir = Fixtures.NewTempDir();
+        try
+        {
+            var canon = Fixtures.Hp("Office Canon iR-ADV");
+            canon.Brand = "Canon"; canon.Model = "imageCLASS MF445dw";
+            canon.DriverName = "Canon Generic Plus PCL6"; canon.Driver.Name = canon.DriverName; canon.Driver.Manufacturer = "Canon";
+            var hp = Fixtures.Hp();
+            var shared = Fixtures.ConnectionHp();
+            shared.Model = "HP Color LaserJet Pro MFP M479";
+            shared.DriverName = "HP Universal Print Driver PCL 6"; shared.Driver.Name = shared.DriverName;
+            var adapter = new FakePrintAdapter(new[] { canon, hp, shared });
+            adapter.Scanners.Add(new ScanDeviceInfo { Name = "Canon MF440 Series", Status = "OK" });
+            var pnputil = new FakePnputil();
+            var snapshots = new SnapshotService(pnputil, new NullLog(), Path.Combine(dir, "snapshots"));
+            var svc = new InventoryService(adapter, snapshots, new FakeProbe(), new FakeCatalog(), new NullLog());
+
+            var result = await svc.GetInventoryAsync();
+            var liveCanon = result.Printers.Single(p => p.Name == canon.Name);
+            Assert.True(liveCanon.Multifunction);
+            Assert.True(liveCanon.ScannerCheckOk);
+            Assert.Equal("Canon MF440 Series", Assert.Single(liveCanon.Scanners).Name);
+            var liveHp = result.Printers.Single(p => p.Name == hp.Name);
+            Assert.False(liveHp.Multifunction);
+            Assert.Empty(liveHp.Scanners);
+            var liveShared = result.Printers.Single(p => p.Name == shared.Name);
+            Assert.False(liveShared.Multifunction);
+            Assert.Empty(liveShared.Scanners);
+
+            adapter.ScannerCheckOk = false;
+            adapter.Scanners.Clear();
+            var none = await svc.GetInventoryAsync();
+            var noCheck = none.Printers.Single(p => p.Name == canon.Name);
+            Assert.True(noCheck.Multifunction);
+            Assert.False(noCheck.ScannerCheckOk);
+            Assert.Empty(noCheck.Scanners);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     private static void WriteEntry(ZipArchive zip, string name, string text)
     {
         var e = zip.CreateEntry(name);

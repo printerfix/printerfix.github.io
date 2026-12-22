@@ -156,7 +156,25 @@ try {
       config = $configInfo
     })
   }
-  Write-Response $true @{ queues = $queues.ToArray() } $null
+  $scannerCheckOk = $true
+  $scannerList = New-Object System.Collections.ArrayList
+  try {
+    foreach ($dev in @(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop)) {
+      $isImage = $false
+      try { if ([string]$dev.PNPClass -eq 'Image') { $isImage = $true } } catch { }
+      if (-not $isImage) {
+        try {
+          $guid = ([string]$dev.ClassGuid).Trim().Trim('{','}').ToLowerInvariant()
+          if ($guid -eq '6bdd1fc6-810f-11d0-bec7-08002be2092f') { $isImage = $true }
+        } catch { }
+      }
+      if (-not $isImage) { continue }
+      $devName = S $dev.Name
+      if ($devName.Length -eq 0) { continue }
+      [void]$scannerList.Add(@{ name = $devName; status = (S $dev.Status) })
+    }
+  } catch { $scannerCheckOk = $false }
+  Write-Response $true @{ queues = $queues.ToArray(); scanners = $scannerList.ToArray(); scannerCheckOk = $scannerCheckOk } $null
 } catch {
   Write-Response $false $null $_.Exception.Message
 }

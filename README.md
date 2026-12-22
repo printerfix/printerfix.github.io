@@ -24,9 +24,10 @@ Release files live only under GitHub Releases. They are not committed to this re
 
 - Lists installed printers with a plain status: **Ready**, **Needs attention**, **Offline**, or **Jobs stuck**.
 - Saves queue settings, port details, and the old driver before it changes anything.
-- Uses a signed driver list: HP Universal Print Driver, Kyocera KX Driver, and Brother Universal Printer Driver for PCL (monochrome PCL models on Brother's list). Other models fall back to the saved driver, a driver folder you choose, or **Remove only**.
+- Uses a signed driver list of print drivers: HP Universal Print Driver, Kyocera KX Driver, and Brother Universal Printer Driver for PCL (monochrome PCL models on Brother's list). Other models fall back to the saved driver, a driver folder you choose, or **Remove only**.
 - Checks the download size, SHA-256 hash, INF model, and driver package signature before removing the printer.
 - Offers **Roll back** if the new driver does not work.
+- Finds multifunction printers from HP, Canon, Kyocera, and Brother. PrinterTool installs print drivers only. It looks for an installed scanner, shows the result on the Check page, the Done page, and in Details, and never changes scanner drivers or software. If no matching scanner is found, it names the vendor package to install, such as Canon ScanGear MF and MF Scan Utility.
 
 Details and limits are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [docs/test-matrix.md](docs/test-matrix.md).
 

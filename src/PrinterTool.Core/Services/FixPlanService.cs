@@ -62,6 +62,12 @@ public sealed class FixPlanService
             JobsTotal = (mode == FlowMode.Fix || isRemove) ? p.Jobs.Count : 0
         };
 
+        plan.IsMultifunction = !isConn && ScannerSupport.IsMultifunction(source.Brand, source.Model, source.Name, source.DriverName);
+        plan.ScannerCheckOk = source.ScannerCheckOk;
+        plan.ScannerNames = plan.IsMultifunction
+            ? source.Scanners.Select(s => s.Name).Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+            : new List<string>();
+
         if ((isReinstall || isRollback) && plan.Driver == null && !isConn)
             plan.Driver = SnapshotDriver(source, snapshot);
         if (plan.Driver == null && !isRemove && !isConn && !isReinstall && !isRollback)

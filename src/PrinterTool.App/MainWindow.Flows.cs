@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using PrinterTool.Core;
 using PrinterTool.Core.Models;
 
 namespace PrinterTool.App;
@@ -66,6 +67,7 @@ public partial class MainWindow
 
         var planCard = BuildPlanCard(plan);
         var side = Ui.V(12, BuildGoodCard(plan), BuildDriverCard(p, plan));
+        if (plan.IsMultifunction) side.Children.Add(BuildScannerCard(plan));
         if (IsNarrow)
         {
             inner.Children.Add(Ui.V(14, planCard, side));
@@ -370,6 +372,61 @@ public partial class MainWindow
         return DriverCardShell(DriverLetter(brand), null, d.DisplayName, version, sources.ToArray());
     }
 
+    private static string ScannerBrand(FixPlan plan)
+    {
+        var brand = plan.Driver?.Brand;
+        if (string.IsNullOrWhiteSpace(brand) || brand.Equals("Other", StringComparison.OrdinalIgnoreCase)) brand = plan.Printer.Brand;
+        if (string.IsNullOrWhiteSpace(brand) || brand.Equals("Other", StringComparison.OrdinalIgnoreCase)) return "";
+        return brand.Trim();
+    }
+
+    private static string ScannerHint(FixPlan plan) => ScannerSupport.ScanPackageHint(ScannerBrand(plan), plan.Printer.Model);
+
+    private static string ScannerDeviceLabel(ScanDeviceInfo s) =>
+        string.IsNullOrWhiteSpace(s.Status) || s.Status.Equals("OK", StringComparison.OrdinalIgnoreCase) ? s.Name : $"{s.Name} ({s.Status})";
+
+    private FrameworkElement BuildScannerCard(FixPlan plan)
+    {
+        var found = plan.ScannerNames.Count > 0;
+        var warn = !found && plan.ScannerCheckOk;
+        string title, sub, line1, line2;
+        if (found)
+        {
+            title = "Scanner found";
+            sub = string.Join(", ", plan.ScannerNames);
+            line1 = "PrinterTool does not change scanner drivers or software.";
+            line2 = "The scanner stays as it is.";
+        }
+        else if (!plan.ScannerCheckOk)
+        {
+            title = "Scanner not checked";
+            sub = "Print driver only";
+            line1 = "PrinterTool could not check for a scanner on this PC.";
+            line2 = "Scanner drivers and software are not changed.";
+        }
+        else
+        {
+            title = "No matching scanner found";
+            sub = "Print driver only";
+            line1 = "PrinterTool installs a print driver only. It does not install scanner software.";
+            line2 = ScannerHint(plan);
+        }
+        var chip = new Border
+        {
+            Width = 32, Height = 32, CornerRadius = new CornerRadius(9),
+            Background = warn ? Pal.AmberSoft : Pal.B("EEF3F4"),
+            VerticalAlignment = VerticalAlignment.Top,
+            Child = warn ? Ui.Icon(Ico.Warning, 15, Pal.AmberInk) : Ui.T("S", 12.5, Pal.B("294B58"), FontWeights.Bold, wrap: false, align: TextAlignment.Center)
+        };
+        var head = Ui.GridCols(Ui.Auto(), Ui.Star());
+        Ui.Put(head, chip, 0, 0);
+        Ui.Put(head, Ui.V(0, Ui.T(title, 13, Pal.Ink, FontWeights.SemiBold, wrap: true), Ui.T(sub, 12, Pal.Muted, wrap: true, margin: new Thickness(0, 1, 0, 0))), 1, 0, margin: new Thickness(10, 0, 0, 0));
+        var body = Ui.V(0, head,
+            Ui.T(line1, 11.5, warn ? Pal.AmberInk : Pal.Muted, wrap: true, margin: new Thickness(0, 8, 0, 0)),
+            Ui.T(line2, 11.5, Pal.Muted, wrap: true, margin: new Thickness(0, 2, 0, 0)));
+        return Ui.Card(body, background: warn ? Pal.B("FCF6EC") : null, border: warn ? Pal.AmberLine : null, padding: new Thickness(16, 14, 16, 14));
+    }
+
     private FrameworkElement BuildCheckFooter(FlowState f, FixPlan plan)
     {
         var meta = new StackPanel { Orientation = Orientation.Vertical };
@@ -568,9 +625,9 @@ public partial class MainWindow
         return $"{setting} was not restored because the new driver does not offer it.";
     }
 
-    private List<(string Text, string Note)> BuildDoneRows(FixPlan plan, FlowState f)
+    private List<(string Text, string Note, string Tone)> BuildDoneRows(FixPlan plan, FlowState f)
     {
-        var rows = new List<(string, string)>();
+        var rows = new List<(string, string, string)>();
         var result = f.LastResult;
         string addText;
         if (plan.IsConnection)
@@ -581,12 +638,12 @@ public partial class MainWindow
             addText = $"Printer added at {plan.TargetIp}";
         else
             addText = "Printer added again";
-        rows.Add((addText, ""));
+        rows.Add((addText, "", "ok"));
 
         if (plan.IsConnection)
         {
-            rows.Add(("Paper, duplex, and color settings restored", ""));
-            rows.Add(($"Driver: stays on {plan.Printer.SharedFrom}. Nothing was installed on this PC.", ""));
+            rows.Add(("Paper, duplex, and color settings restored", "", "ok"));
+            rows.Add(($"Driver: stays on {plan.Printer.SharedFrom}. Nothing was installed on this PC.", "", "ok"));
             return rows;
         }
 
@@ -598,7 +655,7 @@ public partial class MainWindow
             var unsupported = string.Join(" ", result.UnsupportedSettings.Select(UnsupportedMessage));
             note = string.IsNullOrWhiteSpace(note) ? unsupported : note + " " + unsupported;
         }
-        rows.Add((shared ? "Duplex, paper size, color, and sharing restored" : "Duplex, paper size, and color settings restored", note));
+        rows.Add((shared ? "Duplex, paper size, color, and sharing restored" : "Duplex, paper size, and color settings restored", note, "ok"));
 
         var d = plan.Driver;
         var display = d?.DisplayName;
@@ -608,7 +665,16 @@ public partial class MainWindow
         var dnote = d?.Source == DriverSourceKind.Saved ? "The saved driver was kept."
             : d?.Source == DriverSourceKind.Manual ? "Installed from the folder you chose."
             : "";
-        rows.Add(($"Driver: {display}, version {version}", dnote));
+        rows.Add(($"Driver: {display}, version {version}", dnote, "ok"));
+        if (plan.IsMultifunction)
+        {
+            if (plan.ScannerNames.Count > 0)
+                rows.Add(($"Scanner: {string.Join(", ", plan.ScannerNames)} stays in place", "PrinterTool did not change scanner drivers or software.", "ok"));
+            else if (!plan.ScannerCheckOk)
+                rows.Add(("Scanner: not checked", "PrinterTool did not change scanner drivers or software.", "ok"));
+            else
+                rows.Add(("Scanner: no matching scanner was found", ScannerHint(plan), "warn"));
+        }
         return rows;
     }
 
@@ -691,7 +757,8 @@ public partial class MainWindow
         var rowPanel = new StackPanel { Orientation = Orientation.Vertical };
         for (var i = 0; i < rows.Count; i++)
         {
-            var ic = Ui.Icon(Ico.Check, 17, Pal.Green);
+            var warnRow = rows[i].Tone == "warn";
+            var ic = Ui.Icon(warnRow ? Ico.Warning : Ico.Check, 17, warnRow ? Pal.Amber : Pal.Green);
             ic.VerticalAlignment = VerticalAlignment.Top;
             ic.Margin = new Thickness(0, 2, 0, 0);
             var textStack = Ui.V(0, Ui.T(rows[i].Text, 13.5, Pal.B("293B42"), wrap: true));

@@ -329,6 +329,46 @@ public class PlanTests
     }
 
     [Fact]
+    public async Task FixPlan_MultifunctionPrinter_ReportsScannerState()
+    {
+        var canon = Fixtures.Hp("Office Canon iR-ADV");
+        canon.Brand = "Canon"; canon.Model = "imageRUNNER ADVANCE C5235";
+        canon.DriverName = "Canon Generic Plus PCL6"; canon.Driver.Name = canon.DriverName; canon.Driver.Manufacturer = "Canon";
+        canon.Scanners.Add(new ScanDeviceInfo { Name = "Canon imageRUNNER ADVANCE C5235", Status = "OK" });
+        var driver = Fixtures.SavedDriver(canon.Driver.InfPath, "Canon Generic Plus PCL6", "3.50", "Canon Generic Plus PCL6", "Canon");
+        var adapter = new FakePrintAdapter(new[] { canon });
+        var withScanner = await PlanAsync(adapter, canon, driver: driver);
+        Assert.True(withScanner.IsMultifunction);
+        Assert.True(withScanner.ScannerCheckOk);
+        Assert.True(withScanner.HasScanner);
+        Assert.Equal(new[] { "Canon imageRUNNER ADVANCE C5235" }, withScanner.ScannerNames.ToArray());
+
+        var missing = canon.CloneShallow();
+        missing.Scanners.Clear();
+        var noScanner = await PlanAsync(new FakePrintAdapter(new[] { missing }), missing, driver: driver);
+        Assert.True(noScanner.IsMultifunction);
+        Assert.True(noScanner.ScannerCheckOk);
+        Assert.False(noScanner.HasScanner);
+
+        missing.ScannerCheckOk = false;
+        var uncheckedPlan = await PlanAsync(new FakePrintAdapter(new[] { missing }), missing, driver: driver);
+        Assert.True(uncheckedPlan.IsMultifunction);
+        Assert.False(uncheckedPlan.ScannerCheckOk);
+        Assert.Empty(uncheckedPlan.ScannerNames);
+
+        var hp = Fixtures.Hp();
+        var single = await PlanAsync(new FakePrintAdapter(new[] { hp }), hp, driver: Fixtures.SavedDriver(hp.Driver.InfPath));
+        Assert.False(single.IsMultifunction);
+        Assert.Empty(single.ScannerNames);
+
+        var shared = Fixtures.ConnectionHp();
+        shared.Scanners.Add(new ScanDeviceInfo { Name = "HP Color LaserJet Pro MFP M479", Status = "OK" });
+        var sharedPlan = await PlanAsync(new FakePrintAdapter(new[] { shared }), shared);
+        Assert.False(sharedPlan.IsMultifunction);
+        Assert.Empty(sharedPlan.ScannerNames);
+    }
+
+    [Fact]
     public async Task FixPlan_RollbackOfOfflineSavedPrinter_IsNotBlocked()
     {
         var offline = Fixtures.OfflineHp();

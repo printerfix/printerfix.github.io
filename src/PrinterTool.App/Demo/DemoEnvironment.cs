@@ -45,6 +45,7 @@ public sealed class DemoEnvironment
         Root = Path.Combine(Path.GetTempPath(), "PrinterToolDemo", Guid.NewGuid().ToString("N")[..10]);
         Directory.CreateDirectory(Root);
         Adapter = new DemoPrintAdapter(Root, DemoData.InitialQueues());
+        Adapter.Scanners = DemoData.InitialScanners();
         Pnputil = new DemoPnputilAdapter(Adapter, Root);
         Adapter.AttachPnputil(Pnputil);
         Probe = new DemoNetworkProbe();
@@ -89,6 +90,13 @@ internal static class DemoData
 
     public static DateTime? ParseDate(string text) =>
         DateTime.TryParseExact(text, "d MMMM yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt) ? dt : null;
+
+    public static List<ScanDeviceInfo> InitialScanners() => new()
+    {
+        new() { Name = "HP LaserJet Pro MFP M428f/M429f", Status = "OK" },
+        new() { Name = "Canon imageRUNNER ADVANCE C5235", Status = "OK" },
+        new() { Name = "KYOCERA ECOSYS M3860idn", Status = "OK" }
+    };
 
     public static List<PrinterQueue> InitialQueues()
     {
@@ -213,6 +221,7 @@ public sealed class DemoPrintAdapter : IPrintManagementAdapter
     private DemoPnputilAdapter? _pnputil;
 
     public string? FailNextOperation { get; set; }
+    public List<ScanDeviceInfo> Scanners { get; set; } = new();
 
     public DemoPrintAdapter(string root, List<PrinterQueue> queues)
     {
@@ -290,7 +299,12 @@ public sealed class DemoPrintAdapter : IPrintManagementAdapter
     public async Task<RawInventory> GetInventoryAsync(CancellationToken ct = default)
     {
         await Task.Delay(60, ct).ConfigureAwait(false);
-        return new RawInventory { Queues = _queues.Select(DeepClone).ToList() };
+        return new RawInventory
+        {
+            Queues = _queues.Select(DeepClone).ToList(),
+            Scanners = Scanners.Select(s => s.Clone()).ToList(),
+            ScannerCheckOk = true
+        };
     }
 
     public async Task<IReadOnlyList<PrintJobInfo>> GetJobsAsync(string queueName, CancellationToken ct = default)

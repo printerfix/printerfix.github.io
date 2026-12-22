@@ -46,6 +46,7 @@
 - A WSD port is not deleted in v1. Windows creates WSD ports through discovery, and they cannot be recreated reliably by script. The queue is removed and re-added on a fixed IP port; rollback can reuse the old WSD port.
 - Driver packages are never copied from `C:\Windows\System32\DriverStore` by hand. The app exports them with `pnputil` before removal.
 - A test page proves that Windows accepted the job. It does not prove that paper came out. The final screen asks the user to confirm the paper output.
+- PrinterTool handles print drivers only. Scanner drivers and scanner software for multifunction printers are separate vendor installers and are not in the catalog. The app finds multifunction models, checks for an installed scanner, keeps scanner devices as they are, and tells the user to install the vendor full software package when no scanner is found. It never installs or removes scanner drivers or software. Multifunction detection and scanner matching use model-name patterns and family-name rules, not a vendor device database. A model with an unusual name can be missed, and families not on the small print-only exclusion list can show a scanner warning even when they cannot scan.
 
 ---
 
@@ -532,6 +533,10 @@ Seed URLs checked reachable on 2026-12-21 (HP, Kyocera) and 2026-12-22 (Brother)
 - Canon Generic Plus PCL6 information and download entry points: `https://my.canon/en/support/0101313501` (V3.50) and `https://my.canon/en/support/0101228401` (V3.40). Canon uses a generated download link, so Phase 0 must capture a valid direct link and verify it before adding a catalog entry.
 
 Do not treat these URLs as permanent. The catalog update process exists because vendor links change.
+
+#### Scanner software is separate
+
+Print drivers in this catalog (HP UPD, Canon Generic Plus PCL6/UFRII, Kyocera KX, Brother Universal PCL) do not install scanner functions. Scanner drivers and scan tools come from separate vendor packages and installers: HP Universal Scan Software or HP Full Feature Software; Canon ScanGear MF with MF Scan Utility (imageCLASS), ScanGear with IJ Scan Utility (PIXMA and MAXIFY), or Network ScanGear (imageRUNNER); Kyocera TWAIN and WIA drivers with Quick Scan; Brother Full Driver & Software Package. These packages are not added to the signed driver catalog and are never run by PrinterTool. For multifunction printers, the plan carries `IsMultifunction`, `ScannerCheckOk`, and `ScannerNames`; the Check page and Done page show the scanner state, and Details lists the matching imaging device. A scanner that does not match is shown as a warning that names the vendor package to install, not as an automatic install step. Matching uses model tokens and family-name rules, so a queue model such as imageCLASS MF445dw matches “Canon MF440 Series” and PIXMA TS8320 matches “Canon TS8300 series”.
 
 ### 5.3 Download and extraction
 

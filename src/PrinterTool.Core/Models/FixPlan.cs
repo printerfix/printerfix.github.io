@@ -49,6 +49,12 @@ public sealed class FixPlan
     public DriverCandidate? Driver { get; set; }
     public bool DriverHelp { get; set; }
 
+    // Scanner state for multifunction printers. Print drivers and scanner drivers are separate.
+    public bool IsMultifunction { get; set; }
+    public bool ScannerCheckOk { get; set; } = true;
+    public List<string> ScannerNames { get; set; } = new();
+    public bool HasScanner => ScannerNames.Count > 0;
+
     public bool IsRemoveOnly => Mode == FlowMode.RemoveOnly;
     public bool IsReinstall => Mode == FlowMode.Reinstall;
     public bool IsRollback => Mode == FlowMode.Rollback;

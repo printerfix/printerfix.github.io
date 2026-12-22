@@ -104,6 +104,13 @@ public sealed class PortDetails
     public PortDetails Clone() => (PortDetails)MemberwiseClone();
 }
 
+public sealed class ScanDeviceInfo
+{
+    public string Name { get; set; } = "";
+    public string Status { get; set; } = "";
+    public ScanDeviceInfo Clone() => new() { Name = Name, Status = Status };
+}
+
 public sealed class PrinterQueue
 {
     public string Id { get; set; } = "";
@@ -136,6 +143,11 @@ public sealed class PrinterQueue
     public string Brand { get; set; } = "Other";
     public string Model { get; set; } = "";
     public string ModelEvidence { get; set; } = "";
+
+    // Multifunction (print/scan/copy) detection and the scanner devices found for this printer.
+    public bool Multifunction { get; set; }
+    public bool ScannerCheckOk { get; set; } = true;
+    public List<ScanDeviceInfo> Scanners { get; set; } = new();
 
     public PrintConfiguration Config { get; set; } = new();
     public List<PrintJobInfo> Jobs { get; set; } = new();
@@ -194,6 +206,7 @@ public sealed class PrinterQueue
         q.Jobs = Jobs.Select(j => new PrintJobInfo { Id = j.Id, Document = j.Document, Status = j.Status, SubmittedAt = j.SubmittedAt, Pages = j.Pages }).ToList();
         q.Driver = Driver.Clone();
         q.Port = Port.Clone();
+        q.Scanners = Scanners.Select(s => s.Clone()).ToList();
         q.LatestSnapshot = null;
         q.CatalogMatch = null;
         return q;
@@ -331,4 +344,8 @@ public sealed class DriverCandidate
 public sealed class RawInventory
 {
     public List<PrinterQueue> Queues { get; set; } = new();
+
+    // Imaging devices (scanners) installed on this PC, from Windows Plug and Play.
+    public List<ScanDeviceInfo> Scanners { get; set; } = new();
+    public bool ScannerCheckOk { get; set; } = true;
 }
