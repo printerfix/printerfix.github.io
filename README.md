@@ -53,4 +53,6 @@ The project targets .NET 8. The build uses the installed .NET SDK (9.0.x).
 
 ## Releases
 
-Releases are published by `.github/workflows/release.yml` when a version tag is pushed (for example `v1.0.0`). The tag must match `<Version>` in `src/PrinterTool.App/PrinterTool.App.csproj`. The workflow runs the tests, verifies the driver list signature, builds the zip, and creates the GitHub Release with the zip and `SHA256SUMS.txt` as assets. It can also be started by hand from the Actions tab with a tag name.
+The version has one source: `<Version>` in `Directory.Build.props`. The app, Core, the app manifest generated from `src/PrinterTool.App/app.manifest.template`, `eng/publish.ps1`, and the release workflow all use it.
+
+Releases are published by `.github/workflows/release.yml` when a version tag is pushed (for example `v1.0.2`). The tag must match `<Version>` in `Directory.Build.props`. Before you push the tag, add a short `## <version>` section to `RELEASE_NOTES.md`. The workflow uses that section as the release notes and adds a full changelog link. It stops when the section is missing or empty. The workflow runs the tests, verifies the driver list signature, builds the zip, and creates the GitHub Release with the zip and `SHA256SUMS.txt` as assets. It can also be started by hand from the Actions tab with a tag name.

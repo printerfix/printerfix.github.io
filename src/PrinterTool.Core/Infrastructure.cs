@@ -10,7 +10,7 @@ namespace PrinterTool.Core;
 
 public static class AppPaths
 {
-    public static string ToolVersion => typeof(AppPaths).Assembly.GetName().Version?.ToString(3) ?? "1.0.1";
+    public static string ToolVersion => typeof(AppPaths).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
     public static string DataRoot
     {

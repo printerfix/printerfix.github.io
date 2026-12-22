@@ -9,8 +9,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>PrinterTool</AssemblyName>
     <RootNamespace>PrinterTool.App</RootNamespace>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.1</Version>
+    <AppManifestTemplate>app.manifest.template</AppManifestTemplate>
     <Product>PrinterTool</Product>
     <AssemblyTitle>PrinterTool</AssemblyTitle>
   </PropertyGroup>
@@ -25,5 +24,27 @@
     <Content Include="..\..\third_party\7zip\7za.exe" Link="third_party\7zip\7za.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\..\third_party\7zip\License.txt" Link="third_party\7zip\License.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
+
+  <!-- The version comes from Directory.Build.props. Build the Win32 manifest from the template
+       so the assemblyIdentity version cannot drift from the app version. -->
+  <Target Name="GenerateAppManifest" BeforeTargets="SetWin32ManifestProperties">
+    <PropertyGroup>
+      <AppManifestGenerated>$(IntermediateOutputPath)app.manifest</AppManifestGenerated>
+      <ApplicationManifest>$(AppManifestGenerated)</ApplicationManifest>
+      <Win32Manifest>$(AppManifestGenerated)</Win32Manifest>
+      <EmbeddedWin32Manifest>$(AppManifestGenerated)</EmbeddedWin32Manifest>
+      <_ManifestNumericVersion>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+(\.\d+){0,3}').Value)</_ManifestNumericVersion>
+      <_ManifestPartCount>$(_ManifestNumericVersion.Split('.').Length)</_ManifestPartCount>
+      <_ManifestVersion>$(_ManifestNumericVersion)</_ManifestVersion>
+      <_ManifestVersion Condition="'$(_ManifestPartCount)' == '1'">$(_ManifestNumericVersion).0.0.0</_ManifestVersion>
+      <_ManifestVersion Condition="'$(_ManifestPartCount)' == '2'">$(_ManifestNumericVersion).0.0</_ManifestVersion>
+      <_ManifestVersion Condition="'$(_ManifestPartCount)' == '3'">$(_ManifestNumericVersion).0</_ManifestVersion>
+    </PropertyGroup>
+    <Error Condition="'$(_ManifestNumericVersion)' == ''" Text="Directory.Build.props Version '$(Version)' has no numeric part for app.manifest." />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(AppManifestGenerated)"
+                      Lines="$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\$(AppManifestTemplate)').Replace('@APP_VERSION@', '$(_ManifestVersion)'))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+  </Target>
 
 </Project>

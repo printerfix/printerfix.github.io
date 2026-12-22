@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'PrinterTool.App' Or '$(MSBuildProjectName)' == 'PrinterTool.Core'">
+    <!-- Single source of truth for the PrinterTool version.
+         The app, Core, the generated app manifest, eng/publish.ps1, and the release workflow all use this value.
+         Use three numeric parts, for example 1.0.1. -->
+    <Version>1.0.1</Version>
+  </PropertyGroup>
+</Project>
