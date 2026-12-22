@@ -326,7 +326,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 @media (max-width:660px){
   .ai-top{padding:14px}
   .ai-pick{width:100%}
-  .ai-pick select{flex:1 1 160px}
+  .ai-pick select{flex:1 1 200px}
   .ai-chat{padding:12px;max-height:60vh;min-height:180px}
   .ai-empty{padding:26px 16px 24px}
   .ai-form{padding:10px}
@@ -981,13 +981,19 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
             <div><strong>In-browser AI agent</strong><span class="ai-state" id="aiStatus" role="status">Model not loaded</span></div>
           </div>
           <div class="ai-pick" id="aiPick">
+            <select id="aiDevice" aria-label="Choose where the model runs">
+              <option value="auto" selected>Auto · GPU, or CPU if no WebGPU</option>
+              <option value="gpu">GPU · WebGPU, faster</option>
+              <option value="cpu">CPU · no WebGPU needed, slower</option>
+            </select>
             <select id="aiModel" aria-label="Choose a model">
-              <option value="Qwen3-0.6B-q4f16_1-MLC" data-name="Qwen3 0.6B">Qwen3 0.6B · light and fast, ~400 MB</option>
+              <option value="Qwen3-0.6B-q4f16_1-MLC" data-name="Qwen3 0.6B" selected>Qwen3 0.6B · light and fast, ~400 MB</option>
               <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" data-name="Qwen2.5 1.5B">Qwen2.5 1.5B · fast, ~1 GB</option>
-              <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC" data-name="Qwen2.5 3B" selected>Qwen2.5 3B · balanced, ~1.7 GB</option>
+              <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC" data-name="Qwen2.5 3B">Qwen2.5 3B · balanced, ~1.7 GB</option>
               <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" data-name="Llama 3.2 3B">Llama 3.2 3B · ~1.7 GB</option>
               <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC" data-name="Qwen2.5 1.5B (Q4F32)">Qwen2.5 1.5B · works on more GPUs, ~1 GB</option>
               <option value="Qwen3-0.6B-q4f32_1-MLC" data-name="Qwen3 0.6B (Q4F32)">Qwen3 0.6B · works on more GPUs, ~400 MB</option>
+              <option value="onnx-community/Qwen3-0.6B-ONNX" data-name="Qwen3 0.6B" data-cpu="1">Qwen3 0.6B · CPU mode, ~600 MB</option>
             </select>
             <button class="btn btn-primary btn-sm" id="aiLoad" type="button">Load model</button>
           </div>
@@ -1000,7 +1006,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
         <div class="ai-empty" id="aiEmpty">
           <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span>
           <strong>A small AI helper that runs on this device.</strong>
-          <p>Pick a model above and select <b>Load model</b>. The first load downloads it once (about 400 MB to 1.7 GB), and your browser caches it for next time. Messages stay on this device and are not sent to a server.</p>
+          <p>Pick where the model runs and which model, then select <b>Load model</b>. On the GPU (WebGPU), models need about 400 MB to 1.7 GB. CPU mode needs no WebGPU: it runs Qwen3 0.6B on your processor, answers slower, and needs about 600 MB. The first load downloads the model once, and your browser caches it for next time. Messages stay on this device and are not sent to a server.</p>
           <div class="ai-sugs">
             <button class="ai-sug" type="button" data-q="Roll a d20">Roll a d20</button>
             <button class="ai-sug" type="button" data-q="What time is it?">What time is it?</button>
@@ -1045,7 +1051,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
       </div>
-      <p class="fine">This tool uses free open-source libraries: WebLLM for the chat helper, Transformers.js with Whisper or Moonshine models for voice to text (about 30–75 MB), and jsPDF for the PDF file. Each file downloads once from a public code network and Hugging Face when you first use it. Chat needs WebGPU (a recent Chrome or Edge), and the larger chat models need about 2 GB or more of graphics memory. Voice to text takes a microphone or an audio file, so it also works on a computer without a microphone, and the PDF export works in any modern browser. Small models can be wrong, so check important facts. <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">About WebLLM</a></p>
+      <p class="fine">This tool uses free open-source libraries: WebLLM for the chat helper on a GPU, Transformers.js with Qwen3 0.6B for CPU chat mode (about 600 MB), Transformers.js with Whisper or Moonshine models for voice to text (about 30–75 MB), and jsPDF for the PDF file. Each file downloads once from a public code network and Hugging Face when you first use it. GPU chat needs WebGPU (a recent Chrome or Edge), and the larger GPU models need about 2 GB or more of graphics memory. CPU chat mode needs no WebGPU. Voice to text takes a microphone or an audio file, so it also works on a computer without a microphone, and the PDF export works in any modern browser. Small models can be wrong, so check important facts. <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">About WebLLM</a></p>
     </div>
   </section>
 </main>
@@ -5709,18 +5715,20 @@ async function bootGame(id) {
   }
 }
 
-/* ---------- free tool: in-browser AI agent (WebLLM) ---------- */
+/* ---------- free tool: in-browser AI agent (WebLLM on a GPU, Transformers.js on the CPU) ---------- */
 (function aiAgentSetup() {
   const shell = $('aiShell');
   if (!shell) return;
   const els = {
-    model: $('aiModel'), load: $('aiLoad'), pick: $('aiPick'), status: $('aiStatus'), hint: $('aiHint'),
+    device: $('aiDevice'), model: $('aiModel'), load: $('aiLoad'), pick: $('aiPick'), status: $('aiStatus'), hint: $('aiHint'),
     progress: $('aiProgress'), fill: $('aiFill'), progText: $('aiProgText'),
     empty: $('aiEmpty'), wait: $('aiWait'), chat: $('aiChat'), form: $('aiForm'), input: $('aiInput'),
     send: $('aiSend'), clear: $('aiClear')
   };
-  /* Pinned version, loaded only when the user selects Load model. */
+  /* Pinned versions, loaded only when the user selects Load model. */
   const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
+  /* CPU chat mode uses the same Transformers.js build as the voice notes. */
+  const TF_URL = 'https://esm.run/@huggingface/transformers@3.8.1';
   const SYSTEM_PROMPT = [
     "You are a small, helpful assistant running entirely in the user's browser.",
     'Keep answers short (under 120 words). You have access to these local tools:',
@@ -5731,6 +5739,14 @@ async function bootGame(id) {
     'For a tool with no args, write: {"tool": "now", "args": {}}',
     'The tool result will be given to you; then answer the user normally.',
     'If no tool is needed, just answer in plain text.'
+  ].join('\n');
+  /* CPU mode uses a shorter prompt (and a shorter history), because each extra word slows the answer on a processor. */
+  const CPU_SYSTEM_PROMPT = [
+    "You are a small helper running in the user's browser. Keep answers short (under 80 words).",
+    'Tools: roll_dice(sides, count) rolls dice; now() gives the current date and time.',
+    'To call a tool, reply with ONLY this JSON on its own line and nothing else: {"tool": "roll_dice", "args": {"sides": 20, "count": 1}}',
+    'For now, write: {"tool": "now", "args": {}}',
+    'After the tool result, answer the user in plain words. If no tool is needed, answer in plain words.'
   ].join('\n');
 
   /* Local tools the agent can call. */
@@ -5747,9 +5763,98 @@ async function bootGame(id) {
     }
   };
 
-  let engine = null, webllm = null, busy = false, ready = false, loadedId = '', history = [];
-  function resetHistory() { history = [{ role: 'system', content: SYSTEM_PROMPT }]; }
+  let engine = null, webllm = null, busy = false, ready = false, loadedId = '', loadedDevice = '', history = [];
+  function resetHistory() { history = [{ role: 'system', content: loadedDevice === 'cpu' ? CPU_SYSTEM_PROMPT : SYSTEM_PROMPT }]; }
   resetHistory();
+
+  /* CPU chat mode: Transformers.js runs Qwen3 0.6B (ONNX, q8) on the processor through WebAssembly.
+     The model loads and answers inside a Web Worker (built from this text), so the page stays smooth. */
+  const CPU_WORKER_SRC = [
+    "let tf = null, gen = null;",
+    "self.onmessage = async (e) => {",
+    "  const m = e.data || {};",
+    "  try {",
+    "    if (m.type === 'load') {",
+    "      tf = tf || await import(" + JSON.stringify(TF_URL) + ");",
+    "      const files = new Map();",
+    "      gen = await tf.pipeline('text-generation', m.model, {",
+    "        device: 'wasm', dtype: 'q8',",
+    "        progress_callback: (p) => {",
+    "          if (p && p.status === 'progress' && p.file && p.total) {",
+    "            files.set(p.file, { loaded: p.loaded || 0, total: p.total });",
+    "            let loaded = 0, total = 0;",
+    "            files.forEach((f) => { loaded += f.loaded; total += f.total; });",
+    "            self.postMessage({ type: 'progress', loaded, total });",
+    "          } else if (p && p.status === 'ready') {",
+    "            self.postMessage({ type: 'starting' });",
+    "          }",
+    "        }",
+    "      });",
+    "      self.postMessage({ type: 'ready' });",
+    "    } else if (m.type === 'chat') {",
+    "      const streamer = new tf.TextStreamer(gen.tokenizer, {",
+    "        skip_prompt: true, skip_special_tokens: true,",
+    "        callback_function: (text) => self.postMessage({ type: 'token', id: m.id, text }),",
+    "      });",
+    "      const out = await gen(m.messages, {",
+    "        max_new_tokens: m.maxTokens, do_sample: true, temperature: 0.7,",
+    "        streamer, chat_template_options: { enable_thinking: false },",
+    "      });",
+    "      const msgs = out && out[0] ? out[0].generated_text : null;",
+    "      const last = Array.isArray(msgs) ? msgs[msgs.length - 1] : null;",
+    "      self.postMessage({ type: 'done', id: m.id, content: String((last && last.content) || '') });",
+    "    }",
+    "  } catch (err) {",
+    "    self.postMessage({ type: 'error', id: m.id || 0, message: String((err && err.message) || err) });",
+    "  }",
+    "};"
+  ].join('\n');
+  let cpuWorker = null, cpuSeq = 0, cpuLoad = null, cpuChatReq = null;
+  function resetEngine(statusText) {
+    engine = null; ready = false; loadedId = ''; loadedDevice = '';
+    setStatus(statusText, 'bad');
+    els.pick.hidden = false; els.device.disabled = false; els.model.disabled = false;
+    els.load.disabled = false; els.load.textContent = 'Load model';
+    els.send.disabled = true;
+  }
+  function cpuFail(err) {
+    const load = cpuLoad, chat = cpuChatReq;
+    cpuLoad = null; cpuChatReq = null;
+    if (cpuWorker) { try { cpuWorker.terminate(); } catch (e) { /* already stopped */ } cpuWorker = null; }
+    if (engine) resetEngine('Model stopped');
+    if (load) load.reject(err);
+    else if (chat) chat.reject(err);
+  }
+  function cpuWorkerReady() {
+    if (cpuWorker) return cpuWorker;
+    const url = URL.createObjectURL(new Blob([CPU_WORKER_SRC], { type: 'text/javascript' }));
+    const w = new Worker(url, { type: 'module' });
+    w.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === 'progress' || m.type === 'starting') { if (cpuLoad) cpuLoad.onEvent(m); return; }
+      if (m.type === 'ready') { if (cpuLoad) { const r = cpuLoad; cpuLoad = null; r.resolve(); } return; }
+      if (m.type === 'error') {
+        const err = new Error(m.message || 'CPU mode failed.');
+        if (m.id && cpuChatReq && m.id === cpuChatReq.id) { const r = cpuChatReq; cpuChatReq = null; r.reject(err); }
+        else cpuFail(err);
+        return;
+      }
+      if (m.type === 'token') { if (cpuChatReq && m.id === cpuChatReq.id && cpuChatReq.onToken) cpuChatReq.onToken(String(m.text || '')); return; }
+      if (m.type === 'done' && cpuChatReq && m.id === cpuChatReq.id) { const r = cpuChatReq; cpuChatReq = null; r.resolve(String(m.content || '')); }
+    };
+    w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); cpuFail(new Error('The CPU worker stopped. Select Load model to try again.')); };
+    w.onmessageerror = () => { cpuFail(new Error('The CPU worker could not read a message.')); };
+    cpuWorker = w;
+    return w;
+  }
+  function cpuChat(messages, onToken) {
+    return new Promise((resolve, reject) => {
+      if (!cpuWorker) { reject(new Error('The CPU model is not loaded.')); return; }
+      const id = ++cpuSeq;
+      cpuChatReq = { id, onToken, resolve, reject };
+      cpuWorker.postMessage({ type: 'chat', id, messages, maxTokens: 180 });
+    });
+  }
 
   function setStatus(text, cls) { els.status.textContent = text; els.status.className = 'ai-state' + (cls ? ' ' + cls : ''); }
   function modelName() {
@@ -5798,7 +5903,7 @@ async function bootGame(id) {
 
   /* Check WebGPU before the engine import, so a missing feature gives a clear message. */
   async function gpuProblem(modelId) {
-    if (!('gpu' in navigator)) return 'This browser does not have WebGPU. Open this page in a recent Chrome or Edge on a computer with a supported graphics card.';
+    if (!('gpu' in navigator)) return 'This browser does not have WebGPU. Pick CPU under the model list to chat on the processor, or open this page in a recent Chrome or Edge on a computer with a supported graphics card.';
     let adapter = null;
     try { adapter = await navigator.gpu.requestAdapter(); } catch (err) { /* treated as no adapter */ }
     if (!adapter) return 'No WebGPU graphics adapter was found. Use a recent Chrome or Edge, and check that hardware acceleration is on.';
@@ -5806,37 +5911,78 @@ async function bootGame(id) {
     return '';
   }
 
-  /* If the adapter has no shader-f16, preselect the model that works without it. */
-  (async function probeGpu() {
-    if (!('gpu' in navigator)) return;
-    try {
-      const adapter = await navigator.gpu.requestAdapter();
-      if (!adapter || adapter.features.has('shader-f16')) return;
-      const cur = els.model.options[els.model.selectedIndex];
-      const alt = Array.prototype.find.call(els.model.options, (o) => o.value.indexOf('q4f32') >= 0);
-      if (cur && alt && cur.value.indexOf('q4f16') >= 0) {
-        alt.selected = true;
-        els.hint.textContent = 'This graphics adapter does not offer shader-f16, so a model that works on more GPUs is selected for you.';
-        els.hint.hidden = false;
+  /* Where the model runs. Auto picks the GPU when WebGPU is there, and the CPU when it is not.
+     If the GPU lacks shader-f16, pick the model that works without it. */
+  const gpuInfo = { checked: false, ok: false, f16: false };
+  let gpuProbe = Promise.resolve();
+  function runGpuProbe() {
+    gpuProbe = (async () => {
+      if ('gpu' in navigator) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (adapter) { gpuInfo.ok = true; gpuInfo.f16 = adapter.features.has('shader-f16'); }
+        } catch (err) { /* treated as no WebGPU */ }
       }
-    } catch (err) { /* the Load button checks again */ }
-  })();
+      gpuInfo.checked = true;
+    })();
+    return gpuProbe;
+  }
+  function effectiveDevice() {
+    const dev = els.device.value;
+    return dev === 'gpu' || dev === 'cpu' ? dev : (gpuInfo.ok ? 'gpu' : 'cpu');
+  }
+  function setHint(text) { els.hint.textContent = text || ''; els.hint.hidden = !text; }
+  function findOpt(test) { return Array.prototype.find.call(els.model.options, test); }
+  function applyDevice(initial) {
+    const eff = effectiveDevice(), mode = els.device.value;
+    const cpuOpt = findOpt((o) => o.dataset.cpu === '1');
+    /* CPU mode lists only the CPU model; GPU mode lists only the GPU models. */
+    Array.prototype.forEach.call(els.model.options, (o) => {
+      const show = (eff === 'cpu') === (o.dataset.cpu === '1');
+      o.hidden = !show; o.disabled = !show;
+    });
+    let cur = els.model.options[els.model.selectedIndex];
+    if (eff === 'cpu' && cur && cur.dataset.cpu !== '1' && cpuOpt) { cpuOpt.selected = true; cur = cpuOpt; }
+    if (eff === 'gpu' && cur && cur.dataset.cpu === '1') {
+      /* Back from CPU mode: use Qwen3 0.6B again, in the form this GPU can run. */
+      const back = findOpt((o) => o.value === 'Qwen3-0.6B-' + (gpuInfo.f16 ? 'q4f16_1' : 'q4f32_1') + '-MLC');
+      if (back) { back.selected = true; cur = back; }
+    }
+    let f16Switch = false;
+    if (eff === 'gpu' && gpuInfo.checked && !gpuInfo.f16 && cur && cur.value.indexOf('q4f16') >= 0) {
+      /* Use the same model in Q4F32, or Qwen3 0.6B when it has no Q4F32 form. */
+      const twin = cur.value.replace('q4f16', 'q4f32');
+      const alt = findOpt((o) => o.dataset.cpu !== '1' && (o.value === twin || o.value === 'Qwen3-0.6B-q4f32_1-MLC'));
+      if (alt) { alt.selected = true; cur = alt; f16Switch = true; }
+    }
+    if (eff === 'cpu') {
+      setHint(mode === 'auto' && !gpuInfo.ok
+        ? 'This browser has no WebGPU, so CPU mode is selected. Qwen3 0.6B runs on your processor. It needs no graphics card, but it loads and answers slower.'
+        : 'CPU mode runs Qwen3 0.6B on your processor with WebAssembly. It needs no WebGPU, but it loads and answers slower than GPU mode.');
+    } else if (mode === 'gpu' && gpuInfo.checked && !gpuInfo.ok) {
+      setHint('This browser has no WebGPU. Pick CPU above, then select Load model.');
+    } else {
+      setHint(initial && f16Switch ? 'This graphics adapter does not offer shader-f16, so a model that works on more GPUs is selected for you.' : '');
+    }
+  }
+  runGpuProbe().then(() => applyDevice(true));
   /* A manual choice replaces the automatic pick, so clear the automatic hint. */
-  els.model.addEventListener('change', () => { els.hint.hidden = true; });
+  els.model.addEventListener('change', () => { setHint(''); });
+  els.device.addEventListener('change', () => { applyDevice(false); });
 
   function failLoad(msg) {
     setStatus('Could not load the model', 'bad');
     els.progress.hidden = false;
     els.progText.classList.add('bad');
     els.progText.textContent = msg;
-    els.load.disabled = false; els.load.textContent = 'Load model'; els.model.disabled = false;
+    els.load.disabled = false; els.load.textContent = 'Load model'; els.device.disabled = false; els.model.disabled = false;
   }
-  function finishLoad(name) {
+  function finishLoad(name, dev) {
     ready = true;
     els.progress.hidden = true;
     els.pick.hidden = true;
     els.hint.hidden = true;
-    setStatus(name + ' ready · runs on this device', 'ok');
+    setStatus(name + ' ready · runs on your ' + (dev === 'cpu' ? 'CPU' : 'GPU'), 'ok');
     els.input.placeholder = 'Ask something, or: roll a d20';
     els.send.disabled = false;
     try { els.input.focus({ preventScroll: true }); } catch (err) { els.input.focus(); }
@@ -5845,33 +5991,66 @@ async function bootGame(id) {
   els.load.addEventListener('click', async () => {
     if (engine || busy) return;
     const modelId = els.model.value, name = modelName();
-    els.load.disabled = true; els.model.disabled = true; els.load.textContent = 'Loading…';
+    els.load.disabled = true; els.device.disabled = true; els.model.disabled = true; els.load.textContent = 'Loading…';
     els.progress.hidden = false; els.fill.style.width = '0%';
-    els.progText.classList.remove('bad'); els.progText.textContent = 'Checking WebGPU…';
-    setStatus('Checking WebGPU…');
-    const problem = await gpuProblem(modelId);
-    if (problem) { failLoad(problem); return; }
+    els.progText.classList.remove('bad');
+    if (!gpuInfo.checked) await gpuProbe;
+    const dev = effectiveDevice();
+    if (dev === 'gpu') {
+      els.progText.textContent = 'Checking WebGPU…';
+      setStatus('Checking WebGPU…');
+      const problem = await gpuProblem(modelId);
+      if (problem) { failLoad(problem); return; }
+    }
     setStatus('Loading model…');
     els.progText.textContent = 'Loading the AI engine…';
     try {
-      if (!webllm) webllm = await import(WEBLLM_URL);
-      els.progText.textContent = 'Starting the model…';
-      engine = await webllm.CreateMLCEngine(modelId, {
-        initProgressCallback: (p) => {
-          const frac = typeof p.progress === 'number' ? Math.max(0, Math.min(1, p.progress)) : 0;
-          const pct = Math.round(frac * 100);
-          els.fill.style.width = pct + '%';
-          els.progText.textContent = (p.text || 'Loading the model…') + (pct > 0 && pct < 100 ? ' (' + pct + '%)' : '');
-          setStatus('Loading model… ' + pct + '%');
-        }
-      });
+      if (dev === 'cpu') {
+        setStatus('Loading ' + name + ' on the CPU…');
+        const w = cpuWorkerReady();
+        await new Promise((resolve, reject) => {
+          cpuLoad = {
+            resolve, reject,
+            onEvent: (m) => {
+              if (m.type === 'progress') {
+                const pct = m.total > 0 ? Math.max(0, Math.min(100, Math.round(m.loaded / m.total * 100))) : 0;
+                els.fill.style.width = pct + '%';
+                els.progText.textContent = 'Downloading ' + name + ' for CPU mode (first time only)… ' + pct + '%';
+                setStatus('Loading model… ' + pct + '%');
+              } else {
+                els.fill.style.width = '100%';
+                els.progText.textContent = 'Starting ' + name + ' on the CPU…';
+                setStatus('Starting the model…');
+              }
+            }
+          };
+          try { w.postMessage({ type: 'load', model: modelId }); }
+          catch (err) { cpuLoad = null; reject(err); }
+        });
+        loadedDevice = 'cpu';
+        engine = { cpu: true };
+      } else {
+        if (!webllm) webllm = await import(WEBLLM_URL);
+        els.progText.textContent = 'Starting the model…';
+        engine = await webllm.CreateMLCEngine(modelId, {
+          initProgressCallback: (p) => {
+            const frac = typeof p.progress === 'number' ? Math.max(0, Math.min(1, p.progress)) : 0;
+            const pct = Math.round(frac * 100);
+            els.fill.style.width = pct + '%';
+            els.progText.textContent = (p.text || 'Loading the model…') + (pct > 0 && pct < 100 ? ' (' + pct + '%)' : '');
+            setStatus('Loading model… ' + pct + '%');
+          }
+        });
+        loadedDevice = 'gpu';
+      }
       loadedId = modelId;
-      finishLoad(name);
+      resetHistory();
+      finishLoad(name, loadedDevice);
     } catch (err) {
-      engine = null; loadedId = '';
+      engine = null; loadedId = ''; loadedDevice = '';
       console.warn('AI model load failed:', err);
       const detail = err && err.message ? err.message : String(err);
-      failLoad('Load failed: ' + detail + ' Try again, pick a smaller model, or use a recent Chrome or Edge with hardware acceleration on.');
+      failLoad('Load failed: ' + detail + ' Try again, or pick another model or mode.');
     }
   });
 
@@ -5884,7 +6063,9 @@ async function bootGame(id) {
     els.chat.scrollTop = els.chat.scrollHeight;
     return div;
   }
-  function trimHistory() { while (history.length > 13) history.splice(1, 1); }
+  /* CPU mode keeps a shorter history, so each answer stays quick to start. */
+  function trimHistory() { const cap = loadedDevice === 'cpu' ? 7 : 13; while (history.length > cap) history.splice(1, 1); }
+  function thinkingText() { return loadedDevice === 'cpu' ? 'Thinking on the CPU…' : 'Thinking…'; }
 
   /* Agent loop: ask the model, run a local tool if it asks for one, feed the result back, then answer. */
   async function runAgent(userText) {
@@ -5894,15 +6075,30 @@ async function bootGame(id) {
     history.push({ role: 'user', content: userText });
     addMsg('user', userText);
     trimHistory();
-    let pending = addMsg('bot pending', 'Thinking…');
+    let pending = addMsg('bot pending', thinkingText());
     try {
       for (let hop = 0; hop < 3; hop++) {
-        const req = { messages: history, temperature: 0.7, max_tokens: 300 };
-        /* Qwen3 models can "think" first. For short answers and tool calls, turn that off. */
-        if (loadedId.indexOf('Qwen3') === 0) req.extra_body = { enable_thinking: false };
-        const reply = await engine.chat.completions.create(req);
-        const msg = reply && reply.choices && reply.choices[0] ? reply.choices[0].message : null;
-        const content = stripThinking(String((msg && msg.content) || ''));
+        let content = '';
+        if (loadedDevice === 'cpu') {
+          /* CPU mode shows the answer word by word while the processor writes it. */
+          let streamed = '';
+          const raw = await cpuChat(history.slice(), (chunk) => {
+            streamed += chunk;
+            const shown = stripThinking(streamed);
+            if (!shown) return;
+            pending.classList.remove('pending');
+            pending.textContent = shown;
+            els.chat.scrollTop = els.chat.scrollHeight;
+          });
+          content = stripThinking(raw);
+        } else {
+          const req = { messages: history, temperature: 0.7, max_tokens: 300 };
+          /* Qwen3 models can "think" first. For short answers and tool calls, turn that off. */
+          if (loadedId.indexOf('Qwen3') === 0) req.extra_body = { enable_thinking: false };
+          const reply = await engine.chat.completions.create(req);
+          const msg = reply && reply.choices && reply.choices[0] ? reply.choices[0].message : null;
+          content = stripThinking(String((msg && msg.content) || ''));
+        }
         history.push({ role: 'assistant', content });
         const call = parseToolCall(content);
         if (call) {
@@ -5911,7 +6107,7 @@ async function bootGame(id) {
           addMsg('toolcall', call.tool + '(' + JSON.stringify(call.args || {}) + ') → ' + JSON.stringify(result));
           history.push({ role: 'user', content: 'Tool ' + call.tool + ' returned: ' + JSON.stringify(result) });
           trimHistory();
-          pending = addMsg('bot pending', 'Thinking…');
+          pending = addMsg('bot pending', thinkingText());
           continue;
         }
         pending.classList.remove('pending');
@@ -5968,7 +6164,7 @@ async function bootGame(id) {
 
   /* ---------- notes: type or dictate, saved in this browser, saved as PDF ---------- */
   const NOTES_KEY = 'printertool-notes';
-  const SPEECH_URL = 'https://esm.run/@huggingface/transformers@3.8.1';
+  const SPEECH_URL = TF_URL;
   const PDF_URL = 'https://esm.run/jspdf@4.2.1';
   const MAX_REC_SECONDS = 60, MAX_AUDIO_SECONDS = 300;
   const nEl = {
