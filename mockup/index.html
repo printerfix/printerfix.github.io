@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrinterTool · Clickable mockup</title>
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script src="data.js?v=8" defer></script>
+  <script src="app.js?v=8" defer></script>
+</head>
+<body>
+  <div class="stage">
+    <div class="proto-bar" role="region" aria-label="Mockup preview controls">
+      <div class="proto-brand">
+        <span class="proto-mark" aria-hidden="true">P</span>
+        <div><strong>Clickable mockup</strong><span>PrinterTool desktop window</span></div>
+      </div>
+      <div class="proto-tabs" role="tablist" aria-label="Preview screens">
+        <button type="button" class="proto-tab" role="tab" data-action="proto-tab" data-screen="main">Main window</button>
+        <button type="button" class="proto-tab" role="tab" data-action="proto-tab" data-screen="check">1&nbsp; Check</button>
+        <button type="button" class="proto-tab" role="tab" data-action="proto-tab" data-screen="progress">2&nbsp; Progress</button>
+        <button type="button" class="proto-tab" role="tab" data-action="proto-tab" data-screen="done">3&nbsp; Done</button>
+        <button type="button" class="proto-tab" role="tab" data-action="proto-tab" data-screen="help">4&nbsp; Needs help</button>
+      </div>
+      <div class="proto-tools">
+        <button type="button" class="proto-continue" id="proto-continue" data-action="proto-continue" hidden>Continue preview</button>
+        <label class="proto-switch"><input type="checkbox" id="fail-next"><span class="switch-ui" aria-hidden="true"></span><span>Make next fix fail</span></label>
+        <button type="button" class="proto-reset" data-action="proto-reset">Reset</button>
+      </div>
+    </div>
+
+    <main class="window-wrap">
+      <section class="app-window" aria-label="PrinterTool desktop window">
+        <div class="titlebar" aria-hidden="true">
+          <span class="titlebar-text" id="window-title">PrinterTool — Office Canon iR-ADV</span>
+          <div class="window-controls"><span>—</span><span>□</span><span>×</span></div>
+        </div>
+        <header class="app-header">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v6H7z"/><path d="M17 11h.01"/></svg>
+            </span>
+            <div><span class="brand-name">PrinterTool</span><span class="brand-sub">Fix one printer without changing its network address.</span></div>
+          </div>
+          <div id="header-action" class="header-action"></div>
+        </header>
+        <div id="app-body" class="app-body"></div>
+        <div id="drawer-root"></div>
+        <div id="modal-root"></div>
+        <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+    <p class="stage-note">Prototype only · Buttons are clickable · No printers or settings are changed</p>
+  </div>
+</body>
+</html>

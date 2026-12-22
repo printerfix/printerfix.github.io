@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.2",
+  "generatedAt": "2026-12-22T00:00:00Z",
+  "entries": [
+    {
+      "id": "hp-upd-pcl6-win11-x64",
+      "brand": "HP",
+      "windows": ["11"],
+      "arch": "x64",
+      "rank": 120,
+      "match": {
+        "driverNameRegex": "(?i)HP Universal Print|HP LaserJet|HP OfficeJet|HP PageWide",
+        "modelRegex": "(?i)LaserJet|OfficeJet|PageWide"
+      },
+      "driver": {
+        "displayName": "HP Universal Print Driver PCL 6",
+        "version": "8.2.0.26819",
+        "driverDate": "20 May 2026",
+        "url": "https://ftp.hp.com/pub/softlib/software13/printers/UPD/upd-pcl6-win11-x64-8.2.0.26819.zip",
+        "sha256": "edbacbbb0124ff5ef320c4023d7b540c8435263b37ba06812ab63da2919534a2",
+        "sizeBytes": 21164147,
+        "archive": "zip",
+        "infName": "hpcu360u.inf",
+        "model": { "literal": "HP Universal Printing PCL 6" }
+      }
+    },
+    {
+      "id": "hp-upd-pcl6-win10-x64",
+      "brand": "HP",
+      "windows": ["10", "server2019"],
+      "arch": "x64",
+      "rank": 110,
+      "match": {
+        "driverNameRegex": "(?i)HP Universal Print|HP LaserJet|HP OfficeJet|HP PageWide",
+        "modelRegex": "(?i)LaserJet|OfficeJet|PageWide"
+      },
+      "driver": {
+        "displayName": "HP Universal Print Driver PCL 6",
+        "version": "8.2.0.26778",
+        "driverDate": "23 April 2026",
+        "url": "https://ftp.hp.com/pub/softlib/software13/printers/UPD/upd-pcl6-win10-x64-8.2.0.26778.zip",
+        "sha256": "0d6de14ae6fd549b6028ac38231b625b96f6a525a585950016ad295d97e10210",
+        "sizeBytes": 21279116,
+        "archive": "zip",
+        "infName": "hpcu360u.inf",
+        "model": { "literal": "HP Universal Printing PCL 6" }
+      }
+    },
+    {
+      "id": "kyocera-kx-win-x64",
+      "brand": "Kyocera",
+      "windows": ["10", "11", "server2019", "server2022"],
+      "arch": "x64",
+      "rank": 90,
+      "match": {
+        "driverNameRegex": "(?i)Kyocera|TASKalfa|ECOSYS|KX Driver",
+        "modelRegex": "(?i)TASKalfa|ECOSYS"
+      },
+      "driver": {
+        "displayName": "Kyocera KX Driver",
+        "version": "8.7.0917",
+        "driverDate": "17 September 2026",
+        "url": "https://www.kyoceradocumentsolutions.us/content/dam/download-center-americas-cf/us/drivers/drivers/KX_Print_Driver_zip.download.zip",
+        "sha256": "f79ab7b44b46addccb81c832bdeadb06de8e6f195e4b51d90d2ece935cb487b6",
+        "sizeBytes": 252520971,
+        "archive": "zip",
+        "infName": "64bit/OEMSETUP.INF",
+        "model": { "template": "Kyocera ${deviceModel} KX" }
+      }
+    },
+    {
+      "id": "brother-universal-pcl-win-x64",
+      "brand": "Brother",
+      "windows": ["10", "11", "server2019", "server2022"],
+      "arch": "x64",
+      "rank": 80,
+      "match": {
+        "driverNameRegex": "(?i)Brother|Universal Printer",
+        "modelRegex": "(?i)\\b(DCP-(8110DN|8150DN|8155DN|L2540DW|L2550DW|L2640DW|L2647DW|L5500DN|L5510DN|L5600DN|L5650DN)|HL-(2270DW|2280DW|5440D|5450DN|5470DW|5470DWT|6180DW|6180DWT|EX415DW|L2360DW|L2370DW|L2379DW|L2380DW|L2395DW|L2460DW|L2480DW|L2865DW|L5000D|L5100DN|L5200DW|L5210DN|L5210DW|L5215DW|L6200DW|L6210DW|L6217DW|L6250DW|L6300DW|L6310DW|L6400DW|L6415DW|S7000DN)|MFC-(7860DW|8510DN|8710DW|8810DW|8910DW|8950DW|8950DWT|EX915DW|L2720DW|L2730DW|L2740DW|L2750DW|L2759DW|L2900DW|L2980DW|L5700DW|L5705DW|L5710DN|L5710DW|L5715DW|L5717DW|L5800DW|L5850DW|L5900DW|L5915DW|L6700DW|L6750DW|L6800DW|L6810DW|L6900DW|L6915DW))\\b"
+      },
+      "driver": {
+        "displayName": "Brother Universal Printer Driver for PCL",
+        "version": "1.10.1.0",
+        "driverDate": "08 March 2022",
+        "url": "https://download.brother.com/welcome/dlf107285/UNIV-PCL-01101.EXE",
+        "sha256": "ba40f5efe1d1d3896139bc31bc28b4a3f2e75c76684987239019db6a68d6977d",
+        "sizeBytes": 12202928,
+        "archive": "exe",
+        "infName": "PCL/PCL/64/BRUPCB0A.INF",
+        "model": { "literal": "Brother Mono Universal Printer (PCL)" }
+      }
+    }
+  ]
+}

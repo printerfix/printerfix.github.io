@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+
+# Release files are attached to GitHub Releases, never committed
+release/
+publish/
+artifacts/
+dist/
+
+# Local tool state and secrets
+.freebuff/
+*.key
+*.pfx
+*.snk
+*.pem

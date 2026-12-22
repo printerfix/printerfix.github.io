@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      REF_TYPE: ${{ github.ref_type }}
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Check release tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "$env:RELEASE_TAG".Trim()
+          if ($tag -notmatch '^v\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+            throw "Release tag must start with v and a version, for example v1.0.0."
+          }
+          [xml]$project = Get-Content -LiteralPath "src/PrinterTool.App/PrinterTool.App.csproj"
+          $version = @($project.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
+          if ($tag -ne "v$version") {
+            throw "Release tag $tag does not match version $version in PrinterTool.App.csproj."
+          }
+
+      - name: Run tests
+        shell: pwsh
+        run: ./eng/test.ps1 -Configuration Release
+
+      - name: Verify driver catalog signature
+        shell: pwsh
+        run: dotnet run --project tools/CatalogSigner/CatalogSigner.csproj -c Release -- verify catalog
+
+      - name: Build release package
+        shell: pwsh
+        run: ./eng/publish.ps1 -Output release
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "$env:RELEASE_TAG".Trim()
+          $assets = @(Get-ChildItem -LiteralPath "release" -Filter "PrinterTool-*.zip" -File | ForEach-Object { $_.FullName })
+          $assets += (Resolve-Path -LiteralPath "release/SHA256SUMS.txt").Path
+          if ($assets.Count -lt 2) { throw "Release assets are missing." }
+          gh release view $tag --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+          } elseif ($env:REF_TYPE -eq "tag") {
+            gh release create $tag @assets --title "PrinterTool $tag" --generate-notes --verify-tag
+          } else {
+            gh release create $tag @assets --title "PrinterTool $tag" --generate-notes --target "$env:GITHUB_SHA"
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
