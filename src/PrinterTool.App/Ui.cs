@@ -76,6 +76,11 @@ internal static class Ico
     public const string Clock = "\uE823";
     public const string Shield = "\uE83D";
     public const string Monitor = "\uE7F4";
+    public const string Wrench = "\uE90F";
+    public const string Power = "\uE7E8";
+    public const string Search = "\uE721";
+    public const string Save = "\uE74E";
+    public const string Network = "\uE968";
 }
 
 internal static class Ui

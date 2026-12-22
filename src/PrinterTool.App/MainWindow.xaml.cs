@@ -15,7 +15,7 @@ using PrinterTool.Core.Models;
 
 namespace PrinterTool.App;
 
-internal enum Screen { Main, Check, Progress, Done, Help }
+internal enum Screen { Main, Check, Progress, Done, Help, Tools }
 
 internal sealed class StepRuntime
 {
@@ -311,6 +311,14 @@ public partial class MainWindow : Window
             _focusNext = true;
             RenderAll();
         }
+        if (_screen == Screen.Tools)
+        {
+            e.Handled = true;
+            CancelScan();
+            _screen = Screen.Main;
+            _focusNext = true;
+            RenderAll();
+        }
     }
 
     private async Task LoadInventoryCoreAsync()
@@ -387,6 +395,7 @@ public partial class MainWindow : Window
 
     private async Task GoMainAsync(bool refresh = true)
     {
+        CancelScan();
         _modal = null;
         _drawer = null;
         _moreOpen = false;
@@ -407,6 +416,9 @@ public partial class MainWindow : Window
         if (!_rt.IsDemo || _busy || _refreshing) return;
         try { if (_toastTimer.IsEnabled) _toastTimer.Stop(); } catch { }
         _failNextDemo = false;
+        CancelScan();
+        _tools = new ToolsState();
+        _scanProgressBlock = null;
         _flow = null;
         _screen = Screen.Main;
         _moreOpen = false;

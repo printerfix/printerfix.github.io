@@ -4,6 +4,7 @@ using PrinterTool.Core;
 using PrinterTool.Core.Adapters;
 using PrinterTool.Core.Drivers;
 using PrinterTool.Core.Services;
+using PrinterTool.Core.Tools;
 
 namespace PrinterTool.App.Services;
 
@@ -27,6 +28,7 @@ public sealed class AppRuntime
     public IRollbackService Rollback { get; private init; } = null!;
     public INetworkProbe Probe { get; private init; } = null!;
     public IRegistryAddressReader WsdRegistry { get; private init; } = null!;
+    public IToolNetworkService Tools { get; private init; } = null!;
     public DemoEnvironment? Demo { get; private init; }
 
     public string DataLabel => IsDemo ? "Demo data" : AppPaths.DataRoot;
@@ -59,7 +61,8 @@ public sealed class AppRuntime
             Fix = new FixService(windows, pnputil, snapshots, fetch, log),
             Rollback = new RollbackService(windows, pnputil, snapshots, fetch, log),
             Probe = probe,
-            WsdRegistry = new RegistryAddressReader(host)
+            WsdRegistry = new RegistryAddressReader(host),
+            Tools = new NetworkToolService()
         };
     }
 
@@ -83,7 +86,8 @@ public sealed class AppRuntime
             Fix = new FixService(demo.Adapter, demo.Pnputil, demo.Snapshots, demo.Fetch, log),
             Rollback = new RollbackService(demo.Adapter, demo.Pnputil, demo.Snapshots, demo.Fetch, log),
             Probe = demo.Probe,
-            WsdRegistry = new EmptyWsdReader()
+            WsdRegistry = new EmptyWsdReader(),
+            Tools = new DemoToolNetworkService()
         };
     }
 }

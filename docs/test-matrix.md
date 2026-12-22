@@ -4,8 +4,8 @@ This matrix comes from `IMPLEMENTATION_PLAN.md` section 8. Destructive cases run
 
 ## Status on this workstation (22 December 2026)
 
-- Automated Core tests: 105 xUnit tests pass with fake adapters (`eng/test.ps1`).
-- UI flows were checked in `--demo` mode with UI Automation. Demo mode uses in-memory adapters and makes no real changes.
+- Automated Core tests: 159 xUnit tests pass with fake adapters (`eng/test.ps1`), including 54 new tests for the Tools page (wake packet, MAC parsing, address ranges, scanner, PDF report).
+- UI flows were checked in `--demo` mode with UI Automation. Demo mode uses in-memory adapters and makes no real changes. The demo was started with a hidden console (`Start-Process -WindowStyle Hidden`), so no console window is visible.
 - Real printer cases are **not run**: this workstation has no physical Canon, HP, Kyocera, or Brother printer. Real backend paths that add, remove, or change queues were not run here.
 - The real app manifest requires administrator rights. No real `PrinterTool.exe` run was done on this workstation.
 - Visual checks were not done: the desktop session was disconnected, so screenshots were blank. UI structure, labels, and state changes were checked through UI Automation.
@@ -75,6 +75,19 @@ Scanner detection (not a destructive matrix row): `ScannerSupport` marks multifu
 | E5 | Unsupported saved setting on new driver | Not run on hardware | Covered with fake adapters in Core tests. |
 | E6 | Restricted PowerShell, non-admin launch, second instance | Not run end to end | Single-instance and admin startup checks are in the app; real non-admin launch shows the clear message and exits, but was not run here. |
 
+## F. Tools (Wake on LAN, network scanner, PDF export)
+
+| ID | Case | Result | Notes |
+|---|---|---|---|
+| F1 | MAC address parsing and magic packet | Covered by Core tests | Common MAC formats accepted; bad MAC rejected. Packet is 102 bytes: six `0xFF` bytes and sixteen copies of the MAC address. |
+| F2 | Send wake packet | Demo checked with UI Automation | Demo: pick a printer chip, MAC address filled from Windows, send success message, and a clear error for a bad MAC. Bad send address is covered by Core tests. Real UDP send to ports 9 and 7 is implemented (one working port is enough), but no real printer was woken on this workstation. |
+| F3 | MAC address lookup from the Windows ARP table | Not run on real hardware | Uses `SendARP` in `iphlpapi.dll` after a short ping. Demo uses sample MAC addresses. No real host lookup was done. |
+| F4 | Address range parsing and 1024 limit | Covered by Core tests | Single address, short range `192.168.1.1-254`, full range, CIDR, reversed range, bad input, and the 1024-address cap. Demo UI shows a clear error for a reversed range. |
+| F5 | Network scan and printer matching | Covered by Core tests; demo checked with UI Automation | Scanner tests use a fake probe: ICMP ping, TCP ports 9100, 515, 631, 80, and 443, reverse DNS, queue match, sorted results, a ping-silent host with only a web port open, preserved partial results, the real checked count after Stop, and the 1024-address cap. The real probe checks ping and all five ports together, so a host that blocks ping but answers on port 80 or 443 is still listed. The demo scan of `192.168.1.1-254` showed 11 devices, 8 printers, installed queue names, and the Stop button. Real LAN scanning was not run. |
+| F6 | Export scan to PDF | Covered by Core tests; demo checked with UI Automation | Built-in PDF 1.4 writer with Helvetica fonts, text escaping, multi-page page numbers, xref offsets, empty-scan text, and the checked-address count for a stopped scan. Demo: the Save dialog opened, the file was written (4,316 bytes), and the file contained IP addresses, installed queue names, counts, and `%%EOF`. The check script deleted the file. |
+| F7 | Demo UI without a visible console | Demo checked with UI Automation | The demo ran through `dotnet ... --demo` with a hidden window (`Start-Process -WindowStyle Hidden`). No visible console window existed and the WPF window stayed visible. The shipped `PrinterTool.exe` is a Windows app and opens no console. |
+| F8 | Tools page layout and navigation | Demo checked with UI Automation | **Tools** button in the main header, title `PrinterTool - Tools`, back button to Printers, and the Tools button again on return. Visual appearance was not checked (no screenshots). |
+
 ## Known limits
 
 - Real catalog includes HP, Kyocera, and Brother entries; Canon downloads need a reviewed, verified direct link before they can be added. The Brother entry is the Universal Printer Driver for PCL 1.10.1.0 for Brother’s listed monochrome PCL models. Brother inkjet, color-laser, and unlisted models fall back to the saved driver, manual driver folder, or Remove only.
@@ -82,4 +95,7 @@ Scanner detection (not a destructive matrix row): `ScannerSupport` marks multifu
 - Multifunction detection and scanner matching use model-name patterns and family-name rules, not a vendor device database. A model with an unusual name can be missed, and families not on the print-only exclusion list (for example some HP DeskJet, ENVY, or Canon PIXMA models) can get a scanner warning even when they cannot scan. “No matching scanner found” means no installed imaging device name matched; the scanner may still be present under an unknown name. If several devices match the same tokens, all of their names are shown.
 - Rollback does not delete the new driver package; it stays installed and unused, as the plan requires.
 - In demo mode, rolling back the Office Canon restores the queue, port, and settings, but shows the newer registered Canon driver version because the old and new packages share one driver name. The real backend has the same Windows name constraint for same-name driver packages.
+- Wake on LAN sends a standard magic packet to UDP ports 9 and 7 through the chosen IPv4 send address, by default `255.255.255.255`. It works only on the same local network segment, and Wake on LAN must be enabled in the device settings. The MAC lookup reads the local Windows ARP table after a short ping; a device on another subnet or not yet in the ARP cache does not resolve, and the user can type the MAC address instead. No real printer was woken on this workstation.
+- The network scanner checks up to 1024 IPv4 addresses per scan with ICMP ping and TCP ports 9100, 515, 631, 80, and 443. A device that blocks ICMP and has none of these ports open is not listed. Queue names come from the printer list loaded when the window opened. No real subnet was scanned on this workstation.
+- The scan PDF is plain text in the built-in Helvetica fonts, written by built-in code with no third-party library. It is not tagged or accessible. Characters outside the base font set become `?`, and long host or queue names are cut with `...` to fit the columns.
 - Release signing, Inno Setup installer, and code-signing certificate are not done. `eng/publish.ps1` produces an unsigned self-contained build (`release/PrinterTool-<version>-win-x64.zip`) that `.github/workflows/release.yml` attaches to GitHub Releases. A published single-file exe was laid out and checked, but not run, because the manifest requires administrator rights.

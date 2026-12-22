@@ -28,6 +28,7 @@ Release files live only under GitHub Releases. They are not committed to this re
 - Checks the download size, SHA-256 hash, INF model, and driver package signature before removing the printer.
 - Offers **Roll back** if the new driver does not work.
 - Finds multifunction printers from HP, Canon, Kyocera, and Brother. PrinterTool installs print drivers only. It looks for an installed scanner, shows the result on the Check page, the Done page, and in Details, and never changes scanner drivers or software. If no matching scanner is found, it names the vendor package to install, such as Canon ScanGear MF and MF Scan Utility.
+- **Tools** page in the same window: send a Wake on LAN packet to a printer (pick a network printer to fill in its MAC address), scan up to 1024 IPv4 addresses for devices and printers, and export the scan list to a PDF file. The PDF writer is built in; no third-party package is used.
 
 Details and limits are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [docs/test-matrix.md](docs/test-matrix.md).
 
@@ -38,6 +39,14 @@ Details and limits are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [
 ```powershell
 dotnet src/PrinterTool.App/bin/Debug/net8.0-windows/PrinterTool.dll --demo
 ```
+
+When you start the demo through `dotnet`, Windows also opens a console window for `dotnet`. To run it hidden, use:
+
+```powershell
+Start-Process dotnet -ArgumentList 'src/PrinterTool.App/bin/Debug/net8.0-windows/PrinterTool.dll','--demo' -WindowStyle Hidden
+```
+
+The release `PrinterTool.exe` is a Windows app and opens no console window. PrinterTool also starts its `powershell.exe` helper with a hidden window.
 
 ## Build and test
 

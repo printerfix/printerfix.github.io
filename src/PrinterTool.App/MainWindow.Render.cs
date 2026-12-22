@@ -34,6 +34,10 @@ public partial class MainWindow
         _listRowsPanel = null;
         _listCountBlock = null;
         _listSearchBox = null;
+        _scanProgressBlock = null;
+        _scanResultsAnchor = null;
+        if (_toolsScroll != null) _toolsScrollOffset = _toolsScroll.VerticalOffset;
+        _toolsScroll = null;
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -52,6 +56,23 @@ public partial class MainWindow
         RenderOverlays();
         RenderToast();
         UpdateWindowTitle();
+
+        // Rebuilding the Tools page must not jump back to the top while the user reads or scans.
+        if (_screen == Screen.Tools && _toolsScroll != null && _toolsScrollOffset > 0)
+        {
+            var offset = _toolsScrollOffset;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                try
+                {
+                    var sc = _toolsScroll;
+                    if (sc == null) return;
+                    sc.UpdateLayout();
+                    sc.ScrollToVerticalOffset(offset);
+                }
+                catch { }
+            }));
+        }
 
         if (_focusNext)
         {
@@ -72,6 +93,7 @@ public partial class MainWindow
         string? name = _screen switch
         {
             Screen.Done => _flow?.DoneTitleName,
+            Screen.Tools => "Tools",
             Screen.Check or Screen.Progress or Screen.Help => FindPrinter(_flow?.PrinterId)?.Name ?? _flow?.Plan?.Printer.Name ?? _flow?.DonePrinter?.Name,
             _ => CurrentSelectedPrinter()?.Name
         };
@@ -134,10 +156,15 @@ public partial class MainWindow
         Ui.Put(g, brand, 0, 0);
         if (_screen == Screen.Main)
         {
+            var tools = Ui.Btn("Tools", "BtnGhost", OpenTools, enabled: !_busy,
+                icon: Ico.Wrench, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0), tip: "Wake on LAN and network scanner");
+            tools.VerticalAlignment = VerticalAlignment.Center;
             var refresh = Ui.Btn("Refresh", "BtnGhost", () => _ = RefreshFromButtonAsync(), enabled: !_refreshing && !_busy,
                 icon: Ico.Refresh, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0));
             refresh.VerticalAlignment = VerticalAlignment.Center;
-            Ui.Put(g, refresh, 1, 0);
+            var actions = Ui.H(2, tools, refresh);
+            actions.VerticalAlignment = VerticalAlignment.Center;
+            Ui.Put(g, actions, 1, 0);
         }
         return new Border { Padding = new Thickness(26, 11, 26, 9), Child = g };
     }
@@ -153,7 +180,7 @@ public partial class MainWindow
             {
                 Background = Pal.AmberSoft, BorderBrush = Pal.AmberLine, BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(24, 0, 24, 10),
-                Child = Ui.H(8, Ui.Icon(Ico.Info, 15, Pal.AmberInk), Ui.T("No internet. You can still reinstall using a saved driver.", 12.5, Pal.AmberInk, wrap: true))
+                Child = Ui.H(8, Ui.Icon(Ico.Info, 15, Pal.AmberInk), Ui.T(_screen == Screen.Tools ? "No internet. Wake on LAN and network scanning still work on your local network." : "No internet. You can still reinstall using a saved driver.", 12.5, Pal.AmberInk, wrap: true))
             };
             Ui.Put(body, banner, 0, 0);
         }
@@ -163,6 +190,7 @@ public partial class MainWindow
             Screen.Progress => BuildProgress(),
             Screen.Done => BuildDone(),
             Screen.Help => BuildHelp(),
+            Screen.Tools => BuildTools(),
             _ => BuildMain()
         };
         // The page always sits in the Star row so it gets the window height. In an Auto row it grows past the window and hides the action row.
