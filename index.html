@@ -1262,7 +1262,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
             <span class="dock-label">Legend</span>
             <span class="cc-chip"><svg class="ic" aria-hidden="true"><use href="#i-cheese"/></svg>Cheese +50</span>
             <span class="cc-chip"><i class="cc-dot" style="background:#ff5fa8"></i>Yarn: deadly</span>
-            <span class="cc-note">Corner a cat, then push crates to block every exit.</span>
+            <span class="cc-note">Box a cat in: it turns to cheese.</span>
           </div>
           <div class="dock-seed cc-levelbox">
             <label class="dock-label" for="ccLevel">Level</label>
@@ -1271,11 +1271,11 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
           <div class="dock-wave">
             <button class="btn btn-primary btn-sm dock-wave-btn" id="ccBtn" type="button">Start level 1</button>
-            <span class="dock-timer" id="ccTimer">Trap every cat.</span>
+            <span class="dock-timer" id="ccTimer">Box in every cat.</span>
           </div>
         </div>
         <div class="game-bar">
-          <span class="game-bar-hint"><b>How to play:</b> move with the arrow keys or WASD, or swipe on a touch screen. Push crates to block every exit around a cat. A trapped cat turns into cheese: walk over it for +50. Drains hold you for a moment, snap traps end a life, and yarn balls kill on touch.</span>
+          <span class="game-bar-hint"><b>How to play:</b> move with the arrow keys or WASD, or swipe on a touch screen. Box a cat in by pushing crates to block every exit. A boxed cat turns into cheese: walk over it for +50. The level is won when every cat is boxed in. Drains hold you for a moment, snap traps end a life, and yarn balls kill on touch.</span>
           <span class="game-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
       </div>
@@ -4939,11 +4939,11 @@ function createCatsCrates(THREE, Post) {
     const reserved = (x, y) => Math.abs(x - 7) <= 2 && Math.abs(y - 4) <= 1;
     const SHELTERS = [[[7, 3], [6, 4]], [[7, 3], [8, 4]], [[6, 4], [8, 4]], [[6, 3], [8, 3]]];
     for (const [sx, sy] of SHELTERS[Math.floor(rng() * SHELTERS.length)]) tl[sy * GW + sx] = WALL;
-    /* Only a few fixed blocks at first. Clusters grow slowly in number and length as levels rise. */
-    const bars = Math.min(9, Math.floor((D - 1) / 4)) + (D >= 10 && rng() < 0.5 ? 1 : 0);
+    /* Low levels are crowded with fixed blocks and crates so a cat is easy to corner. Each level thins them out. */
+    const bars = clamp(Math.round(12 - D * 0.32), 2, 12);
     let placed = 0, tries = 0;
-    while (placed < bars && tries++ < 80) {
-      const horiz = rng() < 0.5, len = D < 8 ? 1 : 1 + Math.floor(rng() * (D < 20 ? 2 : 3));
+    while (placed < bars && tries++ < 160) {
+      const horiz = rng() < 0.5, len = D <= 6 ? 1 + (rng() < 0.3 ? 1 : 0) : 1 + Math.floor(rng() * (D < 20 ? 2 : 3));
       const x0 = 1 + Math.floor(rng() * 13), y0 = 1 + Math.floor(rng() * 7);
       const cells = []; let ok = true;
       for (let i = 0; i < len; i++) {
@@ -4976,25 +4976,63 @@ function createCatsCrates(THREE, Post) {
       }
       return res;
     }
-    /* Levels 1-8: the first cat starts a short walk away with its back to a wall or a fixed block,
-       one crate already beside it, and a second crate within reach. Two more pushes close its last exits. */
-    const cats0 = Math.min(6, 1 + Math.floor((D - 1) / 8));
-    const blockedSides = (x, y) => { let n = 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (nx < 1 || nx > 13 || ny < 1 || ny > 7 || tl[ny * GW + nx] === WALL) n++; } return n; };
+    /* Cats go up in number every few levels; each one starts with its back to a block when possible. */
+    const cats0 = Math.min(6, 1 + Math.floor((D - 1) / 3));
+    const blockedSides = (x, y) => { let n = 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (nx < 1 || nx > 13 || ny < 1 || ny > 7 || tl[ny * GW + nx] !== FLOOR) n++; } return n; };
     const freeForCrate = (x, y) => x >= 1 && x <= 13 && y >= 1 && y <= 7 && tl[y * GW + x] === FLOOR && !taken[y * GW + x] && distC(x, y) >= 3;
-    if (D <= 8) {
-      const cc = shuffle(freeAll.filter(([x, y]) => !taken[y * GW + x] && distC(x, y) >= 4 && distC(x, y) <= 6 && blockedSides(x, y) >= 1 && DIRS.some(([dx, dy]) => freeForCrate(x + dx, y + dy))))[0];
-      if (cc) {
-        taken[cc[1] * GW + cc[0]] = 1; out.cats.push(cc);
-        const side = shuffle(DIRS.map(([dx, dy]) => [cc[0] + dx, cc[1] + dy]).filter(([x, y]) => freeForCrate(x, y)))[0];
-        if (side) { taken[side[1] * GW + side[0]] = 1; out.crates.push(side); }
-        const reach = shuffle(freeAll.filter(([x, y]) => freeForCrate(x, y) && Math.abs(x - cc[0]) + Math.abs(y - cc[1]) >= 2 && Math.abs(x - cc[0]) + Math.abs(y - cc[1]) <= 3))[0];
-        if (reach) { taken[reach[1] * GW + reach[0]] = 1; out.crates.push(reach); }
-      }
+    for (let i = 0; i < cats0; i++) {
+      let cand = freeAll.filter(([x, y]) => !taken[y * GW + x] && distC(x, y) >= 4 && !out.cats.some(c => Math.abs(c[0] - x) + Math.abs(c[1] - y) < 3));
+      if (!cand.length) cand = freeAll.filter(([x, y]) => !taken[y * GW + x] && distC(x, y) >= 3 && !out.cats.some(c => Math.abs(c[0] - x) + Math.abs(c[1] - y) < 2));
+      shuffle(cand);
+      const corner = cand.filter(([x, y]) => blockedSides(x, y) >= 2), edge = cand.filter(([x, y]) => blockedSides(x, y) >= 1);
+      const cc = (corner.length ? corner : edge.length ? edge : cand)[0];
+      if (!cc) break;
+      taken[cc[1] * GW + cc[0]] = 1; out.cats.push(cc);
     }
-    out.cats = out.cats.concat(pick(4, cats0 - out.cats.length, 3, D <= 8 ? 6 : undefined));
-    if (out.cats.length < cats0) out.cats = out.cats.concat(pick(4, cats0 - out.cats.length, 0));
-    const nCrates = Math.min(18, 3 + cats0 * 2 + Math.floor(D / 5));
+    /* On easy levels the first cat starts with one crate beside it and a second crate within reach. */
+    if (D <= 8 && out.cats.length) {
+      const cc = out.cats[0];
+      const side = shuffle(DIRS.map(([dx, dy]) => [cc[0] + dx, cc[1] + dy]).filter(([x, y]) => freeForCrate(x, y)))[0];
+      if (side) { taken[side[1] * GW + side[0]] = 1; out.crates.push(side); }
+      const reach = shuffle(freeAll.filter(([x, y]) => freeForCrate(x, y) && Math.abs(x - cc[0]) + Math.abs(y - cc[1]) >= 2 && Math.abs(x - cc[0]) + Math.abs(y - cc[1]) <= 3))[0];
+      if (reach) { taken[reach[1] * GW + reach[0]] = 1; out.crates.push(reach); }
+    }
+    const nCrates = clamp(Math.round(15 - D * 0.22), 6, 15);
     out.crates = out.crates.concat(pick(3, nCrates - out.crates.length, 0));
+    /* No crate may seal a cat off from the mouse: open the crate on the pocket's edge until every cat can be reached. */
+    const crateBlk = new Uint8Array(GW * GH);
+    for (const [x, y] of out.crates) crateBlk[y * GW + x] = 1;
+    function mouseReach() {
+      const seen = new Uint8Array(GW * GH), q = [4 * GW + 7]; seen[q[0]] = 1;
+      while (q.length) {
+        const i = q.pop(), x = i % GW, y = (i / GW) | 0;
+        for (let d = 0; d < 4; d++) {
+          const nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+          if (nx < 1 || nx > 13 || ny < 1 || ny > 7) continue;
+          const j = ny * GW + nx;
+          if (seen[j] || tl[j] !== FLOOR || crateBlk[j]) continue;
+          seen[j] = 1; q.push(j);
+        }
+      }
+      return seen;
+    }
+    for (let guard = 0; guard < 30; guard++) {
+      const seen = mouseReach();
+      if (out.cats.every(([cx, cy]) => seen[cy * GW + cx])) break;
+      let best = -1, bestScore = 0;
+      for (let i = 0; i < out.crates.length; i++) {
+        const [x, y] = out.crates[i];
+        let touches = false, unseen = 0;
+        for (const [dx, dy] of DIRS) {
+          const nx = x + dx, ny = y + dy; if (!inside(nx, ny)) continue;
+          const j = ny * GW + nx;
+          if (seen[j]) touches = true; else if (tl[j] === FLOOR) unseen++;
+        }
+        if (touches && unseen > bestScore) { bestScore = unseen; best = i; }
+      }
+      if (best < 0) break;
+      const [bx, by] = out.crates.splice(best, 1)[0]; crateBlk[by * GW + bx] = 0; taken[by * GW + bx] = 0;
+    }
     out.drains = pick(3, D >= 3 ? Math.min(4, 1 + Math.floor((D - 3) / 12)) : 0, 0);
     for (const [x, y] of out.drains) it[y * GW + x] = DRAIN;
     out.traps = pick(3, D >= 6 ? Math.min(4, 1 + Math.floor((D - 6) / 14)) : 0, 0);
@@ -5010,8 +5048,41 @@ function createCatsCrates(THREE, Post) {
         out.baskets.push([x, y]);
       }
     }
-    const ch = pick(2, 1, 0);
-    if (ch.length) { out.cheese = ch[0]; it[ch[0][1] * GW + ch[0][0]] = CHEESE; }
+    const seeCheese = mouseReach(), ch = shuffle(freeAll.filter(([x, y]) => !taken[y * GW + x] && distC(x, y) >= 2 && seeCheese[y * GW + x]))[0];
+    if (ch) { taken[ch[1] * GW + ch[0]] = 1; out.cheese = ch; it[ch[1] * GW + ch[0]] = CHEESE; }
+    /* A cat must never start fully boxed in: open a crate or item beside it, or move it to a free cell. */
+    const exits = (c) => {
+      let k = 0;
+      for (const [dx, dy] of DIRS) {
+        const nx = c[0] + dx, ny = c[1] + dy; if (!inside(nx, ny)) continue;
+        const j = ny * GW + nx;
+        if (tl[j] !== FLOOR || crateBlk[j] || it[j] !== NONE) continue;
+        if ((nx === 7 && ny === 4) || out.cats.some(o => o !== c && o[0] === nx && o[1] === ny)) continue;
+        k++;
+      }
+      return k;
+    };
+    for (const c of out.cats) {
+      for (let guard = 0; guard < 6 && exits(c) === 0; guard++) {
+        let opened = false;
+        for (const [dx, dy] of DIRS) {
+          const nx = c[0] + dx, ny = c[1] + dy; if (!inside(nx, ny)) continue;
+          const j = ny * GW + nx, ci = out.crates.findIndex(q => q[0] === nx && q[1] === ny);
+          if (ci >= 0) { out.crates.splice(ci, 1); crateBlk[j] = 0; taken[j] = 0; opened = true; break; }
+          if (it[j] !== NONE) {
+            it[j] = NONE;
+            for (const arr of [out.drains, out.traps]) { const k = arr.findIndex(q => q[0] === nx && q[1] === ny); if (k >= 0) arr.splice(k, 1); }
+            if (out.cheese && out.cheese[0] === nx && out.cheese[1] === ny) out.cheese = null;
+            opened = true; break;
+          }
+        }
+        if (!opened) break;
+      }
+      if (exits(c) === 0) {
+        const alt = shuffle(freeAll.filter(([x, y]) => !taken[y * GW + x] && tl[y * GW + x] === FLOOR && !crateBlk[y * GW + x] && it[y * GW + x] === NONE && distC(x, y) >= 3 && !out.cats.some(o => o !== c && Math.abs(o[0] - x) + Math.abs(o[1] - y) < 2)))[0];
+        if (alt) { taken[c[1] * GW + c[0]] = 0; c[0] = alt[0]; c[1] = alt[1]; taken[alt[1] * GW + alt[0]] = 1; }
+      }
+    }
     return out;
   }
 
@@ -5093,7 +5164,7 @@ function createCatsCrates(THREE, Post) {
     for (const f of flaps) { f.on = tile[f.ny * GW + f.nx] === FLOOR; f.g.visible = f.on; f.pulse = 0; }
     state.level = diff;
     state.par = Math.round(20 + Math.min(50, diff) * 0.8);
-    state.catEvery = Math.max(0.36, 0.82 - diff * 0.012);
+    state.catEvery = Math.max(0.38, 0.95 - diff * 0.02);
     state.spawnEvery = Math.max(7, 16 - diff * 0.16);
     state.maxSpawns = diff < 4 ? 0 : Math.min(3, 1 + Math.floor((diff - 4) / 10));
     state.yarnSpeed = 5 + Math.min(2.6, diff * 0.04);
@@ -5297,7 +5368,7 @@ function createCatsCrates(THREE, Post) {
     loadLevel(lv);
     hideOverlay(); clearToast(); sfx.start(); refreshUi();
     try { canvas.focus({ preventScroll: true }); } catch (e) { }
-    toast('Level ' + lv + ' · Trap every cat', '', 1600);
+    toast('Level ' + lv + ' · Box in every cat', '', 1600);
   }
   function nextLevel() {
     if (state.mode !== 'clear') return;
@@ -5416,15 +5487,15 @@ function createCatsCrates(THREE, Post) {
       '<div class="ov-card">' +
       '<span class="ov-kicker">Cats &amp; Crates · Original demo</span>' +
       '<h2 class="ov-title big cc">CATS &amp; CRATES</h2>' +
-      '<p class="ov-text">A tabletop block puzzle. Push crates to corner every cat, then eat the cheese each trapped cat leaves behind. Clear all cats to finish the level.</p>' +
+      '<p class="ov-text">A tabletop block puzzle. Box every cat in with crates and walls. A boxed cat turns into cheese: eat it for +50, and the level is won when every cat is boxed in.</p>' +
       '<ul class="ov-list">' +
       '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with the arrow keys, WASD, or a swipe</li>' +
       '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cube"/></svg>Push crates to block every exit around a cat</li>' +
-      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cheese"/></svg>Eat cheese for +50. Clear all cats to finish</li>' +
+      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cheese"/></svg>A boxed cat turns into cheese. Eat it for +50</li>' +
       '<li><svg class="ic c-red" aria-hidden="true"><use href="#i-alert"/></svg>Drains freeze you. Snap traps, yarn balls, and cats end a life</li>' +
       '</ul>' +
       '<div class="ov-actions"><button class="ov-btn p" id="ccStart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Start level ' + wantLevel() + '</button></div>' +
-      '<p class="ov-fine">You have 3 lives. A new cat slips in when the clock fills, up to a limit each level. Clear a level fast to earn a bigger time bonus. Best runs are saved on this device.</p>' +
+      '<p class="ov-fine">You have 3 lives. Higher levels add more cats and fewer blocks; from level 4 a new cat slips in when the clock fills. Clear a level fast to earn a bigger time bonus. Best runs are saved on this device.</p>' +
       '</div>'
     );
     const st = $('ccStart'); if (st) st.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(wantLevel()); });
@@ -5448,8 +5519,8 @@ function createCatsCrates(THREE, Post) {
     showOverlay(
       '<div class="ov-card">' +
       '<span class="ov-kicker">Cats &amp; Crates · Level ' + state.level + ' cleared</span>' +
-      '<h2 class="ov-title">All cats trapped</h2>' +
-      '<p class="ov-text">' + (swept > 0 ? swept + ' leftover cheese swept up for +' + fmt(swept * 50) + '. ' : '') + 'Level ' + (state.level + 1) + ' is next. The cats get quicker and the crates get tighter.</p>' +
+      '<h2 class="ov-title">All cats boxed in</h2>' +
+      '<p class="ov-text">' + (swept > 0 ? swept + ' leftover cheese swept up for +' + fmt(swept * 50) + '. ' : '') + 'Level ' + (state.level + 1) + ' is next: more cats and fewer blocks.</p>' +
       '<div class="ov-stats">' +
       '<div class="ov-stat"><b>' + fmt(state.score) + '</b><span>Score</span></div>' +
       '<div class="ov-stat"><b>+' + fmt(levelBonus) + '</b><span>Level bonus</span></div>' +
@@ -5502,7 +5573,7 @@ function createCatsCrates(THREE, Post) {
   }
   function updateDock() {
     const m = state.mode;
-    if (m === 'ready') { el.btn.disabled = false; setText(el.btn, 'Start level ' + wantLevel()); setText(el.timer, 'Trap every cat.'); }
+    if (m === 'ready') { el.btn.disabled = false; setText(el.btn, 'Start level ' + wantLevel()); setText(el.timer, 'Box in every cat.'); }
     else if (m === 'playing') {
       el.btn.disabled = true;
       setText(el.btn, paused ? 'Paused' : (state.clearLock > 0 ? 'Level clear!' : 'Level ' + state.level));
@@ -8075,7 +8146,7 @@ const GAME_META = {
   },
   cats: {
     name: 'Cats & Crates', title: 'CATS & CRATES', kicker: 'Games · Block puzzle',
-    sub: 'A tabletop block puzzle. Push crates to corner every cat: a trapped cat turns into cheese you can eat for extra points. Classic grid puzzling, rebuilt as a 3D toy diorama.',
+    sub: 'A tabletop block puzzle. Box every cat in with crates and walls: a boxed cat turns into cheese, and you win the level when every cat is boxed in. Low levels are crowded with blocks; higher levels add more cats. Classic grid puzzling, rebuilt as a 3D toy diorama.',
     tags: ['Three.js', 'WebGL', 'Procedural', 'Block puzzle'],
     shell: 'ccShell', overlay: 'ccOverlay', loadTitle: 'Loading Cats & Crates', loadText: 'Loading the 3D engine and setting the table…',
     make: (THREE, Post) => createCatsCrates(THREE, Post)
