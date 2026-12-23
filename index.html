@@ -522,7 +522,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 
 /* ===== Games hub picker and the game shells ===== */
 .game-shell[hidden]{display:none}
-.game-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.game-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .gcard{display:flex;align-items:center;gap:11px;padding:10px 12px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;text-align:left;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s,background .15s,transform .15s;position:relative}
 .gcard:hover{border-color:var(--accent);box-shadow:var(--shadow-md);transform:translateY(-1px)}
 .gcard[aria-selected="true"]{border-color:var(--accent);background:linear-gradient(180deg,var(--surface),var(--accent-soft));box-shadow:0 0 0 1px var(--accent),var(--shadow-md)}
@@ -672,6 +672,26 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 .cv-tb.jump{width:74px;height:74px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(31,139,168,.62);border-color:rgba(140,225,245,.65);color:#fff}
 .cv-tb.held{background:rgba(95,216,245,.4);border-color:#8fe3ff;transform:scale(.94)}
 @media (max-width:480px){.cv-touch{padding:0 8px;bottom:8px}.cv-tb{width:56px;height:56px}.cv-tb svg{width:22px;height:22px}.cv-tb.down{width:50px;height:50px}.cv-tb.jump{width:68px;height:68px}}
+/* ===== Volt Hopper ===== */
+.gcard[data-game="volt"] .gcard-ic{background:rgba(255,140,90,.18);color:#b5502a}
+@media (prefers-color-scheme:dark){.gcard[data-game="volt"] .gcard-ic{color:#ff9c70}}
+.ov-title.vh{background:linear-gradient(100deg,#ffd27a,#ff8a5c 48%,#5fe0d0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hud-pill.vh-low b{color:#ff9c7c}
+.vh-ammo{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,190,120,.2);background:rgba(255,255,255,.035);font-size:.71rem;font-weight:700;color:#e8f1f4;white-space:nowrap;flex:none}
+.vh-ammo i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:#ffd166;box-shadow:0 0 8px #ffb347}
+.vh-ammo.on{border-color:rgba(120,225,245,.6);background:rgba(95,216,245,.12)}
+.vh-ammo em{font-style:normal;color:#9db3bd;font-weight:600;margin-left:2px}
+.vh-boss{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(46%,340px);z-index:7;padding:6px 10px;border-radius:10px;background:rgba(8,14,18,.62);border:1px solid rgba(255,140,110,.4);display:none;pointer-events:none}
+.vh-boss.on{display:block}
+.vh-boss span{display:block;font-size:9.5px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#ffc2a8;margin-bottom:4px}
+.vh-boss .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.vh-boss .bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a5c,#ffd166);transition:width .12s linear}
+.vh-tb.fire{width:70px;height:70px;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;background:rgba(214,92,48,.66);border-color:rgba(255,190,140,.7);color:#fff}
+.vh-tb.held{background:rgba(255,180,110,.45);border-color:#ffd8a8;transform:scale(.94)}
+.vh-tb.ammo{width:84px;height:56px;border-radius:14px;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;background:rgba(20,70,84,.6);border-color:rgba(120,225,245,.55);color:#d7f6ff}
+.vh-tb.ammo.held{background:rgba(95,216,245,.4);border-color:#8fe3ff}
+.vh-tcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+@media (max-width:480px){.vh-tb.fire{width:62px;height:62px}.vh-tb.ammo{width:74px;height:50px}}
 </style>
 </head>
 <body>
@@ -719,6 +739,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
   <symbol id="i-torch" viewBox="0 0 24 24"><path d="M12 3c1.6 3 4.4 4.5 4.4 8.2a4.4 4.4 0 0 1-8.8 0c0-1.7.9-2.7 1.5-4.6 1 .8 1.7 1.6 2.1 2.6.6-1.9.8-4 .8-6.2Z"/><path d="M10 20h4"/></symbol>
   <symbol id="i-dungeon" viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 0 1 16 0v10"/><path d="M8 20v-8a4 4 0 0 1 8 0v8"/><path d="M3 20h18"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 6.5 13H12l-1 8 6.5-10H12l1-8Z"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11l-2.5 4L17 13H6"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7"/><path d="M9 16h5"/></symbol>
@@ -1124,6 +1145,11 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           <span class="gcard-txt"><b>Canopy Vault</b><small>Jungle-ruin runner · swing, climb, grab relics</small></span>
           <span class="gcard-badge">Playing</span>
         </button>
+        <button class="gcard" type="button" role="tab" id="gcard-volt" aria-controls="vhShell" aria-selected="false" tabindex="-1" data-game="volt">
+          <span class="gcard-ic"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+          <span class="gcard-txt"><b>Volt Hopper</b><small>Slope runner · shoot, spring, chain</small></span>
+          <span class="gcard-badge">Playing</span>
+        </button>
       </div>
 
       <noscript><p class="game-noscript">The games need JavaScript and WebGL to run. Turn on JavaScript in your browser, then reload this page.</p></noscript>
@@ -1303,6 +1329,63 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
         </div>
       </div>
 
+      <div class="game-shell" id="vhShell" role="tabpanel" aria-labelledby="gcard-volt" hidden>
+        <div class="game-stage" id="vhStage">
+          <canvas id="vhCanvas" class="game-canvas" tabindex="0" aria-label="Volt Hopper, a 2.5D sci-fi slope runner. Move with A and D or the arrow keys, jump with Space, fire with J or F, and switch ammo with 1 to 4. On a touch screen, use the on-screen arrows, Jump, Fire, and Ammo buttons."></canvas>
+          <div class="game-hud">
+            <div class="hud-group">
+              <span class="hud-pill" title="Planet and stage"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><b id="vhLevel">1-1</b><small>stage</small></span>
+              <span class="hud-pill" title="Stage clock"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><b id="vhTime">1:30</b><small>clock</small></span>
+              <span class="hud-pill" title="Score"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><b id="vhScore">0</b><small>score</small></span>
+              <span class="hud-pill" title="Volt cells"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><b id="vhCells">0</b><small>cells</small></span>
+              <span class="hud-pill" title="Spring hearts"><svg class="ic cv-heart" aria-hidden="true"><use href="#i-heart"/></svg><b id="vhHearts">3/3</b><small>hearts</small></span>
+            </div>
+            <div class="hud-btns">
+              <button class="hud-btn" id="vhPause" type="button" aria-label="Pause game" title="Pause (P)"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
+              <button class="hud-btn" id="vhSound" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button>
+              <button class="hud-btn" id="vhFull" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+            </div>
+          </div>
+          <div class="vh-boss" id="vhBossWrap" aria-hidden="true"><span id="vhBossName">Clockwork beetle</span><div class="bar"><i id="vhBossBar"></i></div></div>
+          <div class="cv-touch" aria-hidden="true">
+            <div class="vh-tcol">
+              <button class="cv-tb vh-tb ammo" type="button" data-vhb="ammo" aria-label="Switch ammo" tabindex="-1">Pulse ∞</button>
+              <div class="cv-tpad">
+                <button class="cv-tb" type="button" data-vhb="left" aria-label="Move left" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+                <button class="cv-tb" type="button" data-vhb="right" aria-label="Move right" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="cv-tpad">
+              <button class="cv-tb vh-tb jump" type="button" data-vhb="jump" aria-label="Jump" tabindex="-1">Jump</button>
+              <button class="cv-tb vh-tb fire" type="button" data-vhb="fire" aria-label="Fire" tabindex="-1">Fire</button>
+            </div>
+          </div>
+          <div class="game-toast" id="vhToast" role="status" aria-live="polite"></div>
+          <div class="game-overlay" id="vhOverlay" hidden></div>
+        </div>
+        <div class="game-dock">
+          <div class="dock-build">
+            <span class="dock-label">Ammo</span>
+            <span class="vh-ammo on" id="vhAmmo0"><i></i>Pulse <em>∞</em></span>
+            <span class="vh-ammo" id="vhAmmo1"><i style="background:#5fe0d0;box-shadow:0 0 8px #37c7b8"></i>Disc <em id="vhAmmo1n">0</em></span>
+            <span class="vh-ammo" id="vhAmmo2"><i style="background:#9fb4ff;box-shadow:0 0 8px #7f97ff"></i>Arc <em id="vhAmmo2n">0</em></span>
+            <span class="vh-ammo" id="vhAmmo3"><i style="background:#ff8a5c;box-shadow:0 0 8px #ff6a3c"></i>Flare <em id="vhAmmo3n">0</em></span>
+            <span class="cv-chip">Spring <b id="vhBootHud">Lv 0</b></span>
+            <span class="cv-chip">Cooler <b id="vhCoolHud">Lv 0</b></span>
+            <span class="cv-chip">Magnet <b id="vhMagHud">Lv 0</b></span>
+            <span class="cv-note">Light a dome vent with a flare to open a secret warp portal. Spend volt cells on upgrades between stages.</span>
+          </div>
+          <div class="dock-wave">
+            <button class="btn btn-primary btn-sm dock-wave-btn" id="vhBtn" type="button">Start run</button>
+            <span class="dock-timer" id="vhTimer">3 planets · 9 stages</span>
+          </div>
+        </div>
+        <div class="game-bar">
+          <span class="game-bar-hint"><b>How to play:</b> run with A and D or the arrow keys. Downhill slopes and boost strips build speed, and ramp lips launch you into the air. Jump with Space or W; hold it to spring higher. Hold J or F to fire. Press 1 to 4 to pick pulse, ricochet disc, arc coil, or micro-flare cells, or pass through glowing pickup cells to load them. Flares light dome vents and open a secret warp portal. Reach the gate, or fell the clockwork beetle, before the stage clock runs out.</span>
+          <span class="game-keys"><kbd>A</kbd><kbd>D</kbd> move <kbd>Space</kbd> jump <kbd>J</kbd> fire <kbd>1</kbd>-<kbd>4</kbd> ammo <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
+        </div>
+      </div>
+
       <div class="games-notes">
         <span class="kicker">How these demos are built</span>
         <div class="proc-grid">
@@ -1314,7 +1397,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           <article class="proc-card">
             <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-mountain"/></svg></span>
             <h3>Built from seeds</h3>
-            <p>A seeded noise valley, a vault of rooms and corridors carved per seed, and 50 crate-puzzle levels from a seeded generator. Canopy Vault adds 36 handcrafted rooms across three jungle sectors. One small page holds all four games.</p>
+            <p>A seeded noise valley, a vault of rooms and corridors carved per seed, and 50 crate-puzzle levels from a seeded generator. Canopy Vault adds 36 handcrafted rooms across three jungle sectors. Volt Hopper adds nine slope stages with extruded spline hills. One small page holds all five games.</p>
           </article>
           <article class="proc-card">
             <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></span>
@@ -1327,7 +1410,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
             <p>Web Audio oscillators and noise buffers make each shot, blast, build, pickup, and alert. There are no audio files.</p>
           </article>
         </div>
-        <p class="game-fine">Vega Line, Emberdeep, Cats &amp; Crates, and Canopy Vault are original demos made for this page: their settings, names, units, levels, characters, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. Canopy Vault is an original 2.5D jungle-ruin platform runner with its own lantern courier, rooms, hazards, and sounds; it is not related to any classic platformer, brand, or character. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
+        <p class="game-fine">Vega Line, Emberdeep, Cats &amp; Crates, Canopy Vault, and Volt Hopper are original demos made for this page: their settings, names, units, levels, characters, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. Canopy Vault is an original 2.5D jungle-ruin platform runner with its own lantern courier, rooms, hazards, and sounds; it is not related to any classic platformer, brand, or character. Volt Hopper is an original 2.5D sci-fi slope runner with its own cyber-jerboa, domes, beetles, and sounds; it is not related to any classic run-and-gun game, brand, or character. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
     </div>
   </section>
 </main>
@@ -6673,7 +6756,1308 @@ function createCanopyVault(THREE, Post) {
   return { setActive };
 }
 
-/* ---------- games hub: four games in one tab, one engine load ---------- */
+/* ======================= VOLT HOPPER: 2.5D sci-fi slope runner ======================= */
+function createVoltHopper(THREE, Post) {
+  const { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = Post;
+  const canvas = $('vhCanvas'), stage = $('vhStage'), overlay = $('vhOverlay'), toastEl = $('vhToast'), shell = $('vhShell');
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const lowPower = coarse || (navigator.hardwareConcurrency || 8) <= 4;
+  /* ---------- platform: constants, save data, upgrades ---------- */
+  const FIXED = 1 / 60, TAU = Math.PI * 2, GRAV = 26, JUMP_V = 10.6, PAD_V = 17.6, RUN_BASE = 8.6, RUN_MAX = 12.8, ACCEL = 17, BOOST_ADD = 3.4, STAGE_TIME = 90, SAVE_KEY = 'printertool-volt-hopper';
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const UPGRADES = {
+    boot: { name: 'Boot springs', costs: [4, 8], hint: ['Higher jumps and spring pads', 'Highest jumps and spring pads'] },
+    cooler: { name: 'Overheat cooler', costs: [4, 8], hint: ['Faster heat recovery', 'Longer fire before overheat'] },
+    magnet: { name: 'Pickup magnet', costs: [3, 6], hint: ['Wider pickup pull', 'Widest pickup pull'] }
+  };
+  function loadSave() {
+    const d = { cells: 0, boot: 0, cooler: 0, magnet: 0, best: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (s && typeof s === 'object') {
+        d.cells = Math.max(0, s.cells | 0); d.best = Math.max(0, s.best | 0);
+        d.boot = clamp(s.boot | 0, 0, 2); d.cooler = clamp(s.cooler | 0, 0, 2); d.magnet = clamp(s.magnet | 0, 0, 2);
+      }
+    } catch (e) { }
+    return d;
+  }
+  const save = loadSave();
+  function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
+  const bootMul = () => 1 + save.boot * 0.09;
+  const heatPerShot = () => 0.08 - save.cooler * 0.01;
+  const coolRate = () => 0.34 + save.cooler * 0.15;
+  const overheatLock = () => 1.5 - save.cooler * 0.3;
+  const magnetR = () => 1.15 + save.magnet * 0.9;
+  const PLANETS = [
+    { name: 'Copper Dunes', fog: 0xd99a62, fogD: 0.0062, sun: 0xffd9a0, hemi: 0xffe8c8, hemiG: 0x4a2a1a, crust: 0xefb673, wall: 0x6b4226, rib: 0x35565a, crystal: [0x5fe0d0, 0xffb36a, 0xf2e2c4], sky: [0.08, 0.22, 0.34, 0.36, 0.52, 0.52, 0.98, 0.66, 0.36], water: 0x7fe6ff },
+    { name: 'Glass Fern', fog: 0x4c8f8a, fogD: 0.0066, sun: 0xd8fff0, hemi: 0xcff5ea, hemiG: 0x1e3a36, crust: 0x6fc7b4, wall: 0x24504c, rib: 0x1c4f5c, crystal: [0x8ff5e0, 0xffd08a, 0xa8b6ff], sky: [0.03, 0.16, 0.22, 0.16, 0.46, 0.46, 0.78, 0.94, 0.82], water: 0x9ff2e8 },
+    { name: 'Ember Rail', fog: 0x4b3f74, fogD: 0.0062, sun: 0xffb98a, hemi: 0xd8c4ff, hemiG: 0x2a1a30, crust: 0xb384b8, wall: 0x3e2f58, rib: 0x2a2850, crystal: [0xff8a5c, 0xffd166, 0x8fa8ff], sky: [0.05, 0.05, 0.18, 0.28, 0.18, 0.42, 0.98, 0.56, 0.32], water: 0xffc48a }
+  ];
+
+  /* ---------- elements, audio ---------- */
+  const el = {
+    level: $('vhLevel'), time: $('vhTime'), timePill: $('vhTime').parentElement, score: $('vhScore'), cells: $('vhCells'), hearts: $('vhHearts'),
+    btnPause: $('vhPause'), btnSound: $('vhSound'), btnFull: $('vhFull'), btn: $('vhBtn'), timer: $('vhTimer'),
+    ammo: [$('vhAmmo0'), $('vhAmmo1'), $('vhAmmo2'), $('vhAmmo3')], ammoN: [$('vhAmmo1n'), $('vhAmmo2n'), $('vhAmmo3n')], ammoBtn: shell.querySelector('.cv-tb[data-vhb="ammo"]'),
+    bootHud: $('vhBootHud'), coolHud: $('vhCoolHud'), magHud: $('vhMagHud'), bossWrap: $('vhBossWrap'), bossBar: $('vhBossBar'), bossName: $('vhBossName')
+  };
+  const audio = makeAudioKit();
+  let pickStep = 0, shotPitch = 0;
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880], AMMO_NAMES = ['Pulse', 'Disc', 'Arc', 'Flare'];
+  const sfx = {
+    step() { if (audio.throttle('step', 0.15)) audio.noise({ type: 'bandpass', f0: 900, f1: 500, dur: 0.04, vol: 0.03, q: 1.5 }); },
+    jump() { audio.tone({ type: 'triangle', f0: 300 + save.boot * 30, f1: 760, dur: 0.16, vol: 0.07 }); },
+    land() { if (audio.throttle('land', 0.08)) audio.noise({ type: 'lowpass', f0: 420, f1: 120, dur: 0.09, vol: 0.07 }); },
+    boing() { audio.tone({ type: 'sine', f0: 180, f1: 720, dur: 0.24, vol: 0.09 }); audio.tone({ type: 'triangle', f0: 240, f1: 960, dur: 0.2, vol: 0.04, delay: 0.03 }); },
+    launch() { audio.noise({ type: 'bandpass', f0: 500, f1: 1900, dur: 0.2, vol: 0.06, q: 1.1 }); },
+    shoot() { const f = 620 + (shotPitch++ % 5) * 26; audio.tone({ type: 'square', f0: f, f1: 230, dur: 0.07, vol: 0.045, lp: 2400 }); audio.noise({ type: 'highpass', f0: 2600, f1: 1200, dur: 0.035, vol: 0.035 }); },
+    disc() { audio.tone({ type: 'triangle', f0: 540, f1: 300, dur: 0.12, vol: 0.07 }); audio.noise({ type: 'bandpass', f0: 1800, f1: 900, dur: 0.09, vol: 0.04, q: 2 }); },
+    arc() { audio.tone({ type: 'sawtooth', f0: 880, f1: 1900, dur: 0.07, vol: 0.045, lp: 3400 }); audio.noise({ type: 'highpass', f0: 4200, dur: 0.06, vol: 0.04 }); },
+    flare() { audio.noise({ type: 'bandpass', f0: 380, f1: 1500, dur: 0.18, vol: 0.06, q: 1.1 }); audio.tone({ type: 'triangle', f0: 240, f1: 130, dur: 0.12, vol: 0.05 }); },
+    tick() { if (audio.throttle('tick', 0.07)) audio.tone({ type: 'square', f0: 1300, f1: 900, dur: 0.025, vol: 0.02 }); },
+    hit() { if (audio.throttle('hit', 0.05)) audio.noise({ type: 'bandpass', f0: 1200, f1: 400, dur: 0.06, vol: 0.05, q: 1.2 }); },
+    zap() { audio.tone({ type: 'sawtooth', f0: 1500, f1: 500, dur: 0.1, vol: 0.04, lp: 3000 }); },
+    explode() { audio.noise({ type: 'lowpass', f0: 1000, f1: 70, dur: 0.34, vol: 0.14 }); audio.tone({ type: 'sawtooth', f0: 150, f1: 45, dur: 0.3, vol: 0.07, lp: 500 }); },
+    shatter(heavy) { audio.noise({ type: 'bandpass', f0: heavy ? 520 : 1500, f1: 160, dur: heavy ? 0.42 : 0.18, vol: heavy ? 0.16 : 0.08, q: 0.9 }); audio.tone({ type: 'square', f0: heavy ? 130 : 280, f1: 50, dur: heavy ? 0.3 : 0.12, vol: 0.06, lp: 700 }); },
+    pickup() { const n = PENTA[pickStep++ % PENTA.length]; audio.tone({ type: 'triangle', f0: n, dur: 0.08, vol: 0.06 }); },
+    bigPickup() { audio.tone({ type: 'triangle', f0: 523, dur: 0.1, vol: 0.06 }); audio.tone({ type: 'triangle', f0: 784, dur: 0.14, vol: 0.06, delay: 0.06 }); },
+    vent() { [392, 523, 659, 1047].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.18, vol: 0.06, delay: i * 0.07 })); },
+    warp() { audio.tone({ type: 'sawtooth', f0: 300, f1: 2400, dur: 0.3, vol: 0.05, lp: 2600 }); audio.noise({ type: 'bandpass', f0: 500, f1: 2400, dur: 0.34, vol: 0.07 }); },
+    overheat() { audio.noise({ type: 'highpass', f0: 3600, f1: 900, dur: 0.36, vol: 0.07 }); audio.tone({ type: 'square', f0: 240, f1: 90, dur: 0.2, vol: 0.05, lp: 800 }); },
+    hurt() { audio.tone({ type: 'sawtooth', f0: 220, f1: 70, dur: 0.26, vol: 0.08, lp: 600 }); audio.noise({ type: 'lowpass', f0: 800, f1: 150, dur: 0.2, vol: 0.08 }); },
+    enemyShot() { if (audio.throttle('eshot', 0.12)) audio.tone({ type: 'sawtooth', f0: 420, f1: 220, dur: 0.11, vol: 0.03, lp: 900 }); },
+    start() { [392, 523, 659, 784].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.16, vol: 0.07, delay: i * 0.08 })); },
+    clear() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.2, vol: 0.07, delay: i * 0.08 })); },
+    over() { [392, 330, 262, 196].forEach((f, i) => audio.tone({ type: 'sawtooth', f0: f, dur: 0.32, vol: 0.06, delay: i * 0.16, lp: 700 })); }
+  };
+  /* procedural synth bassline and arpeggio, stepped by the fixed simulation clock */
+  const BASS = [
+    { root: 55.0, pat: [0, 0, 12, 0, 7, 0, 10, 0, 0, 0, 12, 0, 14, 12, 10, 7], arp: [24, 31, 36, 31, 24, 31, 39, 36] },
+    { root: 49.0, pat: [0, 0, 12, 0, 5, 0, 8, 0, 0, 0, 12, 0, 15, 12, 8, 5], arp: [24, 31, 36, 31, 24, 31, 40, 36] },
+    { root: 46.25, pat: [0, 0, 12, 0, 3, 0, 7, 0, 0, 0, 12, 0, 15, 12, 7, 3], arp: [24, 31, 36, 31, 27, 31, 39, 36] }
+  ];
+  let musT = 0, musStep = 0;
+  function updateMusic(dt) {
+    musT -= dt;
+    if (musT > 0) return;
+    musT += 0.125;
+    const m = BASS[sd.planet], s = musStep++ % 16;
+    audio.tone({ type: 'square', f0: m.root * Math.pow(2, m.pat[s] / 12), dur: 0.115, vol: 0.05, lp: 520 });
+    if (s % 2 === 0) audio.tone({ type: 'triangle', f0: m.root * Math.pow(2, m.arp[(s >> 1) % 8] / 12), dur: 0.09, vol: 0.028 });
+    if (s % 8 === 4) audio.noise({ type: 'highpass', f0: 5200, dur: 0.05, vol: 0.022 });
+    if (s % 8 === 0) audio.noise({ type: 'lowpass', f0: 160, f1: 60, dur: 0.11, vol: 0.07 });
+  }
+  let toastTimer = 0;
+  function toast(msg, kind, ms) {
+    toastEl.textContent = msg;
+    toastEl.className = 'game-toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = 'game-toast' + (kind ? ' ' + kind : ''); }, ms || 2400);
+  }
+  function clearToast() { clearTimeout(toastTimer); toastEl.className = 'game-toast'; toastEl.textContent = ''; }
+  function setText(node, text) { if (node && node._vh !== text) { node._vh = text; node.textContent = text; } }
+
+  /* ---------- overlay helpers, gear shop ---------- */
+  function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; }
+  function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
+  function shopHtml() {
+    return '<div class="cv-shop"><div class="cv-shop-head"><span>Gear upgrades</span><b><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>' + save.cells + ' cells</b></div>' +
+      Object.keys(UPGRADES).map((key) => {
+        const u = UPGRADES[key], lv = save[key], maxed = lv >= 2, cost = maxed ? 0 : u.costs[lv];
+        const hint = maxed ? 'Fully upgraded' : u.hint[lv];
+        return '<div class="cv-up"><span class="cv-up-tx"><b>' + u.name + ' <em>' + '\u25cf'.repeat(lv) + '\u25cb'.repeat(2 - lv) + '</em></b><small>' + hint + '</small></span>' +
+          '<button class="cv-buy" type="button" data-up="' + key + '"' + (maxed || save.cells < cost ? ' disabled' : '') + '>' + (maxed ? 'Max' : cost + ' cells') + '</button></div>';
+      }).join('') + '</div>';
+  }
+  function bindShop() { overlay.querySelectorAll('.cv-buy').forEach((b) => b.addEventListener('click', () => { audio.ensure(); buyUpgrade(b.dataset.up); })); }
+  function buyUpgrade(key) {
+    const u = UPGRADES[key], lv = save[key];
+    if (!u || lv >= 2) return;
+    const cost = u.costs[lv];
+    if (save.cells < cost) return;
+    save.cells -= cost; save[key] = lv + 1; writeSave(); sfx.bigPickup(); refreshHud();
+    if (overlayKind === 'ready') showReadyOverlay(); else if (overlayKind === 'over') showOverOverlay(); else if (overlayKind === 'clear') showClearOverlay();
+  }
+  function levelLabel(level) { const p = Math.floor(level / 3), k = level % 3; return (p + 1) + '-' + (k === 2 ? 'B' : (k + 1)); }
+  function showReadyOverlay() {
+    state.mode = 'ready'; overlayKind = 'ready';
+    showOverlay(
+      '<div class="ov-card">' +
+      '<span class="ov-kicker">Volt Hopper · Original demo</span>' +
+      '<h2 class="ov-title big vh">VOLT HOPPER</h2>' +
+      '<p class="ov-text">A spring-legged cyber-jerboa blasts through sun-baked terraforming domes. Ride rolling hills for speed, kick off ramps, light dome vents with flares, and bust the clockwork beetle at the end of each planet.</p>' +
+      '<ul class="ov-list">' +
+      '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with A and D or the arrow keys. On a touch screen, hold the arrows; tap Jump, hold Fire, and tap Ammo to switch ammo</li>' +
+      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-bolt"/></svg>Jump with Space or W; hold it to spring higher. Spring pads launch you to high ledges</li>' +
+      '<li><svg class="ic c-ice" aria-hidden="true"><use href="#i-turret"/></svg>Hold J or F to fire. Keys 1 to 4 switch pulse, ricochet disc, arc coil, and micro-flare</li>' +
+      '<li><svg class="ic c-red" aria-hidden="true"><use href="#i-alert"/></svg>Micro-flares light hidden dome vents and open a secret warp portal. Watch the heat gauge: a hot blaster locks up</li>' +
+      '</ul>' + shopHtml() +
+      '<div class="ov-actions"><button class="ov-btn p" id="vhStart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Start run</button></div>' +
+      '<p class="ov-fine">3 planets, each with 2 stages of 90 seconds and a boss arena. Volt cells, upgrades, and your best score stay in this browser.</p>' +
+      '</div>'
+    );
+    const st = $('vhStart'); if (st) st.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(); });
+    bindShop();
+  }
+  function showPauseOverlay() {
+    overlayKind = 'pause';
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">Volt Hopper</span><h2 class="ov-title">Paused</h2>' +
+      '<p class="ov-text">The domes hold still. Jump back in, or restart this stage from the start gate.</p>' +
+      '<div class="ov-actions"><button class="ov-btn p" id="vhResume" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Resume</button><button class="ov-btn s" id="vhRestart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rollback"/></svg>Restart stage</button></div></div>'
+    );
+    const r = $('vhResume'), s = $('vhRestart');
+    if (r) r.addEventListener('click', () => { audio.ensure(); togglePause(false); });
+    if (s) s.addEventListener('click', () => { audio.ensure(); sfx.start(); startStage(state.level); });
+  }
+  function showOverOverlay() {
+    overlayKind = 'over';
+    const L = state.last || { score: state.score, level: state.level, reason: 'hit' };
+    const p = Math.floor(L.level / 3), k = L.level % 3;
+    const where = PLANETS[p].name + ' · ' + (k === 2 ? 'boss arena' : 'stage ' + (k + 1));
+    const reason = L.reason === 'time' ? 'The stage clock ran out on ' + where + '.' : 'The jerboa ran out of spring hearts on ' + where + '.';
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">Run over · ' + levelLabel(L.level) + '</span><h2 class="ov-title">Run over</h2>' +
+      '<p class="ov-text">' + reason + ' Volt cells stay with you: spend them on gear, then try the stage again.</p>' +
+      '<div class="ov-stats"><div class="ov-stat"><b>' + L.score + '</b><span>Score</span></div><div class="ov-stat"><b>' + save.cells + '</b><span>Volt cells</span></div><div class="ov-stat"><b>' + levelLabel(L.level) + '</b><span>Stage</span></div><div class="ov-stat"><b>' + save.best + '</b><span>Best score</span></div></div>' +
+      shopHtml() +
+      '<div class="ov-actions"><button class="ov-btn p" id="vhAgain" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rollback"/></svg>Retry stage</button><button class="ov-btn s" id="vhNewRun" type="button">New run</button></div></div>'
+    );
+    const a = $('vhAgain'), n = $('vhNewRun');
+    if (a) a.addEventListener('click', () => { audio.ensure(); sfx.start(); startStage(state.level); });
+    if (n) n.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(); });
+    bindShop();
+  }
+  function showClearOverlay() {
+    overlayKind = 'clear';
+    const win = state.win, L = state.last || { bonus: 0, timeLeft: 0 };
+    const p = Math.floor(state.level / 3), k = state.level % 3, nextP = Math.floor((state.level + 1) / 3);
+    const boss = k === 2;
+    const title = win ? 'All domes cleared' : boss ? 'Beetle busted' : 'Stage cleared';
+    const kick = win ? 'Run complete' : boss ? PLANETS[p].name + ' · Boss arena cleared' : PLANETS[p].name + ' · Stage ' + (k + 1) + ' cleared';
+    const text = win ? 'All three planets are done. The last clockwork beetle is scrap, and the jerboa springs off into the sun.' :
+      boss ? 'The clockwork beetle breaks apart into gears. ' + (nextP !== p ? 'A new planet opens: ' + PLANETS[nextP].name + '.' : 'The next stage is ready.') :
+        'The dome gate opens. The clock resets to 90 seconds and spring hearts refill for the next stage.';
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">' + kick + '</span><h2 class="ov-title">' + title + '</h2>' +
+      '<p class="ov-text">' + text + ' Spend volt cells on gear before you move on.</p>' +
+      '<div class="ov-stats"><div class="ov-stat"><b>' + state.score + '</b><span>Score</span></div><div class="ov-stat"><b>+' + L.bonus + '</b><span>Stage bonus</span></div><div class="ov-stat"><b>' + L.timeLeft.toFixed(1) + 's</b><span>Clock left</span></div><div class="ov-stat"><b>' + save.cells + '</b><span>Volt cells</span></div></div>' +
+      (win ? '' : shopHtml()) +
+      '<div class="ov-actions"><button class="ov-btn p" id="vhNext" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>' + (win ? 'Run again' : 'Next stage') + '</button></div></div>'
+    );
+    const n = $('vhNext'); if (n) n.addEventListener('click', () => { audio.ensure(); sfx.start(); if (win) startRun(); else nextStage(); });
+    bindShop();
+  }
+  /* ---------- run control, HUD ---------- */
+  function startRun() {
+    state.score = 0; state.last = null; state.win = false;
+    startStage(0);
+  }
+  function nextStage() {
+    if (state.level >= 8) { startRun(); return; }
+    startStage(state.level + 1);
+  }
+  function stageClear() {
+    if (state.mode !== 'playing') return;
+    const tl = Math.max(0, state.time), bonus = 200 + Math.floor(tl) * 5;
+    state.score += bonus; state.last = { bonus, timeLeft: tl };
+    if (state.score > save.best) { save.best = state.score; writeSave(); }
+    state.win = state.level >= 8;
+    state.mode = 'clear'; state.paused = false; state.clearT = 0; clearInput();
+    sfx.clear(); clearToast(); showClearOverlay(); updatePauseBtn(); updateDock(); refreshHud();
+  }
+  function runOver(reason) {
+    if (state.mode !== 'playing') return;
+    state.mode = 'over'; state.paused = false; state.clearT = 0; clearInput();
+    if (state.score > save.best) { save.best = state.score; writeSave(); }
+    state.last = { score: state.score, level: state.level, reason };
+    sfx.over(); clearToast(); showOverOverlay(); updatePauseBtn(); updateDock(); refreshHud();
+  }
+  function togglePause(force) {
+    if (state.mode !== 'playing') return;
+    const want = force === undefined ? !state.paused : force;
+    if (want === state.paused) return;
+    state.paused = want;
+    if (want) { clearInput(); showPauseOverlay(); } else { hideOverlay(); overlayKind = ''; audio.ensure(); lastTs = performance.now(); }
+    updatePauseBtn(); updateDock();
+  }
+  function updatePauseBtn() {
+    const showPlay = state.mode !== 'playing' || state.paused;
+    const use = el.btnPause.querySelector('use'); if (use) use.setAttribute('href', showPlay ? '#i-play' : '#i-pause');
+    el.btnPause.setAttribute('aria-label', showPlay ? 'Resume game' : 'Pause game');
+    el.btnPause.title = state.paused ? 'Resume (P)' : 'Pause (P)';
+  }
+  function updateDock() {
+    const m = state.mode, p = Math.floor(state.level / 3), k = state.level % 3;
+    if (m === 'ready') { el.btn.disabled = false; setText(el.btn, 'Start run'); setText(el.timer, '3 planets · 9 stages'); }
+    else if (m === 'playing') {
+      el.btn.disabled = true;
+      setText(el.btn, state.paused ? 'Paused' : PLANETS[p].name + ' · ' + levelLabel(state.level));
+      setText(el.timer, state.paused ? 'Paused' : (k === 2 ? 'Boss: clockwork beetle' : 'Volt cells ' + save.cells + ' · Heat ' + Math.round(player.heat * 100) + '%'));
+    } else if (m === 'clear') { el.btn.disabled = false; setText(el.btn, state.win ? 'Run again' : 'Next stage'); setText(el.timer, state.win ? 'All domes cleared' : 'Stage cleared'); }
+    else { el.btn.disabled = false; setText(el.btn, 'Retry stage'); setText(el.timer, 'Score ' + state.score); }
+  }
+  function refreshHud() {
+    setText(el.level, levelLabel(state.level));
+    const t = Math.max(0, Math.ceil(state.time));
+    setText(el.time, Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'));
+    if (el.timePill) el.timePill.classList.toggle('vh-low', state.mode === 'playing' && state.time <= 20);
+    setText(el.score, String(state.score)); setText(el.cells, String(save.cells)); setText(el.hearts, state.hp + '/3');
+    for (let i = 0; i < 4; i++) if (el.ammo[i]) el.ammo[i].classList.toggle('on', state.sel === i);
+    for (let i = 1; i < 4; i++) if (el.ammoN[i - 1]) setText(el.ammoN[i - 1], String(state.ammo[i]));
+    if (el.ammoBtn) setText(el.ammoBtn, AMMO_NAMES[state.sel] + ' ' + (state.sel === 0 ? '\u221e' : state.ammo[state.sel]));
+    setText(el.bootHud, 'Lv ' + save.boot); setText(el.coolHud, 'Lv ' + save.cooler); setText(el.magHud, 'Lv ' + save.magnet);
+    if (sd && sd.boss && sd.boss.alive) {
+      el.bossWrap.classList.add('on');
+      el.bossBar.style.width = Math.max(0, sd.boss.hp / sd.boss.maxHp * 100).toFixed(0) + '%';
+    } else if (el.bossWrap) el.bossWrap.classList.remove('on');
+  }
+  /* ---------- terrain (src/terrain): piecewise cubic Hermite knots, shared by physics and mesh ---------- */
+  function makeCurve(knots) {
+    const n = knots.length;
+    function span(x) { let i = 0; while (i < n - 2 && x > knots[i + 1][0]) i++; return i; }
+    function yAt(x) {
+      if (x <= knots[0][0]) return knots[0][1];
+      if (x >= knots[n - 1][0]) return knots[n - 1][1];
+      const i = span(x), a = knots[i], b = knots[i + 1], h = b[0] - a[0], t = (x - a[0]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * a[2] + (-2 * t3 + 3 * t2) * b[1] + (t3 - t2) * h * b[2];
+    }
+    function slopeAt(x) {
+      if (x <= knots[0][0] || x >= knots[n - 1][0]) return 0;
+      const i = span(x), a = knots[i], b = knots[i + 1], h = b[0] - a[0], t = (x - a[0]) / h, t2 = t * t;
+      return ((6 * t2 - 6 * t) * a[1] + (3 * t2 - 4 * t + 1) * h * a[2] + (-6 * t2 + 6 * t) * b[1] + (3 * t2 - 2 * t) * h * b[2]) / h;
+    }
+    return { y: yAt, slope: slopeAt };
+  }
+  function makeStageSpec(level) {
+    const planet = Math.floor(level / 3), kind = level % 3, boss = kind === 2;
+    const rng = mulberry32((0x70A7 + level * 7919) >>> 0);
+    const knots = [[0, 0, 0]], pads = [], boosts = [], pickups = [], enemies = [];
+    if (boss) {
+      const len = 34;
+      knots.push([len, 0, 0]);
+      pads.push({ x: 6, t: 0 }, { x: 28, t: 0 });
+      boosts.push([16, 19]);
+      for (let i = 0; i < 5; i++) pickups.push({ kind: 0, x: 11 + i * 1.3, y: 3.6 + Math.sin(i / 4 * Math.PI) * 0.9, got: false });
+      for (let i = 0; i < 4; i++) pickups.push({ kind: 0, x: 19.5 + i * 1.3, y: 3.6 + Math.sin(i / 3 * Math.PI) * 0.9, got: false });
+      pickups.push({ kind: 1, x: 13, y: 1.4, got: false }, { kind: 2, x: 21, y: 1.4, got: false }, { kind: 3, x: 17, y: 1.4, got: false });
+      return { level, planet, kind, boss, len, curve: makeCurve(knots), knots, pads, boosts, pickups, enemies, vent: null, portalX: 0, gate: 0, bossHp: 24 + planet * 9 };
+    }
+    const len = 300 + planet * 18;
+    let x = 0, y = 0;
+    const push = (nx, ny, nm) => { x = nx; y = ny; knots.push([x, y, nm]); };
+    push(9, 0, 0);
+    let guard = 0;
+    while (x < len - 30 && guard++ < 40) {
+      const left = len - 28 - x;
+      if (left < 24) break;
+      const r = rng(), l = Math.min(8.5 + rng() * 3, left / 2 - 1), x0 = x, y0 = y;
+      if (r < 0.30) { const h = 1.8 + rng() * 1.6 + planet * 0.15; push(x0 + l, y0 + h, 0); push(x0 + 2 * l, y0, 0); }
+      else if (r < 0.52) { const d = -(1.6 + rng() * 0.9); push(x0 + l, y0 + d, 0); push(x0 + 2 * l, y0, 0); }
+      else if (r < 0.72) {
+        const net = y0 < -1.0 ? 0.35 : -0.3, rise = 1.0 + rng() * 0.3, lip = 0.75 + rng() * 0.15;
+        push(x0 + 5, y0 + rise, lip); push(x0 + 11, y0 + net, 0); push(x0 + 15, y0 + net, 0);
+        /* cells strung along the launch arc */
+        for (let i = 0; i < 5; i++) pickups.push({ kind: 0, x: x0 + 5.6 + i * 1.35, y: y0 + rise + 1.0 + Math.sin(i / 4 * Math.PI) * 1.5, got: false });
+      }
+      else if (r < 0.88) { const bl = 13 + rng() * 3; boosts.push([x0 + 2, x0 + bl - 2]); push(x0 + bl, y0, 0); }
+      else push(x0 + 7, y0, 0);
+    }
+    /* the last stretch ends at a knot at height 0 so the gate sits cleanly */
+    push(len, 0, 0);
+    const curve = makeCurve(knots);
+    for (let cx = 16; cx < len - 16; cx += 13 + rng() * 6) {
+      const cnt = 2 + (rng() < 0.5 ? 1 : 0);
+      for (let i = 0; i < cnt; i++) {
+        const px = cx + i * 1.3;
+        pickups.push({ kind: 0, x: px, y: curve.y(px) + 1.35 + Math.sin(i / (cnt - 1) * Math.PI) * 1.0, got: false });
+      }
+    }
+    for (let k = 1; k <= 3; k++) { const ax = len * (0.16 + k * 0.2) + rng() * 6; pickups.push({ kind: k, x: ax, y: curve.y(ax) + 2.1, got: false }); }
+    [0.17, 0.5, 0.81].forEach((f) => pads.push({ x: len * f + (rng() - 0.5) * 8, t: 0 }));
+    const nG = 5 + planet, nF = 3 + planet;
+    let id = 1;
+    for (let i = 0; i < nG; i++) {
+      const bx = clamp(30 + (len - 62) * (i + 0.25 + rng() * 0.5) / nG, 12, len - 14);
+      const heavy = i % 3 === 2, hp = heavy ? 6 : 3;
+      enemies.push({ id: id++, kind: 'ground', x: bx, y: curve.y(bx), w: 1.5, h: 1.05, hp, maxHp: hp, heavy, alive: true, dir: rng() < 0.5 ? 1 : -1, x0: clamp(bx - 3.6, 8, len - 10), x1: clamp(bx + 3.6, 12, len - 8), speed: 1.5 + planet * 0.3 + rng() * 0.4, t: rng() * 6 });
+    }
+    for (let i = 0; i < nF; i++) {
+      const bx = clamp(40 + (len - 80) * (i + 0.3 + rng() * 0.5) / nF, 16, len - 16);
+      enemies.push({ id: id++, kind: 'fly', x: bx, y: 3.4, baseY: 3.6 + rng() * 2.2, w: 1.1, h: 0.85, hp: 2, maxHp: 2, alive: true, dir: -1, speed: 2.0 + planet * 0.25, cool: 1.2 + rng() * 1.4, t: rng() * 6, phase: rng() * TAU });
+    }
+    const ventX = len * (0.42 + rng() * 0.18);
+    const vent = { x: ventX, y: curve.y(ventX) + 3.1, lit: false };
+    return { level, planet, kind, boss, len, curve, knots, pads, boosts, pickups, enemies, vent, portalX: Math.min(len - 22, ventX + 9), gate: len - 4, bossHp: 0 };
+  }
+
+  /* ---------- renderer, scene, lights, sky ---------- */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xd99a62, 0.0062);
+  const camera = new THREE.PerspectiveCamera(62, 1.6, 0.3, 200);
+  scene.add(camera);
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.42 : 0.6, 0.55, 0.86);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const hemi = new THREE.HemisphereLight(0xffe8c8, 0x4a2a1a, 1.05); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffd9a0, 2.1); sun.position.set(-10, 24, 16); scene.add(sun);
+  const flashLight = new THREE.PointLight(0xffc46a, 0, 10, 2); scene.add(flashLight);
+  const skyMat = new THREE.ShaderMaterial({
+    depthWrite: false, fog: false,
+    uniforms: { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: [
+      'varying vec2 vUv; uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uHor;',
+      'void main(){',
+      '  float y = vUv.y;',
+      '  vec3 c = mix(uHor, uMid, smoothstep(0.44, 0.62, y));',
+      '  c = mix(c, uTop, smoothstep(0.6, 0.9, y));',
+      '  vec2 sp = (vUv - vec2(0.7, 0.57)) * vec2(1.6, 1.0);',
+      '  float r = length(sp);',
+      '  c += vec3(1.0, 0.86, 0.62) * (smoothstep(0.05, 0.0, r) * 1.05 + smoothstep(0.2, 0.0, r) * 0.3);',
+      '  c *= 0.94 + 0.06 * smoothstep(0.3, 0.5, y);',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(280, 150), skyMat);
+  sky.position.set(0, 5, -78); sky.renderOrder = -10; camera.add(sky);
+
+  /* ---------- shared geometry, materials, instanced pools ---------- */
+  const GEO = {
+    box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), cone: new THREE.ConeGeometry(0.5, 1, 8),
+    sph: new THREE.SphereGeometry(0.5, 12, 9), oct: new THREE.OctahedronGeometry(0.5, 0), torus: new THREE.TorusGeometry(0.5, 0.16, 6, 14)
+  };
+  const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.9, metalness: 0 }, o || {}));
+  const hdrMat = (r, g, b, o) => new THREE.MeshBasicMaterial(Object.assign({ color: new THREE.Color(r, g, b), toneMapped: false }, o || {}));
+  const M = {
+    copper: std(0xb86a3a, { metalness: 0.72, roughness: 0.34 }), copperDk: std(0x6e3b22, { metalness: 0.6, roughness: 0.45 }),
+    teal: std(0x1f8f8a, { metalness: 0.45, roughness: 0.5 }), tealDk: std(0x134a52, { metalness: 0.4, roughness: 0.6 }),
+    boot: std(0xd9824a, { metalness: 0.5, roughness: 0.45 }), sole: std(0x1f3a3c, { roughness: 0.8 }),
+    spring: std(0xc8d2d6, { metalness: 0.85, roughness: 0.25 }), dark: std(0x222a2e, { roughness: 0.7 }),
+    fur: std(0xc97a44, { roughness: 0.75 }), belly: std(0xe8d9b8, { roughness: 0.85 }), earIn: std(0x2fb3a6, { roughness: 0.6 }),
+    eye: std(0x10181c, { roughness: 0.3, metalness: 0.2 }),
+    gear: std(0xd9a054, { metalness: 0.8, roughness: 0.3 }), horn: std(0x3a2a22, { metalness: 0.4, roughness: 0.5 }),
+    padTop: std(0x2fb3a6, { metalness: 0.5, roughness: 0.4 }), padBase: std(0x3a2a22, { metalness: 0.5, roughness: 0.6 }),
+    rail: std(0x4a3a34, { metalness: 0.6, roughness: 0.5 }), loopM: std(0x24444a, { metalness: 0.5, roughness: 0.55 }),
+    ventOff: std(0x1f4a50, { roughness: 0.5, metalness: 0.3 }), ventOn: hdrMat(2.8, 1.5, 0.4),
+    portal: hdrMat(0.45, 1.9, 1.8), portalIn: new THREE.MeshBasicMaterial({ color: 0x0e3a44, transparent: true, opacity: 0.82, toneMapped: false }),
+    terrain: std(0x6b4226, { roughness: 0.96 }), crust: std(0xefb673, { roughness: 0.92 }),
+    crystal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.15 }),
+    rib: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }),
+    casing: new THREE.MeshStandardMaterial({ color: 0xd9a054, metalness: 0.65, roughness: 0.4 }),
+    shell: [std(0x9a5a36, { metalness: 0.65, roughness: 0.4 }), std(0x2f7a74, { metalness: 0.65, roughness: 0.4 }), std(0x6a4a8a, { metalness: 0.65, roughness: 0.4 })],
+    core: hdrMat(2.9, 0.65, 0.3), muzzle: hdrMat(2.6, 1.5, 0.4), boost: hdrMat(0.45, 2.2, 2.4)
+  };
+  function mesh(parent, geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+    if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+    parent.add(m); return m;
+  }
+  function hdrIM(geo, cap) {
+    const mat = hdrMat(1, 1, 1);
+    const im = new THREE.InstancedMesh(geo, mat, cap);
+    im.frustumCulled = false; im.count = 0; scene.add(im);
+    const c = new THREE.Color(1, 1, 1);
+    for (let i = 0; i < cap; i++) im.setColorAt(i, c);
+    return im;
+  }
+  const dummy = new THREE.Object3D(), dummyC = new THREE.Color();
+  const SHOT_CAP = 72, SPARK_CAP = lowPower ? 70 : 140, CASING_CAP = lowPower ? 14 : 24, PICK_CAP = 96;
+  const boltIM = hdrIM(GEO.box, SHOT_CAP), discIM = hdrIM(GEO.torus, SHOT_CAP), orbIM = hdrIM(GEO.sph, SHOT_CAP);
+  const sparkIM = hdrIM(GEO.box, SPARK_CAP), pickupIM = hdrIM(GEO.oct, PICK_CAP);
+  const casingIM = new THREE.InstancedMesh(GEO.cyl, M.casing, CASING_CAP); casingIM.frustumCulled = false; casingIM.count = CASING_CAP; scene.add(casingIM);
+  sparkIM.count = SPARK_CAP;
+
+  /* ---------- the spring-legged cyber-jerboa ---------- */
+  const courier = new THREE.Group(); scene.add(courier);
+  const coilL = mesh(courier, GEO.cyl, M.spring, -0.22, 0.44, 0, 0.14, 0.56, 0.14);
+  const coilR = mesh(courier, GEO.cyl, M.spring, 0.22, 0.44, 0, 0.14, 0.56, 0.14);
+  mesh(courier, GEO.torus, M.spring, -0.22, 0.32, 0, 0.42, 0.3, 0.42); mesh(courier, GEO.torus, M.spring, -0.22, 0.54, 0, 0.42, 0.3, 0.42);
+  mesh(courier, GEO.torus, M.spring, 0.22, 0.32, 0, 0.42, 0.3, 0.42); mesh(courier, GEO.torus, M.spring, 0.22, 0.54, 0, 0.42, 0.3, 0.42);
+  mesh(courier, GEO.box, M.boot, -0.24, 0.18, 0.1, 0.48, 0.3, 0.68); mesh(courier, GEO.box, M.boot, 0.24, 0.18, 0.1, 0.48, 0.3, 0.68);
+  mesh(courier, GEO.box, M.sole, -0.24, 0.035, 0.12, 0.54, 0.08, 0.74); mesh(courier, GEO.box, M.sole, 0.24, 0.035, 0.12, 0.54, 0.08, 0.74);
+  mesh(courier, GEO.box, M.teal, -0.24, 0.26, 0.34, 0.42, 0.1, 0.22); mesh(courier, GEO.box, M.teal, 0.24, 0.26, 0.34, 0.42, 0.1, 0.22);
+  const bodyG = new THREE.Group(); bodyG.position.y = 0.82; courier.add(bodyG);
+  mesh(bodyG, GEO.sph, M.copper, 0, 0.42, 0, 0.84, 0.9, 0.7);
+  mesh(bodyG, GEO.sph, M.belly, 0.06, 0.36, 0.2, 0.6, 0.62, 0.48);
+  mesh(bodyG, GEO.sph, M.fur, 0.07, 0.98, 0.04, 0.62, 0.6, 0.58);
+  mesh(bodyG, GEO.cone, M.fur, 0.44, 0.9, 0.06, 0.34, 0.4, 0.3, 0, 0, -Math.PI / 2);
+  mesh(bodyG, GEO.sph, M.eye, 0.29, 1.05, 0.27, 0.14, 0.17, 0.1);
+  mesh(bodyG, GEO.box, M.copperDk, 0.13, 1.16, 0.25, 0.42, 0.09, 0.1);
+  mesh(bodyG, GEO.cone, M.fur, -0.14, 1.36, -0.06, 0.3, 0.9, 0.16, 0, 0, 0.34);
+  mesh(bodyG, GEO.cone, M.fur, 0.1, 1.42, -0.02, 0.28, 0.84, 0.15, 0, 0, 0.08);
+  mesh(bodyG, GEO.cone, M.earIn, -0.13, 1.32, 0.02, 0.15, 0.64, 0.1, 0, 0, 0.34);
+  mesh(bodyG, GEO.cone, M.earIn, 0.1, 1.38, 0.05, 0.14, 0.6, 0.1, 0, 0, 0.08);
+  mesh(bodyG, GEO.cyl, M.teal, -0.52, 0.32, -0.12, 0.12, 0.64, 0.12, 0, 0, 1.0);
+  mesh(bodyG, GEO.cyl, M.teal, -0.92, 0.52, -0.12, 0.1, 0.56, 0.1, 0, 0, 0.5);
+  mesh(bodyG, GEO.sph, M.teal, -1.16, 0.8, -0.12, 0.24, 0.34, 0.24);
+  mesh(bodyG, GEO.box, M.tealDk, -0.34, 0.56, 0.1, 0.34, 0.5, 0.4);
+  mesh(bodyG, GEO.cyl, M.gear, -0.34, 0.84, 0.1, 0.2, 0.1, 0.2);
+  const gunG = new THREE.Group(); gunG.position.set(0.2, 0.5, 0.34); bodyG.add(gunG);
+  mesh(gunG, GEO.box, M.dark, 0.3, 0, 0, 0.7, 0.2, 0.2);
+  mesh(gunG, GEO.box, M.teal, 0.12, 0.02, 0, 0.3, 0.27, 0.27);
+  mesh(gunG, GEO.torus, M.copper, 0.64, 0, 0, 0.5, 0.5, 0.5, 0, Math.PI / 2, 0);
+  const muzzleTip = mesh(gunG, GEO.sph, M.muzzle, 0.72, 0, 0, 0.22, 0.22, 0.22); muzzleTip.visible = false;
+
+  /* ---------- enemy builders ---------- */
+  function beetleMesh(kind, planet) {
+    const g = new THREE.Group(), shell = M.shell[planet];
+    if (kind === 'boss') {
+      mesh(g, GEO.sph, shell, 0, 0.6, 0, 1.7, 0.9, 1.2);
+      mesh(g, GEO.box, M.dark, 0, 0.34, 0, 1.5, 0.3, 1.0);
+      mesh(g, GEO.sph, M.dark, 0.86, 0.46, 0, 0.5, 0.46, 0.46);
+      mesh(g, GEO.cone, M.gear, 1.26, 0.52, 0, 0.3, 0.6, 0.3, 0, 0, -Math.PI / 2);
+      mesh(g, GEO.cone, M.horn, 0.96, 0.98, 0.3, 0.16, 0.66, 0.16, 0, 0, -0.65);
+      mesh(g, GEO.cone, M.horn, 0.96, 0.98, -0.3, 0.16, 0.66, 0.16, 0, 0, -0.65);
+      mesh(g, GEO.sph, M.core, 0, 0.78, 0.5, 0.4, 0.4, 0.3);
+    } else if (kind === 'fly') {
+      mesh(g, GEO.sph, shell, 0, 0.45, 0, 0.95, 0.62, 0.8);
+      mesh(g, GEO.sph, M.dark, 0.46, 0.42, 0, 0.4, 0.36, 0.36);
+      mesh(g, GEO.box, M.eye, 0.68, 0.5, 0.14, 0.12, 0.1, 0.08); mesh(g, GEO.box, M.eye, 0.68, 0.5, -0.14, 0.12, 0.1, 0.08);
+      mesh(g, GEO.box, M.gear, -0.1, 0.8, 0.12, 0.34, 0.1, 0.26);
+    } else {
+      mesh(g, GEO.sph, shell, 0, 0.56, 0, 1.5, 0.76, 1.05);
+      mesh(g, GEO.box, M.dark, 0, 0.3, 0, 1.2, 0.24, 0.8);
+      mesh(g, GEO.sph, M.dark, 0.76, 0.44, 0, 0.44, 0.42, 0.42);
+      mesh(g, GEO.cone, M.horn, 1.06, 0.5, 0, 0.2, 0.44, 0.2, 0, 0, -Math.PI / 2);
+    }
+    const sc = kind === 'boss' ? 2.6 : 1;
+    const gearG = new THREE.Group(); gearG.position.set(kind === 'boss' ? 0 : (kind === 'fly' ? -0.1 : -0.05), kind === 'fly' ? 0.9 : 0.72, kind === 'fly' ? 0.3 : 0.6); g.add(gearG);
+    mesh(gearG, GEO.torus, M.gear, 0, 0, 0, kind === 'fly' ? 0.5 : 0.78, kind === 'fly' ? 0.5 : 0.78, 0.4);
+    mesh(gearG, GEO.box, M.gear, 0, 0, 0, 0.72, 0.1, 0.1); mesh(gearG, GEO.box, M.gear, 0, 0, 0, 0.1, 0.72, 0.1);
+    let wingL = null, wingR = null;
+    if (kind === 'fly') {
+      wingL = mesh(g, GEO.box, M.crystal, -0.34, 0.66, 0.1, 0.7, 0.05, 0.5, 0, 0, 0.25);
+      wingR = mesh(g, GEO.box, M.crystal, 0.34, 0.66, 0.1, 0.7, 0.05, 0.5, 0, 0, -0.25);
+    }
+    const legs = [];
+    if (kind !== 'fly') {
+      const lx = [-0.5, 0, 0.5];
+      for (const x of lx) { legs.push(mesh(g, GEO.box, M.horn, x, 0.16, 0.42, 0.14, 0.34, 0.16, 0, 0, 0.3)); legs.push(mesh(g, GEO.box, M.horn, x, 0.16, -0.42, 0.14, 0.34, 0.16, 0, 0, -0.3)); }
+    }
+    g.scale.setScalar(sc);
+    return { g, gearG, wingL, wingR, legs };
+  }
+
+  /* ---------- stage runtime, pools ---------- */
+  const state = { active: false, mode: 'ready', paused: false, autoPaused: false, level: 0, time: STAGE_TIME, hp: 3, score: 0, ammo: [Infinity, 4, 3, 4], sel: 0, clearT: 0, win: false, last: null };
+  const player = { x: 3, y: 0, vx: 0, vy: 0, grounded: true, facing: 1, coyote: 0, jumpBuf: 0, padCool: 0, invuln: 0, prevSlope: 0, heat: 0, overT: 0, fireCd: 0, recoil: 0, stepT: 0, landSquash: 0, boostT: 0 };
+  const input = { left: false, right: false, jump: false, fire: false };
+  let jumpQueued = false, simT = 0, clockT = 0, acc = 0, lastTs = 0, raf = 0, stageW = 0, stageH = 0, shake = 0, flashT = 0, hitstop = 0, camX = 12, camY = 3, overlayKind = '';
+  let sd = null, stageGroup = null, bgNear = null, bgFar = null, disposables = [], waterMat = null;
+  const shots = [], sparks = [], casings = [];
+  for (let i = 0; i < SPARK_CAP; i++) sparks.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, life: 0, max: 1, size: 0.1, r: 1, g: 1, b: 1 });
+  for (let i = 0; i < CASING_CAP; i++) casings.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, rot: 0, rotV: 0, life: 0 });
+  let sparkIdx = 0, casingIdx = 0;
+  /* ---------- building a stage: extruded spline hills plus the dome spectacle ---------- */
+  function track(geo) { disposables.push(geo); return geo; }
+  function buildStage(level) {
+    const spec = makeStageSpec(level);
+    state.level = level;
+    sd = Object.assign({}, spec, { portal: { x: spec.portalX, lit: false, used: false } });
+    const curve = sd.curve, len = sd.len, pal = PLANETS[sd.planet];
+    for (const g of disposables) g.dispose();
+    disposables = [];
+    if (stageGroup) scene.remove(stageGroup);
+    stageGroup = new THREE.Group(); scene.add(stageGroup);
+    if (bgNear) scene.remove(bgNear); if (bgFar) scene.remove(bgFar);
+    bgNear = new THREE.Group(); bgFar = new THREE.Group(); scene.add(bgNear); scene.add(bgFar);
+    /* planets change light, fog, and materials */
+    skyMat.uniforms.uTop.value.setRGB(pal.sky[0], pal.sky[1], pal.sky[2]);
+    skyMat.uniforms.uMid.value.setRGB(pal.sky[3], pal.sky[4], pal.sky[5]);
+    skyMat.uniforms.uHor.value.setRGB(pal.sky[6], pal.sky[7], pal.sky[8]);
+    scene.fog.color.setHex(pal.fog); scene.fog.density = pal.fogD;
+    sun.color.setHex(pal.sun); hemi.color.setHex(pal.hemi); hemi.groundColor.setHex(pal.hemiG);
+    M.terrain.color.setHex(pal.wall); M.crust.color.setHex(pal.crust);
+    waterMat.uniforms.uCol.value.setHex(pal.water);
+    /* extruded terrain slab and crust band: same curve.y as the physics solver */
+    const N = Math.max(40, Math.ceil(len / 0.7)), bot = -16;
+    const shape = new THREE.Shape();
+    shape.moveTo(0, bot);
+    for (let i = 0; i <= N; i++) { const x = len * i / N; shape.lineTo(x, curve.y(x)); }
+    shape.lineTo(len, bot); shape.closePath();
+    const tGeo = track(new THREE.ExtrudeGeometry(shape, { depth: 12, bevelEnabled: false, steps: 1, curveSegments: 1 }));
+    tGeo.translate(0, 0, -9.8);
+    const tm = new THREE.Mesh(tGeo, M.terrain); stageGroup.add(tm);
+    const crust = new THREE.Shape();
+    crust.moveTo(0, bot);
+    for (let i = 0; i <= N; i++) { const x = len * i / N; crust.lineTo(x, curve.y(x) + 0.06); }
+    for (let i = N; i >= 0; i--) { const x = len * i / N; crust.lineTo(x, curve.y(x) - 0.55); }
+    crust.closePath();
+    const cGeo = track(new THREE.ExtrudeGeometry(crust, { depth: 12.8, bevelEnabled: false, steps: 1, curveSegments: 1 }));
+    cGeo.translate(0, 0, -10.2);
+    stageGroup.add(new THREE.Mesh(cGeo, M.crust));
+    /* glowing boost strips (HDR above 1.0) */
+    const boostGeo = track(new THREE.BoxGeometry(1, 1, 1));
+    for (const st of sd.boosts) {
+      for (let bx = st[0]; bx < st[1]; bx += 0.85) {
+        const m = mesh(stageGroup, boostGeo, M.boost, bx + 0.4, curve.y(bx + 0.4) + 0.1, 1.4, 0.5, 0.08, 1.3);
+        m.rotation.z = Math.atan(curve.slope(bx + 0.4));
+      }
+    }
+    /* spring pads */
+    for (const pad of sd.pads) {
+      const g = new THREE.Group(); g.position.set(pad.x, curve.y(pad.x), 1.4); stageGroup.add(g);
+      mesh(g, GEO.cyl, M.padBase, 0, 0.06, 0, 1.5, 0.12, 1.1);
+      const coil = mesh(g, GEO.cyl, M.spring, 0, 0.24, 0, 0.7, 0.3, 0.7);
+      const cap = mesh(g, GEO.cyl, M.padTop, 0, 0.44, 0, 1.3, 0.14, 1.0);
+      pad.g = g; pad.coil = coil; pad.cap = cap;
+    }
+    /* dome vent and secret warp portal */
+    if (sd.vent) {
+      const vg = new THREE.Group(); vg.position.set(sd.vent.x, sd.vent.y, 1.8); stageGroup.add(vg);
+      sd.ventOrb = mesh(vg, GEO.sph, M.ventOff, 0, 0, 0, 0.8, 0.8, 0.8);
+      sd.ventRing = mesh(vg, GEO.torus, M.ventOff, 0, 0, 0, 1.5, 1.5, 1.2);
+      sd.ventMesh = vg;
+      const pg = new THREE.Group(); pg.position.set(sd.portal.x, curve.y(sd.portal.x) + 1.3, 1.5); pg.visible = false; stageGroup.add(pg);
+      mesh(pg, GEO.torus, M.portal, 0, 0, 0, 2.9, 2.9, 2.2);
+      const inner = mesh(pg, track(new THREE.CircleGeometry(0.82, 20)), M.portalIn, 0, 0, -0.05, 1, 1, 1);
+      pg.userData.inner = inner; sd.portalMesh = pg;
+    }
+    /* gate at the end of a plain stage */
+    if (!sd.boss) {
+      const gg = new THREE.Group(); gg.position.set(sd.gate, curve.y(sd.gate), 1.4); stageGroup.add(gg);
+      mesh(gg, GEO.box, M.copperDk, -2.0, 1.6, 0, 0.5, 3.4, 0.7); mesh(gg, GEO.box, M.copperDk, 2.0, 1.6, 0, 0.5, 3.4, 0.7);
+      mesh(gg, GEO.box, M.copper, 0, 3.4, 0, 4.6, 0.35, 0.8);
+      mesh(gg, GEO.box, M.teal, 0, 1.6, 0.1, 3.5, 2.8, 0.2);
+      sd.gateGear = mesh(gg, GEO.torus, M.gear, 0, 3.4, 0.5, 0.9, 0.9, 0.5);
+    }
+    /* background: far crystal clusters, waterfalls */
+    const crGeo = track(new THREE.OctahedronGeometry(0.5, 0));
+    const crIM = new THREE.InstancedMesh(crGeo, M.crystal, 96); crIM.frustumCulled = false;
+    const rngB = mulberry32((0x51A7 + level * 911) >>> 0);
+    for (let i = 0; i < 96; i++) {
+      const far = i >= 48, x = -90 + rngB() * (len + 180), y = far ? 1 + rngB() * 16 : 0.5 + rngB() * 9;
+      const s = (far ? 1.6 : 0.9) + rngB() * (far ? 2.6 : 1.4);
+      dummy.position.set(x, y, far ? -40 - rngB() * 14 : -24 - rngB() * 8);
+      dummy.rotation.set(0, rngB() * 3, 0.15 + rngB() * 0.3);
+      dummy.scale.set(s * 0.8, s * 2.2, s * 0.8); dummy.updateMatrix(); crIM.setMatrixAt(i, dummy.matrix);
+      crIM.setColorAt(i, dummyC.setHex(pal.crystal[Math.floor(rngB() * pal.crystal.length)]));
+    }
+    crIM.instanceMatrix.needsUpdate = true; if (crIM.instanceColor) crIM.instanceColor.needsUpdate = true;
+    bgFar.add(crIM);
+    for (const wx of [len * 0.22, len * 0.66, len * 0.9]) {
+      const wm = new THREE.Mesh(track(new THREE.PlaneGeometry(15, 30)), waterMat);
+      wm.position.set(wx + rngB() * 12, 10, -30); bgFar.add(wm);
+    }
+    /* background: dome ribs, monorail, sliding pod */
+    const ribGeo = track(new THREE.TorusGeometry(1, 0.035, 6, 28, Math.PI));
+    const ribIM = new THREE.InstancedMesh(ribGeo, M.rib, 40); ribIM.frustumCulled = false;
+    let ri = 0;
+    for (const row of [[-14, 20, 30], [-22, 27, 38], [-30, 34, 48]]) {
+      for (let x = -50; x < len + 50 && ri < 40; x += row[2]) {
+        dummy.position.set(x + (row[0] * 0.7), -row[0] * 0.62 - 2, row[0]);
+        dummy.rotation.set(0, 0, 0); dummy.scale.set(row[1], row[1] * (0.9 + (ri % 3) * 0.08), row[1]); dummy.updateMatrix(); ribIM.setMatrixAt(ri, dummy.matrix);
+        ribIM.setColorAt(ri, dummyC.setHex(pal.rib).multiplyScalar(0.75 + (ri % 4) * 0.09)); ri++;
+      }
+    }
+    ribIM.count = ri; ribIM.instanceMatrix.needsUpdate = true; if (ribIM.instanceColor) ribIM.instanceColor.needsUpdate = true;
+    bgFar.add(ribIM);
+    const beamGeo = track(new THREE.BoxGeometry(1, 1, 1));
+    mesh(bgNear, beamGeo, M.rail, len / 2, 8.6, -9, len + 100, 0.32, 0.5);
+    const postGeo = track(new THREE.CylinderGeometry(0.5, 0.5, 1, 6));
+    const postIM = new THREE.InstancedMesh(postGeo, M.rail, 24); postIM.frustumCulled = false;
+    let pi = 0;
+    for (let x = -20; x < len + 40 && pi < 24; x += 26) { dummy.position.set(x, 0.6, -9); dummy.rotation.set(0, 0, 0); dummy.scale.set(0.34, 16, 0.34); dummy.updateMatrix(); postIM.setMatrixAt(pi++, dummy.matrix); }
+    postIM.count = pi; postIM.instanceMatrix.needsUpdate = true; bgNear.add(postIM);
+    const pod = new THREE.Group(); bgNear.add(pod);
+    mesh(pod, GEO.sph, M.copperDk, 0, 9.35, -9, 3.4, 1.0, 1.0);
+    mesh(pod, GEO.box, M.teal, 0.6, 9.5, -8.6, 0.9, 0.3, 0.5);
+    sd.pod = pod;
+    /* vertical monorail loops in the foreground: Shape with a hole, extruded */
+    const loopShape = new THREE.Shape(); loopShape.absarc(0, 0, 3.0, 0, TAU, false);
+    const hole = new THREE.Path(); hole.absarc(0, 0, 2.35, 0, TAU, true); loopShape.holes.push(hole);
+    const loopGeo = track(new THREE.ExtrudeGeometry(loopShape, { depth: 0.6, bevelEnabled: false, steps: 1, curveSegments: 20 }));
+    for (const f of [0.38, 0.72]) {
+      const lm = mesh(bgNear, loopGeo, M.loopM, len * f, 8.6, -9.4);
+      lm.scale.setScalar(0.9);
+    }
+    /* enemies */
+    for (const e of sd.enemies) {
+      const parts = beetleMesh(e.kind, sd.planet);
+      stageGroup.add(parts.g);
+      e.mesh = parts.g; e.gearG = parts.gearG; e.wingL = parts.wingL; e.wingR = parts.wingR; e.legs = parts.legs;
+      if (e.kind === 'fly') { e.y = e.baseY - 0.45; e.mesh.position.set(e.x, e.y, 1.3); }
+      else e.mesh.position.set(e.x, e.y, 1.1);
+    }
+    if (sd.boss) {
+      const b = { id: 1, kind: 'boss', x: 17, y: 1.2, w: 4.4, h: 2.9, hp: sd.bossHp, maxHp: sd.bossHp, heavy: true, alive: true, cool: 1.6, t: 0, dir: 1 };
+      const parts = beetleMesh('boss', sd.planet);
+      stageGroup.add(parts.g);
+      b.mesh = parts.g; b.gearG = parts.gearG; b.legs = parts.legs;
+      sd.boss = b; sd.enemies = [b];
+      el.bossName.textContent = 'Clockwork beetle · ' + PLANETS[sd.planet].name;
+    }
+    pickupsSetup();
+    shots.length = 0;
+    for (const s of sparks) s.alive = false;
+    for (const c of casings) c.alive = false;
+  }
+  function pickupsSetup() {
+    const cols = [[2.5, 1.7, 0.45], [0.5, 1.9, 1.7], [0.7, 1.15, 2.6], [2.9, 1.05, 0.4]];
+    sd.pickups.forEach((p, i) => {
+      if (i < PICK_CAP) pickupIM.setColorAt(i, dummyC.setRGB(cols[p.kind][0], cols[p.kind][1], cols[p.kind][2]));
+    });
+    if (pickupIM.instanceColor) pickupIM.instanceColor.needsUpdate = true;
+  }
+  function resetPlayer() {
+    const curve = sd.curve, P = player;
+    P.x = sd.boss ? 3 : 2.5; P.y = curve.y(P.x); P.vx = 0; P.vy = 0; P.grounded = true; P.facing = 1; P.coyote = 0; P.jumpBuf = 0; P.padCool = 0; P.invuln = 1.2;
+    P.prevSlope = curve.slope(P.x); P.heat = 0; P.overT = 0; P.fireCd = 0; P.recoil = 0; P.stepT = 0; P.landSquash = 0; P.boostT = 0;
+    camX = P.x + 6; camY = P.y + 3; shake = 0; flashT = 0; hitstop = 0; musT = 0; musStep = 0;
+    flashLight.intensity = 0;
+  }
+  function startStage(level) {
+    state.time = STAGE_TIME; state.hp = 3; state.clearT = 0; state.win = false; state.sel = 0; state.ammo = [Infinity, 4, 3, 4];
+    buildStage(level);
+    resetPlayer();
+    overlayKind = ''; hideOverlay(); clearToast();
+    state.mode = 'playing'; state.paused = false; state.autoPaused = false;
+    updatePauseBtn(); refreshHud(); updateDock(); lastTs = performance.now();
+    try { canvas.focus({ preventScroll: true }); } catch (e) { }
+  }
+  /* ---------- combat (src/combat): pooled shots, enemy states, circle-vs-AABB hits, sparks ---------- */
+  function circleAABB(cx, cy, r, x0, y0, x1, y1) { const nx = clamp(cx, x0, x1), ny = clamp(cy, y0, y1), dx = cx - nx, dy = cy - ny; return dx * dx + dy * dy <= r * r; }
+  function addSpark(x, y, vx, vy, life, size, r, g, b) {
+    const s = sparks[sparkIdx]; sparkIdx = (sparkIdx + 1) % SPARK_CAP;
+    s.alive = true; s.x = x; s.y = y; s.z = 0.9 + Math.random() * 2.0; s.vx = vx; s.vy = vy; s.life = life; s.max = life; s.size = size; s.r = r; s.g = g; s.b = b;
+  }
+  function burst(x, y, n, col, power) {
+    n = lowPower ? Math.ceil(n * 0.6) : n;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, sp = power * (0.35 + Math.random() * 0.75);
+      addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp + power * 0.25, 0.28 + Math.random() * 0.35, 0.09 + Math.random() * 0.15, col[0], col[1], col[2]);
+    }
+  }
+  function addCasing(x, y, dir) {
+    const c = casings[casingIdx]; casingIdx = (casingIdx + 1) % CASING_CAP;
+    c.alive = true; c.x = x; c.y = y; c.z = 0.5; c.vx = -dir * (1.2 + Math.random() * 1.6) - player.vx * 0.25; c.vy = 2.2 + Math.random() * 2.2; c.rot = Math.random() * 3; c.rotV = (Math.random() - 0.5) * 18; c.life = 0.85;
+  }
+  function selectAmmo(i) {
+    if (i === state.sel) return;
+    if (i > 0 && state.ammo[i] <= 0) { sfx.tick(); return; }
+    state.sel = i; sfx.tick(); refreshHud();
+  }
+  function cycleAmmo() {
+    for (let k = 1; k <= 4; k++) { const i = (state.sel + k) % 4; if (i === 0 || state.ammo[i] > 0) { selectAmmo(i); return; } }
+  }
+  function spawnShot(o) { if (shots.length >= SHOT_CAP) shots.shift(); shots.push(o); }
+  function updateShots(dt) {
+    const curve = sd.curve, P = player;
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const s = shots[i];
+      s.life -= dt;
+      if (s.life <= 0) { killShot(s); shots.splice(i, 1); continue; }
+      if (s.grav) s.vy -= s.grav * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      const gy = curve.y(clamp(s.x, 0, sd.len));
+      if (s.kind === 'disc') {
+        if (s.y <= gy + 0.32 && s.vy < 0) {
+          s.y = gy + 0.32; s.vy = Math.abs(s.vy) * 0.72 + 1.5; s.bounces = (s.bounces || 0) + 1;
+          sfx.tick(); addSpark(s.x, s.y, 0, 0.2, 0.18, 0.12, 0.5, 1.8, 1.6);
+          if (s.bounces > 7) { killShot(s); shots.splice(i, 1); continue; }
+        }
+      } else if (s.kind === 'flare') {
+        if (s.y <= gy + 0.3) { explodeShot(s); shots.splice(i, 1); continue; }
+        if (sd.vent && !sd.vent.lit) { const vdx = s.x - sd.vent.x, vdy = s.y - sd.vent.y; if (vdx * vdx + vdy * vdy < 2.6 * 2.6) lightVent(); }
+      } else if (s.kind === 'orb') {
+        if (s.y <= gy + 0.15 || s.x < 0 || s.x > sd.len) { burst(s.x, s.y, 4, s.c, 3); shots.splice(i, 1); continue; }
+        if (circleAABB(s.x, s.y, s.r, P.x - 0.42, P.y + 0.1, P.x + 0.42, P.y + 1.5)) { burst(s.x, s.y, 5, s.c, 3.5); shots.splice(i, 1); hurt(); continue; }
+        continue;
+      }
+      if (s.x < -2 || s.x > sd.len + 2) { shots.splice(i, 1); continue; }
+      /* player shots against enemy AABBs */
+      let removed = false;
+      for (const e of sd.enemies) {
+        if (!e.alive) continue;
+        if (s.kind === 'disc' && s.hits.indexOf(e.id) >= 0) continue;
+        if (!circleAABB(s.x, s.y, s.r, e.x - e.w * 0.5, e.y, e.x + e.w * 0.5, e.y + e.h)) continue;
+        if (s.kind === 'arc') { arcChain(s, e); removed = true; break; }
+        if (s.kind === 'flare') { explodeShot(s); removed = true; break; }
+        if (s.kind === 'disc') {
+          s.hits.push(e.id);
+          damageEnemy(e, s.dmg, s.x, s.y, s.c);
+        } else {
+          damageEnemy(e, s.dmg, s.x, s.y, s.c); removed = true; break;
+        }
+      }
+      if (removed) shots.splice(i, 1);
+    }
+  }
+  function killShot(s) {
+    if (s.kind === 'orb') burst(s.x, s.y, 3, s.c, 2.5);
+    else if (s.kind === 'flare') explodeShot(s);
+  }
+  function explodeShot(s) {
+    const col = [2.9, 1.1, 0.4];
+    burst(s.x, s.y, 14, col, 7);
+    flashLight.color.setRGB(1.0, 0.62, 0.3); flashT = Math.max(flashT, 0.1);
+    sfx.explode(); shake = Math.max(shake, 0.22);
+    for (const e of sd.enemies) {
+      if (!e.alive) continue;
+      if (circleAABB(s.x, s.y, 2.4, e.x - e.w * 0.5, e.y, e.x + e.w * 0.5, e.y + e.h)) damageEnemy(e, s.dmg, s.x, s.y, col);
+    }
+    if (sd.vent && !sd.vent.lit) {
+      const dx = s.x - sd.vent.x, dy = s.y - sd.vent.y;
+      if (dx * dx + dy * dy < 6.2 * 6.2) lightVent();
+    }
+  }
+  function arcChain(s, first) {
+    const hit = {}; let from = { x: s.x, y: s.y }, cur = first, left = s.chain;
+    const col = [0.7, 1.2, 2.6];
+    while (cur && left >= 0) {
+      hit[cur.id] = 1;
+      for (let k = 0; k < 5; k++) { const f = k / 5; addSpark(lerp(from.x, cur.x, f), lerp(from.y, cur.y + cur.h * 0.5, f), (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, 0.16, 0.12, 0.6, 1.1, 2.6); }
+      damageEnemy(cur, s.dmg, cur.x, cur.y + cur.h * 0.5, col);
+      if (left <= 0) break;
+      let next = null, best = 6.6 * 6.6;
+      for (const e of sd.enemies) {
+        if (!e.alive || hit[e.id]) continue;
+        const dx = e.x - cur.x, dy = (e.y + e.h * 0.5) - (cur.y + cur.h * 0.5), d = dx * dx + dy * dy;
+        if (d < best) { best = d; next = e; }
+      }
+      from = { x: cur.x, y: cur.y + cur.h * 0.5 }; cur = next; left--;
+    }
+    sfx.zap();
+  }
+  function damageEnemy(e, dmg, hx, hy, col) {
+    if (!e.alive) return;
+    e.hp -= dmg;
+    burst(hx, hy, 4, col, 4);
+    if (e.hp <= 0) killEnemy(e); else sfx.hit();
+  }
+  function killEnemy(e) {
+    e.alive = false; if (e.mesh) e.mesh.visible = false;
+    const col = e.kind === 'boss' ? [2.9, 0.8, 0.35] : [2.6, 1.4, 0.4];
+    const n = e.kind === 'boss' ? 34 : e.heavy ? 18 : 11;
+    burst(e.x, e.y + e.h * 0.5, n, col, e.kind === 'boss' ? 11 : 6.5);
+    if (e.kind === 'boss') { burst(e.x - 1.4, e.y + 0.6, 16, [2.4, 1.9, 0.8], 8); burst(e.x + 1.4, e.y + 1.8, 16, [2.4, 1.9, 0.8], 8); }
+    state.score += e.kind === 'boss' ? 1600 : e.heavy ? 220 : e.kind === 'fly' ? 150 : 120;
+    sfx.shatter(e.kind === 'boss' || e.heavy);
+    shake = Math.max(shake, e.kind === 'boss' ? 0.95 : e.heavy ? 0.55 : 0.18);
+    if (e.kind === 'boss') { hitstop = 4 * FIXED; state.clearT = 0.8; player.invuln = 3; flashT = 0.12; flashLight.color.setRGB(1.0, 0.55, 0.3); }
+    else if (e.heavy) hitstop = 2 * FIXED;
+    refreshHud();
+  }
+  function lightVent() {
+    if (!sd.vent || sd.vent.lit) return;
+    sd.vent.lit = true; state.score += 400; save.cells += 2; writeSave();
+    if (sd.ventOrb) { sd.ventOrb.material = M.ventOn; sd.ventRing.material = M.ventOn; }
+    if (sd.portalMesh) { sd.portalMesh.visible = true; sd.portal.lit = true; }
+    burst(sd.vent.x, sd.vent.y, 12, [2.8, 1.5, 0.4], 6);
+    sfx.vent(); toast('Dome vent lit: a secret warp portal opened ahead. +2 cells', 'good', 2400);
+    refreshHud();
+  }
+  function warp() {
+    const P = player; sd.portal.used = true; if (sd.portalMesh) sd.portalMesh.visible = false;
+    P.x = Math.min(sd.len - 10, sd.portal.x + 22); P.y = sd.curve.y(P.x); P.grounded = true; P.vy = 0; P.vx = Math.max(Math.abs(P.vx), 10.5); P.invuln = Math.max(P.invuln, 0.8);
+    if (P.x > sd.len - 12) P.x = sd.len - 12;
+    camX = P.x - 4;
+    state.score += 300; save.cells += 2; writeSave();
+    burst(P.x, P.y + 1, 16, [0.5, 1.9, 1.8], 7);
+    sfx.warp(); toast('Secret warp portal: skipped ahead. +2 cells', 'good', 2200); refreshHud();
+  }
+
+  /* ---------- momentum slope physics, spring pads, jumping ---------- */
+  function updatePlayer(dt) {
+    const P = player, curve = sd.curve;
+    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    if (P.padCool > 0) P.padCool -= dt;
+    if (P.invuln > 0) P.invuln -= dt;
+    if (P.coyote > 0) P.coyote -= dt;
+    if (P.boostT > 0) P.boostT -= dt;
+    if (P.landSquash > 0) P.landSquash = Math.max(0, P.landSquash - dt * 5);
+    if (P.recoil > 0) P.recoil = Math.max(0, P.recoil - dt * 7);
+    if (jumpQueued) { P.jumpBuf = 0.12; jumpQueued = false; }
+    if (P.jumpBuf > 0) P.jumpBuf -= dt;
+    const minX = 1.0, maxX = sd.boss ? sd.len - 1.2 : sd.len - 1.5;
+    /* jump: project along the slope tangent for extra pop off ramps */
+    if (P.jumpBuf > 0 && (P.grounded || P.coyote > 0)) {
+      P.vy = JUMP_V * bootMul() + (P.grounded && P.prevSlope > 0 ? Math.max(0, Math.abs(P.vx) * P.prevSlope * 0.45) : 0);
+      P.grounded = false; P.coyote = 0; P.jumpBuf = 0; P.landSquash = 0;
+      sfx.jump();
+    }
+    if (!P.grounded && !input.jump && P.vy > 4.2) P.vy -= 22 * dt;
+    if (P.grounded) {
+      const s = curve.slope(P.x);
+      /* project speed along the tangent: downhill gravity adds g * sin(angle) * cos(angle) in x */
+      P.vx += -GRAV * (s / (1 + s * s)) * 0.92 * dt;
+      const maxV = RUN_MAX + (P.boostT > 0 ? BOOST_ADD : 0);
+      if (dir !== 0) {
+        P.vx += dir * (P.vx * dir < 0 ? ACCEL + 12 : ACCEL) * dt;
+        P.facing = dir; P.stepT -= dt; if (P.stepT <= 0) { P.stepT = 0.2; sfx.step(); }
+      } else P.vx -= P.vx * 2.0 * dt;
+      P.vx = clamp(P.vx, -RUN_BASE, maxV);
+      if (dir === 0 && Math.abs(P.vx) < 0.15) P.vx = 0;
+      P.x += P.vx * dt;
+      if (P.x < minX) { P.x = minX; P.vx = Math.max(0, P.vx); }
+      if (P.x > maxX) { P.x = maxX; P.vx = Math.min(0, P.vx); }
+      for (const b of sd.boosts) {
+        if (P.x >= b[0] && P.x <= b[1]) {
+          P.vx = Math.min(P.vx + 22 * dt, maxV); P.boostT = 0.12;
+          if (audio.throttle('boost', 0.18)) sfx.launch();
+        }
+      }
+      const newY = curve.y(P.x), slopeNow = curve.slope(P.x);
+      /* ramp lip: steep climb turning over launches the jerboa on the tangent */
+      if (P.prevSlope > 0.28 && slopeNow < P.prevSlope - 0.045 && Math.abs(P.vx) > 3) {
+        P.grounded = false; P.y = newY; P.vy = Math.abs(P.vx) * P.prevSlope * 0.9 + 0.6; P.coyote = 0; P.prevSlope = slopeNow;
+        sfx.launch(); addSpark(P.x, P.y + 0.1, -P.vx * 0.15, 1.4, 0.25, 0.14, 0.5, 2.0, 2.2);
+      } else {
+        P.prevSlope = slopeNow; P.y = newY; P.coyote = 0.09;
+        if (P.padCool <= 0) {
+          for (const pad of sd.pads) {
+            if (Math.abs(P.x - pad.x) < 0.78) {
+              P.vy = PAD_V * bootMul(); P.grounded = false; P.padCool = 0.3; P.coyote = 0; P.landSquash = 0; pad.t = 1;
+              for (let k = 0; k < 5; k++) addSpark(pad.x + (Math.random() - 0.5), P.y + 0.3, (Math.random() - 0.5) * 3, 2 + Math.random() * 3, 0.26, 0.13, 0.4, 1.9, 1.8);
+              sfx.boing(); break;
+            }
+          }
+        }
+      }
+    } else {
+      P.vy -= GRAV * dt;
+      if (dir !== 0) { P.vx += dir * 7.5 * dt; P.facing = dir; }
+      P.vx = clamp(P.vx, -RUN_BASE, RUN_MAX + BOOST_ADD);
+      P.x = clamp(P.x + P.vx * dt, minX, maxX);
+      P.y += P.vy * dt;
+      const gy = curve.y(P.x);
+      if (P.vy <= 0 && P.y <= gy) {
+        P.y = gy; P.vy = 0; P.grounded = true; P.coyote = 0.09; P.prevSlope = curve.slope(P.x); P.landSquash = 1;
+        sfx.land();
+        if (Math.abs(P.vx) > 6) for (let k = 0; k < 3; k++) addSpark(P.x + (Math.random() - 0.5), P.y + 0.1, (Math.random() - 0.5) * 3, 1 + Math.random() * 1.5, 0.2, 0.1, 2.2, 1.3, 0.5);
+      }
+    }
+    /* secret warp portal */
+    if (sd.portal.lit && !sd.portal.used && Math.abs(P.x - sd.portal.x) < 1.0 && Math.abs(P.y - curve.y(P.x)) < 1.6) warp();
+  }
+  function fireShot() {
+    const P = player, mx = P.x + P.facing * 1.08, my = P.y + 1.3;
+    const sel = state.sel > 0 && state.ammo[state.sel] <= 0 ? 0 : state.sel;
+    if (sel !== state.sel) { state.sel = 0; refreshHud(); }
+    P.recoil = 0.16; flashT = 0.075; flashLight.color.setRGB(1.0, 0.78, 0.42);
+    if (sel === 0) {
+      spawnShot({ kind: 'bolt', x: mx, y: my, vx: P.facing * 32 + P.vx * 0.35, vy: 0, life: 0.55, dmg: 1, r: 0.24, c: [2.3, 1.25, 0.35] });
+      P.fireCd = 0.13; addCasing(P.x + P.facing * 0.3, P.y + 1.12, P.facing);
+      P.heat += heatPerShot();
+      sfx.shoot();
+      if (P.heat >= 1) { P.heat = 1; P.overT = overheatLock(); sfx.overheat(); toast('Blaster overheat: cooling down.', 'warn', 1100); P.fireCd = 0.2; }
+    } else if (sel === 1) {
+      state.ammo[1]--;
+      spawnShot({ kind: 'disc', x: mx, y: my, vx: P.facing * 17 + P.vx * 0.3, vy: 2.6, life: 2.6, dmg: 2, r: 0.34, grav: 13, bounces: 0, hits: [], c: [0.5, 1.8, 1.6] });
+      P.fireCd = 0.28; sfx.disc(); refreshHud();
+    } else if (sel === 2) {
+      state.ammo[2]--;
+      spawnShot({ kind: 'arc', x: mx, y: my, vx: P.facing * 40, vy: 0, life: 0.42, dmg: 2, r: 0.32, chain: 2, c: [0.7, 1.2, 2.6] });
+      P.fireCd = 0.3; sfx.arc(); refreshHud();
+    } else {
+      state.ammo[3]--;
+      spawnShot({ kind: 'flare', x: mx, y: my, vx: P.facing * 15 + P.vx * 0.35, vy: 7.4, life: 1.8, dmg: 2, r: 0.45, grav: 13, c: [2.9, 1.05, 0.4] });
+      P.fireCd = 0.34; sfx.flare(); refreshHud();
+    }
+  }
+  function updateFiring(dt) {
+    const P = player;
+    if (P.fireCd > 0) P.fireCd -= dt;
+    if (P.overT > 0) {
+      P.overT -= dt;
+      if (audio.throttle('steam', 0.12)) addSpark(P.x + P.facing * 0.3, P.y + 1.15, (Math.random() - 0.5) * 1.5, 1.6, 0.3, 0.1, 0.8, 0.85, 0.9);
+      if (P.overT <= 0) { P.overT = 0; P.heat = 0.2; }
+      else { P.heat = Math.max(0.35, P.heat); return; }
+    }
+    P.heat = Math.max(0, P.heat - coolRate() * dt);
+    if (input.fire && P.fireCd <= 0 && state.mode === 'playing') fireShot();
+  }
+  function hurt() {
+    const P = player;
+    if (P.invuln > 0 || state.mode !== 'playing' || state.clearT > 0) return;
+    state.hp -= 1; P.invuln = 1.5; shake = Math.max(shake, 0.55); sfx.hurt();
+    P.vy = 6.2; P.vx = -P.facing * 4.5; P.grounded = false; P.y += 0.15;
+    burst(P.x, P.y + 0.9, 7, [2.7, 0.9, 0.5], 5);
+    refreshHud();
+    if (state.hp <= 0) { state.hp = 0; runOver('hit'); }
+  }
+  function updateEnemies(dt) {
+    const curve = sd.curve, P = player;
+    for (const e of sd.enemies) {
+      if (!e.alive) continue;
+      e.t += dt;
+      if (e.kind === 'ground') {
+        e.x += e.dir * e.speed * dt;
+        if (e.x > e.x1) { e.x = e.x1; e.dir = -1; } else if (e.x < e.x0) { e.x = e.x0; e.dir = 1; }
+        e.y = curve.y(e.x);
+        e.mesh.position.set(e.x, e.y, 1.1);
+        e.mesh.scale.x = e.dir;
+        if (e.gearG) e.gearG.rotation.z -= dt * 2.6 * e.dir;
+        if (e.legs) for (let k = 0; k < e.legs.length; k++) e.legs[k].rotation.x = Math.sin(e.t * 9 + k) * 0.25;
+      } else if (e.kind === 'fly') {
+        const dx = P.x - e.x;
+        e.dir = dx >= 0 ? 1 : -1;
+        if (Math.abs(dx) < 15) e.x += clamp(dx, -1, 1) * e.speed * dt * 0.55;
+        e.x = clamp(e.x, 6, sd.len - 6);
+        e.y = e.baseY + Math.sin(e.t * 2.3 + e.phase) * 0.55 - 0.45;
+        e.mesh.position.set(e.x, e.y, 1.3);
+        e.mesh.scale.x = e.dir;
+        if (e.gearG) e.gearG.rotation.z -= dt * 5;
+        if (e.wingL) { e.wingL.rotation.x = Math.sin(e.t * 26) * 0.55; e.wingR.rotation.x = -Math.sin(e.t * 26) * 0.55; }
+        e.cool -= dt;
+        if (e.cool <= 0 && Math.abs(dx) < 15 && state.clearT <= 0) {
+          e.cool = 2.3 + Math.random() * 0.9;
+          shootOrb(e.x + e.dir * 0.5, e.y + 0.5, 6.2 + sd.planet * 0.6);
+        }
+      } else { /* boss */
+        const b = e, low = b.hp < b.maxHp * 0.35;
+        b.x = 17 + Math.sin(b.t * (low ? 0.85 : 0.6)) * 9.6;
+        b.y = 0.9 + (Math.sin(b.t * (low ? 1.5 : 1.15)) * 0.5 + 0.5) * 3.1;
+        b.mesh.position.set(b.x, b.y, 1.0);
+        b.dir = P.x >= b.x ? 1 : -1; b.mesh.scale.x = b.dir * 2.6;
+        if (b.gearG) b.gearG.rotation.z -= dt * 2.2;
+        if (b.legs) for (let k = 0; k < b.legs.length; k++) b.legs[k].rotation.x = Math.sin(b.t * 5 + k) * 0.3;
+        b.cool -= dt;
+        if (b.cool <= 0 && state.clearT <= 0) {
+          b.cool = low ? 1.1 : b.hp < b.maxHp * 0.65 ? 1.35 : 1.65;
+          const n = low ? 5 : 3, ox = b.x + b.dir * 2.2, oy = b.y + 1.5, ang = Math.atan2((P.y + 0.9) - oy, P.x - ox);
+          for (let k = 0; k < n; k++) {
+            const a = ang + (k - (n - 1) / 2) * 0.2, sp = 6.0 + sd.planet * 0.6 + (low ? 0.8 : 0);
+            spawnShot({ kind: 'orb', x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 4.2, r: 0.32, c: [2.6, 0.5, 0.9] });
+          }
+          sfx.enemyShot(); flashT = Math.max(flashT, 0.05); flashLight.color.setRGB(1.0, 0.3, 0.4);
+        }
+      }
+    }
+  }
+  function shootOrb(x, y, sp) {
+    const P = player, dx = P.x - x, dy = (P.y + 0.9) - y, d = Math.hypot(dx, dy) || 1;
+    spawnShot({ kind: 'orb', x, y, vx: dx / d * sp, vy: dy / d * sp, life: 4.2, r: 0.3, c: [2.6, 0.5, 0.9] });
+    sfx.enemyShot();
+  }
+  function checkContact() {
+    const P = player;
+    if (P.invuln > 0) return;
+    for (const e of sd.enemies) {
+      if (!e.alive) continue;
+      if (circleAABB(P.x, P.y + 0.82, 0.44, e.x - e.w * 0.5, e.y, e.x + e.w * 0.5, e.y + e.h)) { hurt(); return; }
+    }
+  }
+  function updatePickups(dt) {
+    const P = player, R = magnetR();
+    for (const p of sd.pickups) {
+      if (p.got) continue;
+      const dx = P.x - p.x, dy = (P.y + 0.9) - p.y, d = Math.hypot(dx, dy);
+      if (d < 0.62) {
+        p.got = true;
+        if (p.kind === 0) { save.cells++; state.score += 20; writeSave(); sfx.pickup(); }
+        else {
+          const add = p.kind === 1 ? 4 : 3; state.ammo[p.kind] += add; state.score += 15; sfx.bigPickup();
+          if (state.ammo[p.kind] === add) selectAmmo(p.kind);
+        }
+        refreshHud();
+      } else if (d < R) {
+        const step = Math.min(d - 0.5, 4.5 * dt + d * Math.min(1, dt * 6));
+        p.x += dx / d * step; p.y += dy / d * step;
+      }
+    }
+  }
+  function updateSparks(dt) {
+    for (const s of sparks) {
+      if (!s.alive) continue;
+      s.life -= dt; if (s.life <= 0) { s.alive = false; continue; }
+      s.vy -= 18 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+    }
+  }
+  function updateCasings(dt) {
+    const curve = sd.curve;
+    for (const c of casings) {
+      if (!c.alive) continue;
+      c.life -= dt; if (c.life <= 0) { c.alive = false; continue; }
+      c.vy -= 20 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.rotV * dt;
+      const gy = curve.y(clamp(c.x, 0, sd.len)) + 0.07;
+      if (c.y < gy && c.vy < 0) { c.y = gy; c.vy = -c.vy * 0.35; c.vx *= 0.55; c.rotV *= 0.5; }
+    }
+  }
+  function stepSim(dt) {
+    simT += dt;
+    if (hitstop > 0) { hitstop = Math.max(0, hitstop - dt); return; }
+    const P = player, curve = sd.curve;
+    if (state.clearT > 0) {
+      state.clearT -= dt;
+      updatePlayer(dt); updateShots(dt); updateSparks(dt); updateCasings(dt); updatePickups(dt);
+      if (state.clearT <= 0) stageClear();
+      return;
+    }
+    state.time -= dt;
+    if (state.time <= 0) { state.time = 0; runOver('time'); return; }
+    if (flashT > 0) flashT -= dt;
+    updateMusic(dt);
+    updatePlayer(dt);
+    if (state.mode !== 'playing') return;
+    updateFiring(dt);
+    updateEnemies(dt);
+    updateShots(dt);
+    updatePickups(dt);
+    updateSparks(dt);
+    updateCasings(dt);
+    if (state.mode !== 'playing' || state.clearT > 0) return;
+    checkContact();
+    if (state.mode !== 'playing') return;
+    if (!sd.boss && P.x >= sd.gate) stageClear();
+  }
+  /* ---------- rendering ---------- */
+  let dockT = 0;
+  function render(dt) {
+    clockT += dt;
+    const P = player, curve = sd.curve;
+    if (shake > 0) { shake *= Math.exp(-dt * 6); if (shake < 0.01) shake = 0; }
+    const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+    /* dynamic FOV widens with run speed, camera leads and tilts with velocity */
+    const speed = Math.hypot(P.vx, P.vy);
+    const fovT = 62 + clamp((speed - 6) / 7, 0, 1) * 22;
+    if (Math.abs(camera.fov - fovT) > 0.04) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 4.5); camera.updateProjectionMatrix(); }
+    const tx = sd.boss ? 17 + (P.x - 17) * 0.55 : P.x + P.vx * 0.3;
+    camX += (tx - camX) * (1 - Math.exp(-dt * 6));
+    const ty = P.y + 2.9 + clamp(P.vy * 0.09, -0.8, 1.4);
+    camY += (ty - camY) * (1 - Math.exp(-dt * 3.8));
+    camera.position.set(camX + sx * 0.6, camY + sy * 0.6, 17.5);
+    camera.lookAt(camX + clamp(P.vx * 0.42, -4.2, 4.2) + sx, camY - 0.35 + sy, 0);
+    camera.rotateZ(clamp(-P.vx * 0.0028, -0.045, 0.045));
+    bgNear.position.x = camX * 0.25; bgFar.position.x = camX * 0.5;
+    waterMat.uniforms.uT.value = simT;
+    /* jerboa pose: springs stretch in the air and squash on landing */
+    const ext = P.grounded ? 0 : clamp(0.08 + Math.max(0, P.vy) * 0.02, 0.04, 0.36);
+    const runBob = P.grounded && Math.abs(P.vx) > 1 ? Math.abs(Math.sin(clockT * 12)) * 0.05 : 0;
+    const squash = P.landSquash * 0.2 + runBob;
+    bodyG.position.y = 0.82 + ext - squash;
+    const legTop = 0.62 + ext - squash * 0.6;
+    coilL.position.y = 0.14 + legTop / 2; coilL.scale.y = legTop; coilR.position.y = coilL.position.y; coilR.scale.y = legTop;
+    courier.position.set(P.x, P.y, 1.4);
+    courier.scale.x = P.facing;
+    courier.rotation.z = P.grounded ? Math.atan(curve.slope(P.x)) * 0.8 : clamp(P.vy * 0.012, -0.12, 0.12) * P.facing;
+    courier.visible = !(P.invuln > 0 && state.mode === 'playing' && state.clearT <= 0 && Math.floor(clockT * 18) % 2 === 0);
+    gunG.position.x = 0.2 - P.recoil * 0.3;
+    muzzleTip.visible = flashT > 0;
+    flashLight.position.set(P.x + P.facing * 1.1, P.y + 1.34, 2.2);
+    flashLight.intensity = flashT > 0 ? 5 + flashT * 90 : 0;
+    /* stage props */
+    for (const pad of sd.pads) {
+      if (pad.t > 0) pad.t = Math.max(0, pad.t - dt * 4.5);
+      const c = pad.t;
+      pad.coil.scale.y = 0.3 * (1 - 0.55 * c); pad.coil.position.y = 0.06 + 0.15 * (1 - 0.55 * c);
+      pad.cap.position.y = 0.44 - 0.24 * c;
+    }
+    if (sd.portalMesh) { sd.portalMesh.rotation.z += dt * 1.4; sd.portalMesh.userData.inner.rotation.z -= dt * 3.2; sd.portalMesh.position.y = curve.y(sd.portal.x) + 1.3 + Math.sin(clockT * 2.5) * 0.12; }
+    if (sd.ventMesh) { sd.ventMesh.rotation.y += dt * (sd.vent.lit ? 2.6 : 0.5); sd.ventMesh.position.y = sd.vent.y + Math.sin(clockT * 1.8) * 0.12; }
+    if (sd.gateGear) sd.gateGear.rotation.z += dt * 1.2;
+    if (sd.pod) sd.pod.position.x = ((simT * 5.5 + 25) % (sd.len + 60)) - 30;
+    /* pickups */
+    const np = Math.min(sd.pickups.length, PICK_CAP);
+    for (let i = 0; i < np; i++) {
+      const p = sd.pickups[i];
+      if (p.got) { dummy.scale.set(0, 0, 0); dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); }
+      else {
+        const s = p.kind === 0 ? 0.4 : 0.56;
+        dummy.position.set(p.x, p.y + Math.sin(clockT * 3 + i) * 0.1, 1.5);
+        dummy.rotation.set(0.35, clockT * 2.2 + i, 0.3); dummy.scale.set(s, s * 1.25, s);
+      }
+      dummy.updateMatrix(); pickupIM.setMatrixAt(i, dummy.matrix);
+    }
+    pickupIM.count = np; pickupIM.instanceMatrix.needsUpdate = true;
+    /* pooled shots */
+    let bc = 0, dc = 0, oc = 0;
+    for (const s of shots) {
+      if (s.kind === 'bolt' || s.kind === 'arc') {
+        if (bc >= SHOT_CAP) continue;
+        dummy.position.set(s.x, s.y, 1.6); dummy.rotation.set(0, 0, Math.atan2(s.vy, s.vx));
+        dummy.scale.set(s.kind === 'bolt' ? 0.95 : 1.35, s.kind === 'bolt' ? 0.16 : 0.2, 0.16); dummy.updateMatrix();
+        boltIM.setMatrixAt(bc, dummy.matrix); boltIM.setColorAt(bc, dummyC.setRGB(s.c[0], s.c[1], s.c[2])); bc++;
+      } else if (s.kind === 'disc') {
+        if (dc >= SHOT_CAP) continue;
+        dummy.position.set(s.x, s.y, 1.6); dummy.rotation.set(0.25, Math.sin(clockT * 9) * 0.3, clockT * 16); dummy.scale.set(0.95, 0.95, 0.95); dummy.updateMatrix();
+        discIM.setMatrixAt(dc, dummy.matrix); discIM.setColorAt(dc, dummyC.setRGB(s.c[0], s.c[1], s.c[2])); dc++;
+      } else {
+        if (oc >= SHOT_CAP) continue;
+        dummy.position.set(s.x, s.y, 1.6); dummy.rotation.set(0, 0, 0); const sc2 = s.kind === 'flare' ? 0.5 : 0.62; dummy.scale.set(sc2, sc2, sc2); dummy.updateMatrix();
+        orbIM.setMatrixAt(oc, dummy.matrix); orbIM.setColorAt(oc, dummyC.setRGB(s.c[0], s.c[1], s.c[2])); oc++;
+      }
+    }
+    boltIM.count = bc; discIM.count = dc; orbIM.count = oc;
+    boltIM.instanceMatrix.needsUpdate = true; discIM.instanceMatrix.needsUpdate = true; orbIM.instanceMatrix.needsUpdate = true;
+    if (boltIM.instanceColor) boltIM.instanceColor.needsUpdate = true;
+    if (discIM.instanceColor) discIM.instanceColor.needsUpdate = true;
+    if (orbIM.instanceColor) orbIM.instanceColor.needsUpdate = true;
+    /* sparks and shell casings */
+    for (let i = 0; i < SPARK_CAP; i++) {
+      const s = sparks[i];
+      if (!s.alive) { dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); dummy.scale.set(0, 0, 0); }
+      else {
+        const k = s.life / s.max;
+        dummy.position.set(s.x, s.y, s.z); dummy.rotation.set(0, 0, s.life * 11); dummy.scale.set(s.size * (0.35 + k * 0.85), s.size * (0.35 + k * 0.85), s.size * 0.6);
+      }
+      dummy.updateMatrix(); sparkIM.setMatrixAt(i, dummy.matrix);
+      if (s.alive) sparkIM.setColorAt(i, dummyC.setRGB(s.r, s.g, s.b));
+    }
+    sparkIM.instanceMatrix.needsUpdate = true; if (sparkIM.instanceColor) sparkIM.instanceColor.needsUpdate = true;
+    for (let i = 0; i < CASING_CAP; i++) {
+      const c = casings[i];
+      if (!c.alive) { dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); dummy.scale.set(0, 0, 0); }
+      else { dummy.position.set(c.x, c.y, c.z); dummy.rotation.set(0.5, 0, c.rot); dummy.scale.set(0.1, 0.26, 0.1); }
+      dummy.updateMatrix(); casingIM.setMatrixAt(i, dummy.matrix);
+    }
+    casingIM.instanceMatrix.needsUpdate = true;
+    /* HUD */
+    refreshHud();
+    dockT -= dt; if (dockT <= 0 && state.mode === 'playing') { dockT = 0.15; updateDock(); }
+  }
+  function frame(ts) {
+    if (!state.active) { raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+    let dt = (ts - lastTs) / 1000; lastTs = ts;
+    if (!(dt > 0)) dt = FIXED; if (dt > 0.1) dt = 0.1;
+    if (state.mode === 'playing' && !state.paused) {
+      acc += dt; let n = 0;
+      while (acc >= FIXED && n < 5) { stepSim(FIXED); acc -= FIXED; n++; if (state.mode !== 'playing' && state.clearT <= 0) break; }
+      if (n >= 5) acc = 0;
+    } else acc = 0;
+    render(dt);
+    composer.render();
+  }
+
+  /* ---------- sizing, lifecycle, input ---------- */
+  function resize() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    if (w === stageW && h === stageH) return;
+    stageW = w; stageH = h;
+    renderer.setSize(w, h, false); composer.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+  function clearInput() {
+    input.left = false; input.right = false; input.jump = false; input.fire = false; jumpQueued = false;
+    shell.querySelectorAll('.cv-tb.held').forEach((b) => b.classList.remove('held'));
+  }
+  function setActive(on) {
+    if (state.active === on) { if (on) { resize(); lastTs = performance.now(); } return; }
+    state.active = on;
+    if (on) {
+      resize(); lastTs = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); audio.resume();
+      if (state.autoPaused) {
+        state.autoPaused = false;
+        if (state.mode === 'playing') { state.paused = true; showPauseOverlay(); }
+        updatePauseBtn(); updateDock();
+      }
+    } else {
+      cancelAnimationFrame(raf); raf = 0; audio.suspend(); clearInput();
+      if (state.mode === 'playing' && !state.paused) { state.paused = true; state.autoPaused = true; hideOverlay(); overlayKind = ''; }
+      updatePauseBtn(); updateDock();
+    }
+  }
+  const K_LEFT = { a: 1, arrowleft: 1 }, K_RIGHT = { d: 1, arrowright: 1 }, K_JUMP = { ' ': 1, w: 1, arrowup: 1, z: 1 }, K_FIRE = { j: 1, f: 1, x: 1 };
+  window.addEventListener('keydown', (e) => {
+    if (!state.active) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key.toLowerCase();
+    if (k === 'p') { if (state.mode === 'playing') { e.preventDefault(); togglePause(); } return; }
+    if (k === 'escape') { if (state.mode === 'playing' && state.paused) togglePause(false); return; }
+    if (state.mode === 'clear' && (k === 'enter' || k === ' ')) { e.preventDefault(); if (state.win) startRun(); else nextStage(); return; }
+    if (state.mode !== 'playing' || state.paused) return;
+    if (K_LEFT[k]) { input.left = true; e.preventDefault(); }
+    else if (K_RIGHT[k]) { input.right = true; e.preventDefault(); }
+    else if (K_JUMP[k]) { input.jump = true; if (!e.repeat) jumpQueued = true; e.preventDefault(); }
+    else if (K_FIRE[k]) { input.fire = true; e.preventDefault(); }
+    else if (k === '1' || k === '2' || k === '3' || k === '4') { selectAmmo(Number(k) - 1); e.preventDefault(); }
+    else if (k === 'q' || k === 'e') { cycleAmmo(); e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (!state.active) return;
+    const k = e.key.toLowerCase();
+    if (K_LEFT[k]) input.left = false;
+    else if (K_RIGHT[k]) input.right = false;
+    else if (K_JUMP[k]) input.jump = false;
+    else if (K_FIRE[k]) input.fire = false;
+  });
+  window.addEventListener('blur', () => { clearInput(); });
+  canvas.addEventListener('pointerdown', (e) => {
+    audio.ensure();
+    try { canvas.focus({ preventScroll: true }); } catch (err) { }
+  });
+  el.btnPause.addEventListener('click', () => { if (state.mode === 'playing') togglePause(); });
+  wireMuteBtn(el.btnSound, audio);
+  wireFullBtn(el.btnFull, shell, toast);
+  el.btn.addEventListener('click', () => {
+    audio.ensure();
+    if (state.mode === 'ready') { sfx.start(); startRun(); }
+    else if (state.mode === 'over') { sfx.start(); startStage(state.level); }
+    else if (state.mode === 'clear') { sfx.start(); if (state.win) startRun(); else nextStage(); }
+    else if (state.mode === 'playing' && state.paused) togglePause(false);
+  });
+  /* on-screen touch buttons: hold arrows to move, hold Fire to shoot, Jump, Ammo to switch */
+  shell.querySelectorAll('.cv-tb[data-vhb]').forEach((btn) => {
+    const act = btn.dataset.vhb;
+    const release = () => {
+      btn.classList.remove('held');
+      if (act === 'left') input.left = false;
+      else if (act === 'right') input.right = false;
+      else if (act === 'fire') input.fire = false;
+      else if (act === 'jump') input.jump = false;
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      audio.ensure(); e.preventDefault(); e.stopPropagation();
+      if (state.mode !== 'playing' || state.paused) return;
+      btn.classList.add('held');
+      try { btn.setPointerCapture(e.pointerId); } catch (err) { }
+      if (act === 'left') input.left = true;
+      else if (act === 'right') input.right = true;
+      else if (act === 'fire') input.fire = true;
+      else if (act === 'jump') { input.jump = true; jumpQueued = true; }
+      else if (act === 'ammo') cycleAmmo();
+    });
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', release);
+    btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  if (coarse) shell.classList.add('cv-touch-on');
+  shell.addEventListener('pointerdown', (e) => { audio.ensure(); if (e.pointerType === 'touch') shell.classList.add('cv-touch-on'); }, true);
+
+  /* ---------- start ---------- */
+  waterMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+    uniforms: { uCol: { value: new THREE.Color(0x7fe6ff) }, uT: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: [
+      'varying vec2 vUv; uniform vec3 uCol; uniform float uT;',
+      'void main(){',
+      '  float streak = 0.55 + 0.45 * sin(vUv.x * 26.0 + sin(vUv.y * 7.0 - uT * 2.4) * 1.4);',
+      '  float flow = 0.6 + 0.4 * sin(vUv.y * 30.0 + uT * 4.0 + sin(vUv.x * 9.0) * 0.9);',
+      '  float edge = smoothstep(0.0, 0.2, vUv.x) * (1.0 - smoothstep(0.8, 1.0, vUv.x));',
+      '  float a = streak * flow * edge * (1.0 - 0.6 * vUv.y) * 0.46;',
+      '  gl_FragColor = vec4(uCol * (0.55 + 0.45 * flow), a);',
+      '}'
+    ].join('\n')
+  });
+  resize();
+  buildStage(0);
+  resetPlayer();
+  showReadyOverlay();
+  updatePauseBtn(); refreshHud(); updateDock();
+  return { setActive };
+}
+
+
+/* ---------- games hub: five games in one tab, one engine load ---------- */
 const GAME_META = {
   vega: {
     name: 'Vega Line', title: 'VEGA LINE', kicker: 'Games · Tower defense',
@@ -6702,6 +8086,13 @@ const GAME_META = {
     tags: ['Three.js', 'WebGL', 'Procedural', 'Platformer'],
     shell: 'cvShell', overlay: 'cvOverlay', loadTitle: 'Loading Canopy Vault', loadText: 'Loading the 3D engine and carving the ruins…',
     make: (THREE, Post) => createCanopyVault(THREE, Post)
+  },
+  volt: {
+    name: 'Volt Hopper', title: 'VOLT HOPPER', kicker: 'Games · Sci-fi slope runner',
+    sub: 'A 2.5D sci-fi slope runner in sun-baked terraforming domes. Ride rolling hills for speed, kick off ramps, switch between four ammo modes, light dome vents, and bust the clockwork beetle at the end of each planet.',
+    tags: ['Three.js', 'WebGL', 'Procedural', 'Run and gun'],
+    shell: 'vhShell', overlay: 'vhOverlay', loadTitle: 'Loading Volt Hopper', loadText: 'Loading the 3D engine and charging the domes…',
+    make: (THREE, Post) => createVoltHopper(THREE, Post)
   }
 };
 const GAME_IDS = Object.keys(GAME_META);
