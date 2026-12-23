@@ -83,6 +83,15 @@ try {
     } elseif ($portName -match '^(?i)USB') {
       $monitor = 'USB Port'
       $protocol = 'USB'
+    } elseif ($portName -match '^(?i)(https?|ipp)://' -or ($null -ne $port -and $port.PSObject.Properties.Name -contains 'Description' -and ([string]$port.Description) -match '(?i)\bIPP\b')) {
+      $monitor = 'IPP Port'
+      $protocol = 'IPP (TCP)'
+      $protocolNumber = 1
+      $portNumber = 631
+      if ($null -ne $port) {
+        if ($port.PSObject.Properties.Name -contains 'Description' -and $port.Description) { $monitor = [string]$port.Description }
+      }
+      if ($portName -match '^(?i)(?:https?|ipp)://((?:\d{1,3}\.){3}\d{1,3})') { $ip = $Matches[1] }
     } else {
       if ($null -ne $port) {
         if ($port.PSObject.Properties.Name -contains 'Description' -and $port.Description) { $monitor = [string]$port.Description }

@@ -38,6 +38,10 @@ public partial class MainWindow
         _scanResultsAnchor = null;
         if (_toolsScroll != null) _toolsScrollOffset = _toolsScroll.VerticalOffset;
         _toolsScroll = null;
+        if (_addScroll != null) _addScrollOffset = _addScroll.VerticalOffset;
+        _addScroll = null;
+        _addProgressBlock = null;
+        _addResultsAnchor = null;
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -73,6 +77,21 @@ public partial class MainWindow
                 catch { }
             }));
         }
+        if (_screen == Screen.AddPrinter && _addScroll != null && _addScrollOffset > 0)
+        {
+            var offset = _addScrollOffset;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                try
+                {
+                    var sc = _addScroll;
+                    if (sc == null) return;
+                    sc.UpdateLayout();
+                    sc.ScrollToVerticalOffset(offset);
+                }
+                catch { }
+            }));
+        }
 
         if (_focusNext)
         {
@@ -94,6 +113,7 @@ public partial class MainWindow
         {
             Screen.Done => _flow?.DoneTitleName,
             Screen.Tools => "Tools",
+            Screen.AddPrinter => "Add printer",
             Screen.Check or Screen.Progress or Screen.Help => FindPrinter(_flow?.PrinterId)?.Name ?? _flow?.Plan?.Printer.Name ?? _flow?.DonePrinter?.Name,
             _ => CurrentSelectedPrinter()?.Name
         };
@@ -152,21 +172,66 @@ public partial class MainWindow
             Ui.T("Fix one printer without changing its network address.", 12.5, Pal.Muted, wrap: false, margin: new Thickness(0, 2, 0, 0))));
         brand.VerticalAlignment = VerticalAlignment.Center;
 
-        var g = Ui.GridCols(Ui.Star(), Ui.Auto());
+        var g = Ui.GridCols(Ui.Star(), Ui.Auto(), Ui.Auto());
         Ui.Put(g, brand, 0, 0);
-        if (_screen == Screen.Main)
+        if (_screen is Screen.Main or Screen.AddPrinter or Screen.Tools)
         {
-            var tools = Ui.Btn("Tools", "BtnGhost", OpenTools, enabled: !_busy,
-                icon: Ico.Wrench, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0), tip: "Wake on LAN and network scanner");
-            tools.VerticalAlignment = VerticalAlignment.Center;
-            var refresh = Ui.Btn("Refresh", "BtnGhost", () => _ = RefreshFromButtonAsync(), enabled: !_refreshing && !_busy,
-                icon: Ico.Refresh, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0));
-            refresh.VerticalAlignment = VerticalAlignment.Center;
-            var actions = Ui.H(2, tools, refresh);
-            actions.VerticalAlignment = VerticalAlignment.Center;
-            Ui.Put(g, actions, 1, 0);
+            var tabs = BuildTabs();
+            tabs.VerticalAlignment = VerticalAlignment.Center;
+            Ui.Put(g, tabs, 1, 0);
+            if (_screen == Screen.Main || _screen == Screen.AddPrinter)
+            {
+                var refresh = Ui.Btn("Refresh", "BtnGhost", () => _ = RefreshFromButtonAsync(), enabled: !_refreshing && !_busy,
+                    icon: Ico.Refresh, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0));
+                refresh.VerticalAlignment = VerticalAlignment.Center;
+                Ui.Put(g, refresh, 2, 0, margin: new Thickness(6, 0, 0, 0));
+            }
         }
         return new Border { Padding = new Thickness(26, 11, 26, 9), Child = g };
+    }
+
+    // The three main pages share one tab strip: Printers, Add printer, and Tools.
+    private FrameworkElement BuildTabs()
+    {
+        var strip = new StackPanel { Orientation = Orientation.Horizontal };
+        strip.Children.Add(TabButton("Printers", Screen.Main));
+        strip.Children.Add(TabButton("Add printer", Screen.AddPrinter));
+        strip.Children.Add(TabButton("Tools", Screen.Tools));
+        return new Border { Background = Pal.B("EEF3F4"), CornerRadius = new CornerRadius(11), Padding = new Thickness(3), Child = strip };
+    }
+
+    private Button TabButton(string label, Screen target)
+    {
+        var active = _screen == target;
+        var btn = new Button
+        {
+            Style = (Style)Application.Current.FindResource("BtnGhost"),
+            Content = Ui.T(label, 13, active ? Pal.AccentStrong : Pal.B("42565E"), FontWeights.SemiBold, wrap: false),
+            MinHeight = 32,
+            Padding = new Thickness(13, 0, 13, 0),
+            Background = active ? Pal.Surface : Brushes.Transparent,
+            ToolTip = target switch
+            {
+                Screen.Main => "Printers installed on this PC",
+                Screen.AddPrinter => "Find and add network printers",
+                _ => "Wake on LAN and network scanner"
+            }
+        };
+        if (active)
+        {
+            btn.BorderBrush = Pal.Line;
+            btn.BorderThickness = new Thickness(1);
+        }
+        System.Windows.Automation.AutomationProperties.SetName(btn, label);
+        btn.Click += (_, _) => { if (_screen != target && !_busy) _ = NavigateTabAsync(target); };
+        return btn;
+    }
+
+    private async Task NavigateTabAsync(Screen target)
+    {
+        if (target == Screen.Main) await GoMainAsync(false);
+        else if (target == Screen.AddPrinter) await OpenAddPrinterAsync();
+        else OpenTools();
     }
 
     private FrameworkElement BuildBody()
@@ -180,7 +245,12 @@ public partial class MainWindow
             {
                 Background = Pal.AmberSoft, BorderBrush = Pal.AmberLine, BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(24, 0, 24, 10),
-                Child = Ui.H(8, Ui.Icon(Ico.Info, 15, Pal.AmberInk), Ui.T(_screen == Screen.Tools ? "No internet. Wake on LAN and network scanning still work on your local network." : "No internet. You can still reinstall using a saved driver.", 12.5, Pal.AmberInk, wrap: true))
+                Child = Ui.H(8, Ui.Icon(Ico.Info, 15, Pal.AmberInk), Ui.T(_screen switch
+                {
+                    Screen.Tools => "No internet. Wake on LAN and network scanning still work on your local network.",
+                    Screen.AddPrinter => "No internet. Printers on your local network can still be found. Driver downloads need internet.",
+                    _ => "No internet. You can still reinstall using a saved driver."
+                }, 12.5, Pal.AmberInk, wrap: true))
             };
             Ui.Put(body, banner, 0, 0);
         }
@@ -191,6 +261,7 @@ public partial class MainWindow
             Screen.Done => BuildDone(),
             Screen.Help => BuildHelp(),
             Screen.Tools => BuildTools(),
+            Screen.AddPrinter => BuildAddPrinter(),
             _ => BuildMain()
         };
         // The page always sits in the Star row so it gets the window height. In an Auto row it grows past the window and hides the action row.
@@ -845,7 +916,9 @@ public partial class MainWindow
     {
         var root = new StackPanel { Orientation = Orientation.Vertical };
         root.Children.Add(Ui.T("Choose a driver folder", 19, Pal.Ink, FontWeights.SemiBold));
-        root.Children.Add(Ui.T("Pick the folder that holds the printer's driver file. PrinterTool checks the driver before anything is removed.", 12.5, Pal.Muted, margin: new Thickness(0, 5, 0, 0)));
+        root.Children.Add(Ui.T(_flow?.Mode == FlowMode.Install
+            ? "Pick the folder that holds the printer's driver file. PrinterTool checks the driver before the printer is added."
+            : "Pick the folder that holds the printer's driver file. PrinterTool checks the driver before anything is removed.", 12.5, Pal.Muted, margin: new Thickness(0, 5, 0, 0)));
         if (!m.Demo && !string.IsNullOrWhiteSpace(m.FolderPath))
             root.Children.Add(Ui.T(m.FolderPath, 11.5, Pal.Muted, wrap: true, mono: true, margin: new Thickness(0, 8, 0, 0)));
 

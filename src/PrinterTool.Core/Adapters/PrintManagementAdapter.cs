@@ -122,6 +122,12 @@ public sealed class PrintManagementAdapter : IPrintManagementAdapter
         {
             var m = Regex.Match(portName, @"^IP_((?:\d{1,3}\.){3}\d{1,3})", RegexOptions.IgnoreCase);
             if (m.Success) port.IpAddress = m.Groups[1].Value;
+            else
+            {
+                // An IPP port can be named after its URL, for example http://192.168.1.60:631/ipp/print.
+                var ippHost = PrinterTool.Core.Tools.PrinterDiscovery.IppHostFromPortName(portName);
+                if (ippHost.Length > 0) port.IpAddress = ippHost;
+            }
         }
         q.Port = port;
 
@@ -300,6 +306,9 @@ public sealed class PrintManagementAdapter : IPrintManagementAdapter
 
     public async Task PrintTestPageAsync(string queueName, CancellationToken ct = default) =>
         await OpAsync(new { action = "print-test", name = queueName }, ct).ConfigureAwait(false);
+
+    public async Task AddIppPrinterAsync(string queueName, string ippUrl, CancellationToken ct = default) =>
+        await OpAsync(new { action = "add-ipp", name = queueName, ippUrl }, ct).ConfigureAwait(false);
 
     // DTOs
     private sealed class InventoryDto

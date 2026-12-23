@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using PrinterTool.Core.Adapters;
 using PrinterTool.Core.Models;
 using PrinterTool.Core.Services;
+using PrinterTool.Core.Tools;
 
 namespace PrinterTool.Core.Services;
 
@@ -115,6 +116,15 @@ public sealed class InventoryService : IInventoryService
             q.IpAddress = q.Port.IpAddress;
             q.Port.Protocol = "Windows network discovery (WSD)";
         }
+        else if (Regex.IsMatch(portName, @"^(?i)(https?|ipp)://") || monitor.Contains("IPP", StringComparison.OrdinalIgnoreCase))
+        {
+            // A printer added with its IPP address. The port is named after the URL or uses the IPP port monitor.
+            q.Connection = ConnectionKind.Network;
+            q.IpAddress = q.Port.IpAddress;
+            q.Port.Protocol = "IPP (TCP)";
+            if (q.Port.PortNumber == null) q.Port.PortNumber = 631;
+            if (string.IsNullOrWhiteSpace(q.Port.Monitor) || q.Port.Monitor == "Local Port") q.Port.Monitor = "IPP Port";
+        }
         else if (!string.IsNullOrWhiteSpace(q.Port.IpAddress) || q.Port.ProtocolNumber > 0
                  || q.Port.Protocol.StartsWith("Raw", StringComparison.OrdinalIgnoreCase)
                  || q.Port.Protocol.StartsWith("LPR", StringComparison.OrdinalIgnoreCase)
@@ -139,22 +149,7 @@ public sealed class InventoryService : IInventoryService
     private static void DetectBrandAndModel(PrinterQueue q)
     {
         var hay = $"{q.DriverName} {q.Driver.Manufacturer} {q.Name}".ToLowerInvariant();
-        var brands = new (string Name, string Pattern)[]
-        {
-            ("HP", @"\bhp\b|hewlett[- ]packard|laserjet|officejet|pagewide|deskjet|envy"),
-            ("Canon", @"canon|imagerunner|pixma|imageclass|maxify|i-?sensys|\blbp\b|selphy"),
-            ("Kyocera", @"kyocera|taskalfa|ecosys"),
-            ("Xerox", @"xerox|versalink|altalink|workcentre|phaser"),
-            ("Brother", @"brother|\bhl-|\bmfc-|\bdcp-"),
-            ("Epson", @"epson|workforce|ecotank"),
-            ("Ricoh", @"ricoh|imagistics|lanier|savin"),
-            ("Lexmark", @"lexmark"),
-            ("Samsung", @"samsung|scx-|clx-"),
-            ("Sharp", @"sharp"),
-            ("Konica Minolta", @"konica|bizhub"),
-            ("Dell", @"dell"),
-        };
-        q.Brand = brands.FirstOrDefault(b => Regex.IsMatch(hay, b.Pattern, RegexOptions.IgnoreCase)).Name ?? "Other";
+        q.Brand = PrinterDiscovery.DetectBrand(hay);
         if (string.IsNullOrWhiteSpace(q.Model) || q.Model.Equals(q.Name, StringComparison.OrdinalIgnoreCase))
         {
             q.Model = q.Name;

@@ -54,6 +54,10 @@ public sealed class FixRunResult
     public SnapshotRecord? Snapshot { get; set; }
     public JournalRecord? Journal { get; set; }
     public string? WsdEvidence { get; set; }
+    // What the driver step found, so a retry that starts later does not download or resolve again.
+    public DriverCandidate? ResolvedDriver { get; set; }
+    public string? RegisteredDriverName { get; set; }
+    public bool ReuseExistingDriver { get; set; }
 }
 
 public sealed class StepProgressUpdate

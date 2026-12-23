@@ -6,9 +6,9 @@ public enum ConnectionKind { Network, Usb, SharedFromAnotherPc, Local }
 
 public enum QueueStatus { Attention, Stuck, Offline, Ready, Removed }
 
-public enum FlowMode { Fix, RemoveOnly, Reinstall, Rollback }
+public enum FlowMode { Fix, RemoveOnly, Reinstall, Rollback, Install }
 
-public enum DriverSourceKind { Catalog, Saved, Manual, Snapshot }
+public enum DriverSourceKind { Catalog, Saved, Manual, Snapshot, Ipp }
 
 public enum JobClearOutcome { Cleared, Remaining }
 

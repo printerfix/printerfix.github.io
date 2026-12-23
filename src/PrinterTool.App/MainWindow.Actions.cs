@@ -79,6 +79,24 @@ public partial class MainWindow
         RenderAll();
     }
 
+    // Back from the Check page: a new printer returns to the Add printer tab, an installed printer to the list.
+    private async Task BackFromFlowAsync()
+    {
+        if (_busy) return;
+        var f = _flow;
+        if (f?.Mode == FlowMode.Install)
+        {
+            _flow = null;
+            _modal = null;
+            SyncAddInstalledState();
+            _screen = Screen.AddPrinter;
+            _focusNext = false;
+            RenderAll();
+            return;
+        }
+        await GoMainAsync(false);
+    }
+
     private async Task RebuildPlanAndRenderAsync()
     {
         if (_flow == null) return;
@@ -92,7 +110,13 @@ public partial class MainWindow
         if (p == null) return;
 
         DriverCandidate? driver = null;
-        if (f.Mode == FlowMode.Fix)
+        if (f.Mode == FlowMode.Install)
+        {
+            if (f.DriverChoice == "catalog") driver = f.InstallCatalog;
+            else if (f.DriverChoice == "ipp") driver = f.InstallIpp;
+            else if (f.DriverChoice == "manual") driver = f.Driver;
+        }
+        else if (f.Mode == FlowMode.Fix)
         {
             if (f.ShowDriverHelp)
             {
@@ -122,7 +146,8 @@ public partial class MainWindow
             OverrideOffline = f.OverrideOffline,
             DriverBackupUnavailable = f.BackupUnavailable,
             DriverBackupMessage = f.BackupCheck?.Message,
-            Folder = f.Folder
+            Folder = f.Folder,
+            Device = f.Mode == FlowMode.Install ? f.Device : null
         };
 
         try
@@ -284,12 +309,61 @@ public partial class MainWindow
         }
     }
 
+    private async Task ChooseInstallDriverAsync(string choice)
+    {
+        var f = _flow;
+        if (f == null || f.Mode != FlowMode.Install || f.Device == null) return;
+        if (choice == "manual")
+        {
+            var queue = f.InstallQueue ?? f.Plan?.Printer;
+            if (queue == null) return;
+            await OpenFolderModalAsync(queue);
+            return;
+        }
+        if (choice == "ipp")
+        {
+            if (f.InstallIpp == null) return;
+            f.DriverChoice = "ipp";
+            f.Driver = f.InstallIpp;
+        }
+        else if (choice == "catalog")
+        {
+            if (f.InstallCatalog == null) return;
+            f.DriverChoice = "catalog";
+            f.Driver = f.InstallCatalog;
+        }
+        else return;
+        f.WuNote = false;
+        await RebuildPlanAsync(f);
+        RenderAll();
+    }
+
     private async Task OpenFolderModalAsync(PrinterQueue p)
     {
         var f = _flow;
         if (f == null) return;
         if (_rt.IsDemo)
         {
+            if (f.Mode == FlowMode.Install && f.Device != null)
+            {
+                var dev = f.Device;
+                var brandName = string.IsNullOrWhiteSpace(dev.Brand) || dev.Brand.Equals("Other", StringComparison.OrdinalIgnoreCase) ? "Printer" : dev.Brand;
+                var modelText = string.IsNullOrWhiteSpace(dev.Model) ? dev.Name : dev.Model;
+                var folder = $@"C:\Drivers\{brandName}\{modelText.Replace(' ', '_')}";
+                _modal = new ModalState
+                {
+                    Type = "folder",
+                    Demo = true,
+                    Choice = "device",
+                    Options = new List<FolderOption>
+                    {
+                        new() { Key = "device", Title = folder, FolderPath = folder, Description = $"Contains a {brandName} driver file for the {modelText}. Signed by {brandName}." },
+                        new() { Key = "scans", Title = @"C:\Drivers\Scans", FolderPath = @"C:\Drivers\Scans", Description = "No printer driver file found in this folder." }
+                    }
+                };
+                RenderAll();
+                return;
+            }
             _modal = new ModalState
             {
                 Type = "folder",
@@ -358,6 +432,40 @@ public partial class MainWindow
                 RenderAll();
                 return;
             }
+            if (f.Mode == FlowMode.Install)
+            {
+                var dev = f.Device;
+                if (dev == null) return;
+                var brandName = string.IsNullOrWhiteSpace(dev.Brand) || dev.Brand.Equals("Other", StringComparison.OrdinalIgnoreCase) ? "Printer" : dev.Brand;
+                var modelText = string.IsNullOrWhiteSpace(dev.Model) ? dev.Name : dev.Model;
+                var display = $"{modelText} GPD";
+                var letters = new string(brandName.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+                var infName = (letters.Length > 0 ? letters : "printer") + ".inf";
+                var dummyInf = _rt.Demo!.Adapter.EnsureDummyInf(infName, display);
+                var folder = string.IsNullOrWhiteSpace(opt.FolderPath) ? opt.Title : opt.FolderPath;
+                f.DriverChoice = "manual";
+                f.WuNote = false;
+                f.Driver = new DriverCandidate
+                {
+                    Source = DriverSourceKind.Manual,
+                    Brand = brandName,
+                    DisplayName = display,
+                    Version = "1.0",
+                    DriverDateText = "18 March 2024",
+                    InfName = infName,
+                    ModelName = display,
+                    InfPath = dummyInf,
+                    InstalledPath = $@"C:\Windows\System32\DriverStore\FileRepository\{infName}_amd64_demo\{infName}",
+                    Folder = folder,
+                    NeedsDownload = false,
+                    ShortSource = $"Chosen folder: {folder}",
+                    FooterSource = $"{brandName}, from the folder you chose"
+                };
+                _modal = null;
+                await RebuildPlanAsync(f);
+                RenderAll();
+                return;
+            }
             var inf = _rt.Demo!.Adapter.EnsureDummyInf("xrxv405.inf", "Xerox VersaLink C405 GPD");
             f.Mode = FlowMode.Fix;
             f.DriverChoice = "manual";
@@ -384,7 +492,7 @@ public partial class MainWindow
             return;
         }
 
-        var p = FindPrinter(f.PrinterId);
+        var p = FindPrinter(f.PrinterId) ?? (f.Mode == FlowMode.Install ? f.InstallQueue : null);
         if (p == null) return;
         try
         {
@@ -392,7 +500,7 @@ public partial class MainWindow
             cand.Folder ??= opt.FolderPath;
             cand.ShortSource = $"Chosen folder: {cand.Folder}";
             cand.FooterSource = $"{cand.Brand}, from the folder you chose";
-            f.Mode = FlowMode.Fix;
+            if (f.Mode != FlowMode.Install) f.Mode = FlowMode.Fix;
             f.DriverChoice = "manual";
             f.WuNote = false;
             f.Driver = cand;
@@ -420,6 +528,7 @@ public partial class MainWindow
 
     private static string MapFailOperation(FixPlan plan)
     {
+        if (plan.IsInstall) return plan.IppInstall ? "add-ipp" : "add-queue";
         if (plan.IsConnection) return plan.IsRemoveOnly ? "remove-queue" : "add-connection";
         if (plan.IsRemoveOnly) return "remove-queue";
         if (plan.IsReinstall) return "add-queue";
@@ -592,6 +701,15 @@ public partial class MainWindow
         {
             _flow = null;
             await LoadInventoryCoreAsync();
+            if (plan.IsInstall)
+            {
+                SyncAddInstalledState();
+                _screen = Screen.AddPrinter;
+                _focusNext = false;
+                RenderAll();
+                ShowToast("Install stopped. Nothing was added.");
+                return;
+            }
             if (string.IsNullOrEmpty(_selectedId) || !_inv.Printers.Any(p => p.Id == _selectedId)) _selectedId = ChooseDefaultSelection();
             _screen = Screen.Main;
             _focusNext = true;
@@ -714,7 +832,10 @@ public partial class MainWindow
             ExistingSnapshot = result?.Snapshot ?? (plan.Mode == FlowMode.Rollback ? plan.Snapshot : null),
             ExistingJournal = result?.Journal,
             ReplaceExistingQueue = f.ReplaceExistingQueue,
-            WsdEvidence = f.Mode == FlowMode.Rollback ? f.BaseSnapshot?.WsdEvidence : (f.WsdState == "ok" ? f.WsdEvidence : null)
+            WsdEvidence = f.Mode == FlowMode.Rollback ? f.BaseSnapshot?.WsdEvidence : (f.WsdState == "ok" ? f.WsdEvidence : null),
+            ResolvedDriver = result?.ResolvedDriver,
+            RegisteredDriverName = result?.RegisteredDriverName,
+            ReuseExistingDriver = result?.ReuseExistingDriver ?? false
         };
 
         _busy = true;

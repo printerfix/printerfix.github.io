@@ -176,9 +176,11 @@ public sealed class FakePrintAdapter : IPrintManagementAdapter
         Task.FromResult<IReadOnlyList<string>>(Queues.Where(q => q.PortName.Equals(portName, StringComparison.OrdinalIgnoreCase)).Select(q => q.Name).ToList());
     public Task<IReadOnlyList<string>> GetQueuesUsingDriverAsync(string driverName, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<string>>(Queues.Where(q => q.DriverName.Equals(driverName, StringComparison.OrdinalIgnoreCase)).Select(q => q.Name).ToList());
+    public bool FailRegisterOnce { get; set; }
     public Task RegisterDriverAsync(string modelName, CancellationToken ct = default)
     {
         Calls.Add("register-driver:" + modelName);
+        if (FailRegisterOnce) { FailRegisterOnce = false; throw new InvalidOperationException("Simulated driver register failure."); }
         RegisteredDrivers.Add(modelName);
         return Task.CompletedTask;
     }
@@ -186,6 +188,30 @@ public sealed class FakePrintAdapter : IPrintManagementAdapter
     public Task PrintTestPageAsync(string queueName, CancellationToken ct = default)
     {
         Calls.Add("print-test:" + queueName);
+        return Task.CompletedTask;
+    }
+
+    public bool FailAddIppOnce { get; set; }
+
+    public Task AddIppPrinterAsync(string queueName, string ippUrl, CancellationToken ct = default)
+    {
+        Calls.Add("add-ipp:" + queueName + ":" + ippUrl);
+        if (FailAddIppOnce) { FailAddIppOnce = false; throw new InvalidOperationException("Simulated IPP add failure."); }
+        if (Queues.Any(q => q.Name.Equals(queueName, StringComparison.OrdinalIgnoreCase))) throw new InvalidOperationException("A printer with this name already exists.");
+        var host = Uri.TryCreate(ippUrl, UriKind.Absolute, out var uri) ? uri.Host : "";
+        var q = new PrinterQueue
+        {
+            Id = AppPaths.PrinterKey(queueName), Name = queueName, PortName = ippUrl, DriverName = "Microsoft IPP Class Driver",
+            Connection = ConnectionKind.Network, IpAddress = host,
+            Port = new PortDetails { Name = ippUrl, IpAddress = host, PortNumber = 631, ProtocolNumber = 1, Protocol = "IPP (TCP)", Monitor = "IPP Port" },
+            Driver = new DriverDetails
+            {
+                Name = "Microsoft IPP Class Driver", Manufacturer = "Microsoft", Inbox = true, Generic = true,
+                InfPath = @"C:\Windows\System32\DriverStore\FileRepository\prnms012.inf_amd64_test\prnms012.inf", OriginalInfName = "prnms012.inf", Version = "10.0.26100.1"
+            },
+            Config = new PrintConfiguration()
+        };
+        Queues.Add(q);
         return Task.CompletedTask;
     }
 
@@ -274,10 +300,14 @@ public sealed class FakeCatalog : IDriverCatalogService
     public Catalog Catalog { get; } = new() { CatalogVersion = "test" };
     public Func<PrinterQueue, CatalogEntry?>? MatchHandler { get; set; }
     public Func<PrinterQueue, DriverCandidate?>? ResolveHandler { get; set; }
+    public Func<string, string, string, CatalogEntry?>? MatchDeviceHandler { get; set; }
+    public Func<string, string, string, DriverCandidate?>? ResolveDeviceHandler { get; set; }
     public Task<Catalog> LoadAsync(CancellationToken ct = default) => Task.FromResult(Catalog);
     public Task<CatalogUpdateResult> UpdateAsync(CancellationToken ct = default) => Task.FromResult(new CatalogUpdateResult { Updated = true });
     public CatalogEntry? Match(PrinterQueue queue) => MatchHandler?.Invoke(queue);
     public DriverCandidate? Resolve(PrinterQueue queue) => ResolveHandler?.Invoke(queue);
+    public CatalogEntry? MatchDevice(string brand, string modelText, string deviceName) => MatchDeviceHandler?.Invoke(brand, modelText, deviceName);
+    public DriverCandidate? ResolveDevice(string brand, string modelText, string deviceName) => ResolveDeviceHandler?.Invoke(brand, modelText, deviceName);
 }
 
 public sealed class NullLog : ILogService

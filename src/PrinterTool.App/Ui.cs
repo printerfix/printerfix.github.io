@@ -81,6 +81,7 @@ internal static class Ico
     public const string Search = "\uE721";
     public const string Save = "\uE74E";
     public const string Network = "\uE968";
+    public const string Add = "\uE710";
 }
 
 internal static class Ui

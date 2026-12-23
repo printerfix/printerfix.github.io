@@ -15,7 +15,7 @@ using PrinterTool.Core.Models;
 
 namespace PrinterTool.App;
 
-internal enum Screen { Main, Check, Progress, Done, Help, Tools }
+internal enum Screen { Main, Check, Progress, Done, Help, Tools, AddPrinter }
 
 internal sealed class StepRuntime
 {
@@ -63,6 +63,11 @@ internal sealed class FlowState
     public bool ReplaceExistingQueue { get; set; }
     public PrinterQueue? DonePrinter { get; set; }
     public string DoneTitleName { get; set; } = "";
+    // FlowMode.Install only: the printer found on the network, the queue that will be added, and the driver options.
+    public DiscoveredPrinter? Device { get; set; }
+    public PrinterQueue? InstallQueue { get; set; }
+    public DriverCandidate? InstallCatalog { get; set; }
+    public DriverCandidate? InstallIpp { get; set; }
 }
 
 internal sealed class DrawerState
@@ -306,15 +311,18 @@ public partial class MainWindow : Window
         if (_screen == Screen.Check && !_busy)
         {
             e.Handled = true;
+            var home = _flow?.Mode == FlowMode.Install ? Screen.AddPrinter : Screen.Main;
             _flow = null;
-            _screen = Screen.Main;
+            _screen = home;
             _focusNext = true;
             RenderAll();
+            return;
         }
-        if (_screen == Screen.Tools)
+        if (_screen == Screen.Tools || _screen == Screen.AddPrinter)
         {
             e.Handled = true;
             CancelScan();
+            CancelAddScan();
             _screen = Screen.Main;
             _focusNext = true;
             RenderAll();
@@ -389,6 +397,7 @@ public partial class MainWindow : Window
         RenderAll();
         await LoadInventoryCoreAsync();
         _refreshing = false;
+        if (_screen == Screen.AddPrinter) SyncAddInstalledState();
         RenderAll();
         if (_screen == Screen.Main) ShowToast("Printer list is up to date.");
     }
@@ -396,6 +405,7 @@ public partial class MainWindow : Window
     private async Task GoMainAsync(bool refresh = true)
     {
         CancelScan();
+        CancelAddScan();
         _modal = null;
         _drawer = null;
         _moreOpen = false;
@@ -417,8 +427,15 @@ public partial class MainWindow : Window
         try { if (_toastTimer.IsEnabled) _toastTimer.Stop(); } catch { }
         _failNextDemo = false;
         CancelScan();
+        CancelAddScan();
         _tools = new ToolsState();
         _scanProgressBlock = null;
+        _add = new AddPrinterState();
+        _addCts = null;
+        _addProgressBlock = null;
+        _addScroll = null;
+        _addScrollOffset = 0;
+        _addResultsAnchor = null;
         _flow = null;
         _screen = Screen.Main;
         _moreOpen = false;

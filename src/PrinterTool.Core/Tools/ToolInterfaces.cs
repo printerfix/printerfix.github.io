@@ -17,4 +17,6 @@ public interface IToolNetworkService
 
     Task<NetworkScanResult> ScanAsync(string rangeText, IReadOnlyDictionary<string, string> installedPrintersByIp,
         IProgress<ScanProgress>? progress = null, CancellationToken ct = default);
+
+    Task<IppPrinterInfo> ProbeIppAsync(string ipAddress, CancellationToken ct = default);
 }

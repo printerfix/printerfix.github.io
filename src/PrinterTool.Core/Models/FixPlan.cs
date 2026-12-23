@@ -39,6 +39,8 @@ public sealed class FlowBuildInput
     public bool DriverBackupUnavailable { get; set; }
     public string? DriverBackupMessage { get; set; }
     public string Folder { get; set; } = "";
+    // Set only for FlowMode.Install: the printer found on the network that will be added.
+    public DiscoveredPrinter? Device { get; set; }
 }
 
 public sealed class FixPlan
@@ -58,20 +60,19 @@ public sealed class FixPlan
     public bool IsRemoveOnly => Mode == FlowMode.RemoveOnly;
     public bool IsReinstall => Mode == FlowMode.Reinstall;
     public bool IsRollback => Mode == FlowMode.Rollback;
+    public bool IsInstall => Mode == FlowMode.Install;
     public bool IsConnection => Printer.Connection == ConnectionKind.SharedFromAnotherPc;
     public bool IsUsb => Printer.Connection == ConnectionKind.Usb;
     public bool IsNetwork => Printer.Connection == ConnectionKind.Network;
     public bool ConvertWsd { get; set; }
     public string? TargetIp { get; set; }
     public string? SharePath { get; set; }
-    public string TargetPortName { get; set; } = "";
-    public string SourcePortName { get; set; } = "";
+    public string TargetPortName { get; set; } = "";    public string SourcePortName { get; set; } = "";
     public string TargetQueueName { get; set; } = "";
     public string SourceQueueName { get; set; } = "";
     public bool QueueRenamed { get; set; }
     public bool PortRenamed { get; set; }
-    public bool PortNameCollision { get; set; }
-    public string SnapshotFolder { get; set; } = "";
+    public bool PortNameCollision { get; set; }    public string SnapshotFolder { get; set; } = "";
     public int JobsToClear { get; set; }
     public int JobsTotal { get; set; }
     public bool HasStuckJobs => JobsToClear > 0;
@@ -84,6 +85,13 @@ public sealed class FixPlan
     public string PrimaryLabel { get; set; } = "Start";
     public string MetaLabel { get; set; } = "New driver";
     public string MetaDriver { get; set; } = "";
+
+    // Add-printer plan details. IppInstall adds the queue with Add-Printer -IppURL and the Windows IPP driver.
+    [JsonIgnore] public DiscoveredPrinter? Device { get; set; }
+    public bool IppInstall { get; set; }
+    public string IppUrl { get; set; } = "";
+    public string InstallModel { get; set; } = "";
+    public string FetchModel { get; set; } = "";
 
     public List<PlanStep> Steps { get; set; } = new();
     public List<PlanTip> Tips { get; set; } = new();

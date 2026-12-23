@@ -196,4 +196,86 @@ public sealed class DriverCatalogService : IDriverCatalogService
             FooterSource = $"{entry.Brand}, from the {listName} (updated {updated})".Trim()
         };
     }
+
+    /// <summary>
+    /// The model text that fills the ${deviceModel} template of a catalog entry. The printer's own
+    /// model can include the brand ("Kyocera TASKalfa 3554ci") or the template suffix (" KX").
+    /// </summary>
+    public static string TemplateDeviceModel(CatalogEntry entry, string? modelText)
+    {
+        var model = (modelText ?? "").Trim();
+        var template = entry.Driver?.Model?.Template ?? "";
+        // A literal model ignores the device model, so the text is passed on unchanged.
+        if (template.Length == 0) return model;
+        var brand = (entry.Brand ?? "").Trim();
+        if (brand.Length > 0 && model.StartsWith(brand + " ", StringComparison.OrdinalIgnoreCase))
+            model = model[(brand.Length + 1)..].Trim();
+        const string suffix = " KX";
+        if (template.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) && model.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            model = model[..^suffix.Length].Trim();
+        return model;
+    }
+
+    public CatalogEntry? MatchDevice(string brand, string modelText, string deviceName) =>
+        MatchDevice(_catalog, brand, modelText, deviceName);
+
+    /// <summary>Finds the best catalog entry for a printer that is not installed yet.</summary>
+    public static CatalogEntry? MatchDevice(Catalog catalog, string brand, string modelText, string deviceName)
+    {
+        if (catalog.Entries.Count == 0) return null;
+        var b = string.IsNullOrWhiteSpace(brand) ? "Other" : brand.Trim();
+        var model = (modelText ?? "").Trim();
+        var name = (deviceName ?? "").Trim();
+        var hay = $"{b} {model} {name}";
+        CatalogEntry? best = null;
+        foreach (var entry in catalog.Entries)
+        {
+            if (!SupportsOs(entry)) continue;
+            if (!entry.Brand.Equals(b, StringComparison.OrdinalIgnoreCase)) continue;
+            if (entry.Match == null || string.IsNullOrWhiteSpace(entry.Match.DriverNameRegex) || string.IsNullOrWhiteSpace(entry.Match.ModelRegex)) continue;
+            if (!string.IsNullOrWhiteSpace(entry.Match.RequiresDriverPageLanguage)) continue;
+            bool driverOk, modelOk;
+            try
+            {
+                driverOk = Regex.IsMatch(hay, entry.Match.DriverNameRegex, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+                modelOk = Regex.IsMatch($"{model} {name}", entry.Match.ModelRegex, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+            }
+            catch { continue; }
+            if (!driverOk || !modelOk) continue;
+            if (entry.Driver.Model?.Template != null && model.Length == 0) continue;
+            if (best == null || entry.Rank > best.Rank) best = entry;
+        }
+        return best;
+    }
+
+    public DriverCandidate? ResolveDevice(string brand, string modelText, string deviceName)
+    {
+        if (!_loaded || _catalog.Entries.Count == 0) return null;
+        var entry = MatchDevice(_catalog, brand, modelText, deviceName);
+        if (entry == null) return null;
+        var d = entry.Driver;
+        var model = !string.IsNullOrWhiteSpace(d.Model.Literal)
+            ? d.Model.Literal!.Trim()
+            : d.Model.Template!.Replace("${deviceModel}", TemplateDeviceModel(entry, modelText), StringComparison.OrdinalIgnoreCase).Trim();
+        if (string.IsNullOrWhiteSpace(model)) return null;
+        var updated = _catalog.GeneratedAt == default ? "" : _catalog.GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd");
+        return new DriverCandidate
+        {
+            Source = DriverSourceKind.Catalog,
+            Brand = d.DisplayName.StartsWith("HP", StringComparison.OrdinalIgnoreCase) ? "HP" : entry.Brand,
+            DisplayName = d.DisplayName,
+            Version = d.Version,
+            DriverDateText = d.DriverDate,
+            InfName = d.InfName,
+            ModelName = model,
+            InfPath = "",
+            InstalledPath = "",
+            NeedsDownload = true,
+            SizeBytes = d.SizeBytes,
+            CatalogEntry = entry,
+            Catalog = _catalog,
+            ShortSource = $"From the online driver list (updated {updated})".Trim(),
+            FooterSource = $"{entry.Brand}, from the online driver list (updated {updated})".Trim()
+        };
+    }
 }

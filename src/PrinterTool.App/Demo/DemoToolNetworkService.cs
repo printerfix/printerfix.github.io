@@ -4,6 +4,28 @@ using PrinterTool.Core.Tools;
 
 namespace PrinterTool.App.Demo;
 
+/// <summary>What a demo printer reports about itself over IPP.</summary>
+internal sealed record DemoIppIdentity(string Name, string Model, string Brand);
+
+internal static class DemoIpp
+{
+    public static readonly IReadOnlyDictionary<string, DemoIppIdentity> ByIp = new Dictionary<string, DemoIppIdentity>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["192.168.1.40"] = new("Office Canon iR-ADV", "Canon imageRUNNER ADVANCE C5235", "Canon"),
+        ["192.168.1.41"] = new("Accounts HP LaserJet", "HP LaserJet Enterprise M507dn", "HP"),
+        ["192.168.1.42"] = new("Front Desk HP LaserJet", "HP LaserJet Pro M428fdw", "HP"),
+        ["192.168.1.43"] = new("Back Office Kyocera TASKalfa", "Kyocera TASKalfa 3554ci", "Kyocera"),
+        ["192.168.1.45"] = new("Store Room HP LaserJet", "HP LaserJet Pro M404dn", "HP"),
+        ["192.168.1.48"] = new("Repair Room Xerox VersaLink", "Xerox VersaLink C405", "Xerox"),
+        ["192.168.1.49"] = new("Reception Brother HL-L2370DW", "Brother HL-L2370DW series", "Brother"),
+        ["192.168.1.60"] = new("Copy Room Xerox VersaLink", "Xerox VersaLink C405", "Xerox"),
+        ["192.168.1.61"] = new("Lab HP LaserJet", "HP LaserJet Pro M404dn", "HP"),
+        ["192.168.1.62"] = new("Second Floor Kyocera TASKalfa", "Kyocera TASKalfa 3554ci", "Kyocera")
+    };
+
+    public static DemoIppIdentity? Find(string? ip) => ByIp.TryGetValue((ip ?? "").Trim(), out var v) ? v : null;
+}
+
 /// <summary>
 /// Demo version of the Tools services. It simulates a small office network and never opens a socket.
 /// </summary>
@@ -34,10 +56,29 @@ internal sealed class DemoToolNetworkService : IToolNetworkService
         new("192.168.1.45", "hp-m404", new[] { 631, 9100 }),
         new("192.168.1.48", "xerox-c405", new[] { 80, 631, 9100 }),
         new("192.168.1.49", "brother-hl", new[] { 515, 9100 }),
-        new("192.168.1.60", "unlisted-printer", new[] { 631, 9100 })
+        new("192.168.1.60", "unlisted-printer", new[] { 631, 9100 }),
+        new("192.168.1.61", "hp-m404-lab", new[] { 80, 631, 9100 }),
+        new("192.168.1.62", "taskalfa-2f", new[] { 515, 631, 9100 })
     };
 
     public string SuggestedRange() => IpRange.DefaultRange;
+
+    public async Task<IppPrinterInfo> ProbeIppAsync(string ipAddress, CancellationToken ct = default)
+    {
+        await Task.Delay(120, ct).ConfigureAwait(false);
+        var key = (ipAddress ?? "").Trim();
+        var info = DemoIpp.Find(key);
+        if (info == null) return new IppPrinterInfo();
+        return new IppPrinterInfo
+        {
+            Success = true,
+            PrinterName = info.Name,
+            PrinterInfo = info.Name,
+            MakeAndModel = info.Model,
+            State = 3,
+            IppUri = $"http://{key}:631/ipp/print"
+        };
+    }
 
     public async Task<string?> ResolveMacAsync(string ipAddress, CancellationToken ct = default)
     {

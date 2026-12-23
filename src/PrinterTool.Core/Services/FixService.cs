@@ -11,6 +11,9 @@ public sealed class FixRunContext
     public JournalRecord? ExistingJournal { get; set; }
     public bool ReplaceExistingQueue { get; set; }
     public string? WsdEvidence { get; set; }
+    public DriverCandidate? ResolvedDriver { get; set; }
+    public string? RegisteredDriverName { get; set; }
+    public bool ReuseExistingDriver { get; set; }
 }
 
 public interface IFixService
@@ -120,6 +123,13 @@ public abstract class OperationServiceBase
                 UpdatedAt = DateTimeOffset.UtcNow
             };
         }
+        if (startAt > 0)
+        {
+            // A retry that starts after the driver step keeps what the earlier run found.
+            state.ResolvedDriver = context.ResolvedDriver;
+            state.RegisteredDriverName = context.RegisteredDriverName;
+            state.ReuseExistingDriver = context.ReuseExistingDriver;
+        }
         state.WsdEvidence = context.WsdEvidence;
 
         var currentIndex = startAt;
@@ -205,6 +215,9 @@ public abstract class OperationServiceBase
             result.Snapshot = state.Snapshot;
             result.Journal = state.Journal;
             result.WsdEvidence = state.WsdEvidence;
+            result.ResolvedDriver = state.ResolvedDriver;
+            result.RegisteredDriverName = state.RegisteredDriverName;
+            result.ReuseExistingDriver = state.ReuseExistingDriver;
             return result;
         }
         catch (Exception ex)
@@ -233,6 +246,9 @@ public abstract class OperationServiceBase
             result.Snapshot = state.Snapshot;
             result.Journal = state.Journal;
             result.WsdEvidence = state.WsdEvidence;
+            result.ResolvedDriver = state.ResolvedDriver;
+            result.RegisteredDriverName = state.RegisteredDriverName;
+            result.ReuseExistingDriver = state.ReuseExistingDriver;
             return result;
         }
 
@@ -252,6 +268,9 @@ public abstract class OperationServiceBase
         result.Snapshot = state.Snapshot;
         result.Journal = state.Journal;
         result.WsdEvidence = state.WsdEvidence;
+        result.ResolvedDriver = state.ResolvedDriver;
+        result.RegisteredDriverName = state.RegisteredDriverName;
+        result.ReuseExistingDriver = state.ReuseExistingDriver;
         return result;
     }
 
@@ -399,7 +418,11 @@ public abstract class OperationServiceBase
         if (!plan.IsConnection)
         {
             if (!string.IsNullOrWhiteSpace(state.RegisteredDriverName) && !q.DriverName.Equals(state.RegisteredDriverName, StringComparison.OrdinalIgnoreCase))
-                issues.Add("driver");
+            {
+                // An IPP queue can show the class driver name with a Windows suffix. Accept that form.
+                var sameIppDriver = plan.IppInstall && q.DriverName.StartsWith(state.RegisteredDriverName!, StringComparison.OrdinalIgnoreCase);
+                if (!sameIppDriver) issues.Add("driver");
+            }
             if (!string.IsNullOrWhiteSpace(plan.TargetPortName) && !q.PortName.Equals(plan.TargetPortName, StringComparison.OrdinalIgnoreCase))
                 issues.Add("port");
         }
@@ -578,7 +601,8 @@ public sealed class FixService : OperationServiceBase, IFixService
         {
             var entry = d.CatalogEntry ?? throw new FixStepException("DriverMissing", "The online driver entry is not available.");
             var progress = new InlineProgress<DriverDownloadProgress>(p => state.ReportMessage?.Invoke(FormatDownload(p)));
-            var acquired = await Fetch.AcquireAsync(entry, plan.Printer.Model, progress, ct).ConfigureAwait(false);
+            var deviceModel = !string.IsNullOrWhiteSpace(plan.FetchModel) ? plan.FetchModel : plan.Printer.Model;
+            var acquired = await Fetch.AcquireAsync(entry, deviceModel, progress, ct).ConfigureAwait(false);
             state.ResolvedDriver = acquired;
             state.ReuseExistingDriver = false;
             state.LastTechnical = $"DriverFetchService.AcquireAsync(\"{acquired.DisplayName}\") → checksum and signature valid; {acquired.InfName} parsed";
@@ -641,6 +665,28 @@ public sealed class FixService : OperationServiceBase, IFixService
     private async Task<string> InstallAsync(FixPlan plan, RunState state, CancellationToken ct)
     {
         var d = state.ResolvedDriver ?? plan.Driver ?? throw new FixStepException("DriverMissing", "The new driver is not ready.");
+        if (plan.IppInstall)
+        {
+            // The IPP class driver ships with Windows. Add-Printer -IppURL binds it when the queue is added.
+            const string ippDriver = "Microsoft IPP Class Driver";
+            bool registered;
+            try { registered = await Windows.DriverRegisteredAsync(ippDriver, ct).ConfigureAwait(false); }
+            catch { registered = false; }
+            if (!registered)
+            {
+                try { await Windows.RegisterDriverAsync(ippDriver, ct).ConfigureAwait(false); }
+                catch (Exception ex) { Log.Info("The IPP class driver is not listed yet; Windows will bind it when the printer is added. " + ex.Message); }
+            }
+            state.RegisteredDriverName = ippDriver;
+            state.LastTechnical = $"Get-PrinterDriver -Name \"{ippDriver}\" → ready";
+            return "IPP driver ready";
+        }
+        if (d.IsInbox)
+        {
+            // A driver supplied by Windows (for example from a device INF) is bound by Add-Printer; nothing to stage.
+            state.RegisteredDriverName = !string.IsNullOrWhiteSpace(d.ModelName) ? d.ModelName : d.DisplayName;
+            return "driver supplied by Windows";
+        }
         if (state.ReuseExistingDriver)
         {
             var model = !string.IsNullOrWhiteSpace(plan.Printer.DriverName) ? plan.Printer.DriverName : d.ModelName;
@@ -669,6 +715,7 @@ public sealed class FixService : OperationServiceBase, IFixService
 
     private async Task<string> AddAsync(FixPlan plan, RunState state, CancellationToken ct)
     {
+        if (plan.IsInstall) return await AddInstallAsync(plan, state, ct).ConfigureAwait(false);
         var source = state.Snapshot?.Queue ?? plan.Printer;
         var driverName = state.RegisteredDriverName ?? (plan.Driver != null ? plan.Driver.ModelName : plan.Printer.DriverName);
         if (plan.IsConnection)
@@ -700,6 +747,54 @@ public sealed class FixService : OperationServiceBase, IFixService
         }
         await AddQueueWithFieldsAsync(plan, state, plan.TargetPortName, driverName, plan.TargetQueueName, false, ct).ConfigureAwait(false);
         return plan.IsUsb ? "printer added on the USB port" : $"printer added at {plan.TargetIp ?? plan.TargetPortName}";
+    }
+
+    private async Task<string> AddInstallAsync(FixPlan plan, RunState state, CancellationToken ct)
+    {
+        var queueName = plan.TargetQueueName;
+        var ip = plan.TargetIp ?? "";
+
+        // Adding is safe to retry: a queue that already exists for this address counts as done.
+        if (await Windows.QueueExistsAsync(queueName, ct).ConfigureAwait(false))
+        {
+            var inv = await Windows.GetInventoryAsync(ct).ConfigureAwait(false);
+            var existing = inv.Queues.FirstOrDefault(x => x.Name.Equals(queueName, StringComparison.OrdinalIgnoreCase));
+            if (existing != null && QueueHasIp(existing, ip))
+            {
+                state.RestoredQueueName = existing.Name;
+                return $"printer already added at {ip}";
+            }
+            throw new FixStepException("QueueExists", $"A printer named {queueName} already exists on this PC.");
+        }
+
+        if (plan.IppInstall)
+        {
+            if (string.IsNullOrWhiteSpace(plan.IppUrl)) throw new FixStepException("AddressMissing", "The printer's IPP address is missing.");
+            await Windows.AddIppPrinterAsync(queueName, plan.IppUrl, ct).ConfigureAwait(false);
+            state.RestoredQueueName = queueName;
+            state.LastTechnical = $"Add-Printer -Name \"{queueName}\" -IppURL \"{plan.IppUrl}\" → exit 0";
+            return $"printer added at {ip}";
+        }
+
+        var driverName = state.RegisteredDriverName ?? (plan.Driver != null ? plan.Driver.ModelName : "");
+        if (string.IsNullOrWhiteSpace(driverName)) throw new FixStepException("DriverMissing", "The new driver is not ready.");
+        var portNote = await EnsurePortForQueueAsync(plan, state, ct).ConfigureAwait(false);
+        state.LastTechnical = $"Add-PrinterPort -Name \"{plan.TargetPortName}\" -PrinterHostAddress \"{ip}\" -PortNumber 9100 → {portNote}";
+        await AddQueueWithFieldsAsync(plan, state, plan.TargetPortName, driverName, queueName, false, ct).ConfigureAwait(false);
+        return $"printer added at {ip}";
+    }
+
+    private static bool QueueHasIp(PrinterQueue q, string ip)
+    {
+        if (string.IsNullOrWhiteSpace(ip)) return false;
+        if (string.Equals(q.IpAddress, ip, StringComparison.OrdinalIgnoreCase)) return true;
+        if (string.Equals(q.Port.IpAddress, ip, StringComparison.OrdinalIgnoreCase)) return true;
+        foreach (var text in new[] { q.PortName, q.Port?.Name })
+        {
+            var t = (text ?? "").Trim();
+            if (t.Contains("://", StringComparison.Ordinal) && Uri.TryCreate(t, UriKind.Absolute, out var uri) && uri.Host == ip) return true;
+        }
+        return false;
     }
 
     private async Task<string> ConnectAsync(FixPlan plan, RunState state, CancellationToken ct)

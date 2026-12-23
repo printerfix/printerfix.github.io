@@ -15,14 +15,14 @@ public partial class MainWindow
     private FrameworkElement BuildCheck()
     {
         var f = _flow;
-        var p = FindPrinter(f?.PrinterId) ?? f?.Plan?.Printer;
+        var p = FindPrinter(f?.PrinterId) ?? f?.Plan?.Printer ?? f?.InstallQueue;
         var plan = f?.Plan;
         if (f == null || p == null || plan == null) return new Grid();
 
         var inner = new StackPanel { MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Stretch };
 
         var top = Ui.GridCols(Ui.Auto(), Ui.Star());
-        var back = Ui.Btn("Printers", "BtnBack", () => _ = GoMainAsync(false), icon: Ico.Back);
+        var back = Ui.Btn(plan.IsInstall ? "Add printer" : "Printers", "BtnBack", () => _ = BackFromFlowAsync(), icon: Ico.Back);
         back.HorizontalAlignment = HorizontalAlignment.Left;
         Ui.Put(top, back, 0, 0);
         var kicker = Ui.T("Step 1 of 3 · Check", 12, Pal.Muted, FontWeights.SemiBold, wrap: false);
@@ -34,8 +34,21 @@ public partial class MainWindow
         var title = Ui.T(p.Name, 27, Pal.Ink, FontWeights.SemiBold, wrap: true, focusable: true);
         if (_focusNext) _focusTarget = title;
         Ui.Put(heading, title, 0, 0);
-        var headingPill = Ui.Pill(p.Status, p.StatusLabel);
-        headingPill.VerticalAlignment = VerticalAlignment.Top;
+        FrameworkElement headingPill;
+        if (plan.IsInstall)
+        {
+            headingPill = new Border
+            {
+                Background = Pal.AccentSoft, CornerRadius = new CornerRadius(12), Padding = new Thickness(9, 4, 10, 4),
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = Ui.H(6, new Ellipse { Width = 7, Height = 7, Fill = Pal.AccentStrong, VerticalAlignment = VerticalAlignment.Center }, Ui.T("New printer", 12, Pal.AccentStrong, FontWeights.SemiBold, wrap: false))
+            };
+        }
+        else
+        {
+            headingPill = Ui.Pill(p.Status, p.StatusLabel);
+            headingPill.VerticalAlignment = VerticalAlignment.Top;
+        }
         Ui.Put(heading, headingPill, 1, 0, margin: new Thickness(14, 4, 0, 0));
         heading.Margin = new Thickness(0, 7, 0, 15);
         inner.Children.Add(heading);
@@ -63,6 +76,7 @@ public partial class MainWindow
             inner.Children.Add(ContextCard("red", Ico.Warning, Pal.RedInk, content));
         }
 
+        if (plan.IsInstall) inner.Children.Add(BuildInstallDriverCard(f));
         if (plan.DriverHelp) inner.Children.Add(BuildDriverHelpCard(p, f));
 
         var planCard = BuildPlanCard(plan);
@@ -262,6 +276,52 @@ public partial class MainWindow
         return Ui.Card(body, padding: new Thickness(18, 16, 18, 16), margin: new Thickness(0, 0, 0, 14));
     }
 
+    // Driver choices for a printer that is not installed yet: the catalog match, the Windows IPP driver, or a folder.
+    private FrameworkElement BuildInstallDriverCard(FlowState f)
+    {
+        var body = new StackPanel { Orientation = Orientation.Vertical };
+        body.Children.Add(Ui.T("Driver", 14.5, Pal.Ink, FontWeights.SemiBold, margin: new Thickness(0, 0, 0, 3)));
+        body.Children.Add(Ui.T("Choose the driver to use for this printer.", 12.5, Pal.Muted, margin: new Thickness(0, 0, 0, 10)));
+
+        var options = new StackPanel { Orientation = Orientation.Vertical };
+        void AddOption(string title, string desc, bool selected, Action onClick)
+        {
+            var opt = DriverOptionButton(title, desc, selected, onClick);
+            opt.Margin = new Thickness(0, 0, 0, 6);
+            options.Children.Add(opt);
+        }
+
+        var catalog = f.InstallCatalog;
+        if (catalog != null)
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(catalog.Version)) parts.Add($"Version {catalog.Version}");
+            if (!string.IsNullOrWhiteSpace(catalog.SizeLabel)) parts.Add($"{catalog.SizeLabel} download");
+            parts.Add("From the saved driver list. Downloaded and checked for you.");
+            AddOption(catalog.DisplayName, string.Join(" · ", parts), f.DriverChoice == "catalog", () => _ = ChooseInstallDriverAsync("catalog"));
+        }
+        if (f.InstallIpp != null)
+        {
+            AddOption("Windows IPP driver (Microsoft IPP Class Driver)",
+                "Built into Windows. Uses the printer's IPP address. No download. Some extra printer features may not be shown.",
+                f.DriverChoice == "ipp", () => _ = ChooseInstallDriverAsync("ipp"));
+        }
+        var manualDesc = f.DriverChoice == "manual" && f.Driver != null
+            ? $"Using {f.Driver.DisplayName}, version {f.Driver.Version} from the folder you chose."
+            : "Pick a folder with a signed driver file from the printer maker.";
+        AddOption("Choose driver folder...", manualDesc, f.DriverChoice == "manual", () => _ = ChooseInstallDriverAsync("manual"));
+        body.Children.Add(options);
+
+        var hasChoice = f.DriverChoice == "catalog" || f.DriverChoice == "ipp" || (f.DriverChoice == "manual" && f.Driver != null);
+        if (!hasChoice)
+        {
+            var note = Ui.H(7, Ui.Icon(Ico.Info, 14, Pal.AmberInk), Ui.T("The driver list has no safe match for this printer. Choose a driver folder to continue.", 12, Pal.AmberInk, wrap: true));
+            note.Margin = new Thickness(0, 4, 0, 0);
+            body.Children.Add(note);
+        }
+        return Ui.Card(body, padding: new Thickness(18, 16, 18, 12), margin: new Thickness(0, 0, 0, 14));
+    }
+
     private FrameworkElement BuildPlanCard(FixPlan plan)
     {
         var stack = new StackPanel { Orientation = Orientation.Vertical };
@@ -352,10 +412,12 @@ public partial class MainWindow
             return DriverCardShell(plan.IsRemoveOnly ? "–" : "", plan.IsRemoveOnly ? null : Ico.Share, title, "No new driver needed", copy);
         }
         var d = plan.Driver;
+        if (plan.IsInstall && d?.Source == DriverSourceKind.Ipp)
+            return DriverCardShell("", Ico.Globe, "Microsoft IPP Class Driver", "Included with Windows", $"Uses the printer's IPP address: {plan.IppUrl}", "No download. Windows creates the IPP port and binds this driver.");
         if (d == null)
             return DriverCardShell("?", null, "Driver needed", "Not chosen yet", "Choose a driver source above to continue.");
 
-        string version = $"Version {d.Version}";
+        string version = string.IsNullOrWhiteSpace(d.Version) ? "" : $"Version {d.Version}";
         if (d.NeedsDownload && !string.IsNullOrWhiteSpace(d.SizeLabel)) version += $" · {d.SizeLabel} download";
         var sources = new List<string>();
         string shortSource = d.Source switch
@@ -366,8 +428,8 @@ public partial class MainWindow
             _ => string.IsNullOrWhiteSpace(d.ShortSource) ? "From the saved driver list" : d.ShortSource
         };
         sources.Add(shortSource);
-        if (d.NeedsDownload) sources.Add("PrinterTool downloads and checks it before removing anything.");
-        else if (d.Source == DriverSourceKind.Manual) sources.Add("The driver file is checked before anything is removed.");
+        if (d.NeedsDownload) sources.Add(plan.IsInstall ? "PrinterTool downloads and checks it before adding the printer." : "PrinterTool downloads and checks it before removing anything.");
+        else if (d.Source == DriverSourceKind.Manual) sources.Add(plan.IsInstall ? "The driver file is checked before the printer is added." : "The driver file is checked before anything is removed.");
         var brand = string.IsNullOrWhiteSpace(d.Brand) ? p.Brand : d.Brand;
         return DriverCardShell(DriverLetter(brand), null, d.DisplayName, version, sources.ToArray());
     }
@@ -430,12 +492,25 @@ public partial class MainWindow
     private FrameworkElement BuildCheckFooter(FlowState f, FixPlan plan)
     {
         var meta = new StackPanel { Orientation = Orientation.Vertical };
-        var line1 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
-            Ui.R("Saved settings: ", Pal.B("4C6068"), FontWeights.SemiBold),
-            Ui.R(plan.SnapshotFolder, Pal.B("4B5E65"), FontWeights.Normal, 11, mono: true));
-        var line2 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
-            Ui.R($"{plan.MetaLabel}: ", Pal.B("4C6068"), FontWeights.SemiBold),
-            Ui.R(plan.MetaDriver, Pal.Muted, FontWeights.Normal));
+        TextBlock line1, line2;
+        if (plan.IsInstall)
+        {
+            line1 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
+                Ui.R("Network address: ", Pal.B("4C6068"), FontWeights.SemiBold),
+                Ui.R(plan.TargetIp ?? "", Pal.B("4B5E65"), FontWeights.Normal, 11, mono: true));
+            line2 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
+                Ui.R("Printer name: ", Pal.B("4C6068"), FontWeights.SemiBold),
+                Ui.R(plan.TargetQueueName, Pal.Muted, FontWeights.Normal));
+        }
+        else
+        {
+            line1 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
+                Ui.R("Saved settings: ", Pal.B("4C6068"), FontWeights.SemiBold),
+                Ui.R(plan.SnapshotFolder, Pal.B("4B5E65"), FontWeights.Normal, 11, mono: true));
+            line2 = Ui.Rich(11.5, Pal.Muted, FontWeights.Normal,
+                Ui.R($"{plan.MetaLabel}: ", Pal.B("4C6068"), FontWeights.SemiBold),
+                Ui.R(plan.MetaDriver, Pal.Muted, FontWeights.Normal));
+        }
         line1.Margin = new Thickness(0, 0, 0, 3);
         meta.Children.Add(line1);
         meta.Children.Add(line2);
@@ -448,7 +523,7 @@ public partial class MainWindow
             end.Children.Add(hint);
         }
         var actions = Ui.H(8,
-            Ui.Btn("Cancel", "BtnGhost", () => _ = GoMainAsync(false)),
+            Ui.Btn("Cancel", "BtnGhost", () => _ = BackFromFlowAsync()),
             Ui.Btn(plan.PrimaryLabel, "BtnPrimary", () => _ = StartFlowFromCheckAsync(), enabled: plan.CanStart && !_busy, minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
         actions.HorizontalAlignment = HorizontalAlignment.Right;
         end.Children.Add(actions);
@@ -487,6 +562,7 @@ public partial class MainWindow
             FlowMode.Rollback => $"Restoring {plan.Printer.Name}",
             FlowMode.RemoveOnly => $"Removing {plan.Printer.Name}",
             FlowMode.Reinstall => $"Reinstalling {plan.Printer.Name}",
+            FlowMode.Install => $"Adding {plan.Printer.Name}",
             _ => $"Fixing {plan.Printer.Name}"
         };
 
@@ -598,7 +674,7 @@ public partial class MainWindow
             logScroll.MaxHeight = 132;
             var logHead = Ui.GridCols(Ui.Star(), Ui.Auto());
             Ui.Put(logHead, Ui.T("Technical details", 11.5, Pal.B("4A5F67"), FontWeights.SemiBold, wrap: false), 0, 0);
-            var modeName = f.Mode switch { FlowMode.Fix => "fix", FlowMode.RemoveOnly => "removeOnly", FlowMode.Reinstall => "reinstall", _ => "rollback" };
+            var modeName = f.Mode switch { FlowMode.Fix => "fix", FlowMode.RemoveOnly => "removeOnly", FlowMode.Reinstall => "reinstall", FlowMode.Install => "install", _ => "rollback" };
             Ui.Put(logHead, Ui.T($"{p.Id} · {modeName}", 10.5, Pal.Muted, wrap: false, mono: true), 1, 0);
             logHead.Margin = new Thickness(0, 0, 0, 7);
             var tech = new Border
@@ -629,6 +705,22 @@ public partial class MainWindow
     {
         var rows = new List<(string, string, string)>();
         var result = f.LastResult;
+        if (plan.IsInstall)
+        {
+            rows.Add(($"Printer added at {plan.TargetIp}", plan.QueueRenamed ? $"Named {plan.TargetQueueName}." : "", "ok"));
+            var actual = f.DonePrinter;
+            var dName = plan.IppInstall
+                ? (!string.IsNullOrWhiteSpace(actual?.Driver?.Name) ? actual!.Driver.Name : "Microsoft IPP Class Driver")
+                : (!string.IsNullOrWhiteSpace(plan.Driver?.DisplayName) ? plan.Driver!.DisplayName : (actual?.Driver?.Name ?? ""));
+            var dVer = plan.IppInstall ? (actual?.Driver?.Version ?? "") : (plan.Driver?.Version ?? "");
+            var dNote = plan.IppInstall ? "The Windows IPP driver is built in. Some extra printer features may not be shown."
+                : plan.Driver?.Source == DriverSourceKind.Manual ? "Installed from the folder you chose."
+                : plan.Driver?.NeedsDownload == true ? "Downloaded from the online driver list and installed."
+                : "";
+            rows.Add((string.IsNullOrWhiteSpace(dVer) ? $"Driver: {dName}" : $"Driver: {dName}, version {dVer}", dNote, "ok"));
+            rows.Add(("No other printer on this PC was changed", "", "ok"));
+            return rows;
+        }
         string addText;
         if (plan.IsConnection)
             addText = $"Printer connection restored to {plan.SharePath ?? plan.Printer.SharePath ?? ""}";
@@ -711,7 +803,7 @@ public partial class MainWindow
             var actions = Ui.H(8,
                 Ui.Btn("Print again", "BtnSecondary", () => _ = PrintTestAsync(), minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0)),
                 Ui.Btn("View details", "BtnSecondary", () => { if (f.DonePrinter != null) OpenDrawer(f.DonePrinter); }, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0)),
-                Ui.Link("Roll back if something is wrong", () => _ = RequestDoneRollbackAsync(), muted: true, size: 13));
+                f.Plan?.IsInstall == true ? null : Ui.Link("Roll back if something is wrong", () => _ = RequestDoneRollbackAsync(), muted: true, size: 13));
             actions.Margin = new Thickness(0, 11, 0, 0);
             return Ui.Card(Ui.V(0, title, actions), background: Pal.B("FCF6EC"), border: Pal.AmberLine, padding: new Thickness(17, 15, 17, 15), margin: new Thickness(0, 0, 0, 14));
         }
@@ -737,6 +829,7 @@ public partial class MainWindow
         var titleText = plan.IsReinstall ? $"{titleName} is added again" : $"{titleName} is ready to use";
         var sub = plan.IsConnection ? "The printer connection is back in place."
             : plan.IsReinstall ? "Its saved driver and settings are back in place."
+            : plan.IsInstall ? "The printer is added to this PC. Print a test page to check it."
             : "The printer is added and its settings are back in place.";
 
         var inner = new StackPanel { MaxWidth = 660, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -802,7 +895,7 @@ public partial class MainWindow
         actions.Children.Add(doneBtn);
         inner.Children.Add(actions);
 
-        if (f.TestState is "idle" or "passed")
+        if (!plan.IsInstall && f.TestState is "idle" or "passed")
         {
             var rb = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 11, 0, 0) };
             rb.Children.Add(Ui.Link("Roll back if something is wrong", () => _ = RequestDoneRollbackAsync(), muted: true));
@@ -820,6 +913,11 @@ public partial class MainWindow
     {
         var code = f.LastResult?.ErrorCode ?? "";
         if (code == "SpoolerConsent") return ("A print job is stuck and will not cancel.", "Nothing else was changed on this PC.");
+        if (f.Mode == FlowMode.Install)
+        {
+            if (code == "QueueExists") return ("A printer with this name already exists on this PC.", "Close and select Find printers to see the current list, or try again.");
+            return ("The printer could not be added.", "The printer is not added on this PC right now.");
+        }
         if (code == "QueueExists") return ("This printer is already installed.", "Use More options to roll back and replace it, or try again.");
         if (code == "WsdPortMissing") return ("Windows network discovery must reconnect this printer first.", "PrinterTool cannot recreate the discovery port by itself.");
         if (code == "UsbPortMissing") return ("The USB port is not available.", "Keep the printer turned on and connected by USB, then try again.");
@@ -880,7 +978,8 @@ public partial class MainWindow
         }
         AddRow("What happened", copy.What, true);
         AddRow("Your printer", copy.State, false);
-        AddRow("Saved settings", "Safe in PrinterTool snapshots.", true, last: true);
+        if (f.Mode == FlowMode.Install) AddRow("This PC", "No other printer was changed.", true, last: true);
+        else AddRow("Saved settings", "Safe in PrinterTool snapshots.", true, last: true);
         inner.Children.Add(Ui.Card(helpRows, padding: new Thickness(19, 4, 19, 4), margin: new Thickness(0, 0, 0, 14)));
 
         var actions = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
@@ -889,10 +988,17 @@ public partial class MainWindow
             el.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, right, 8));
             actions.Children.Add(el);
         }
-        AddAction(Ui.Btn("Roll back now", "BtnPrimary", () => _ = HelpRollbackAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
-        AddAction(Ui.Btn("Try again", "BtnSecondary", () => _ = HelpRetryAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
-        if (f.Mode == FlowMode.Rollback)
-            AddAction(Ui.Btn("Save support file", "BtnSecondary", () => _ = SaveSupportFileAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
+        if (f.Mode == FlowMode.Install)
+        {
+            AddAction(Ui.Btn("Try again", "BtnPrimary", () => _ = HelpRetryAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
+        }
+        else
+        {
+            AddAction(Ui.Btn("Roll back now", "BtnPrimary", () => _ = HelpRollbackAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
+            AddAction(Ui.Btn("Try again", "BtnSecondary", () => _ = HelpRetryAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
+            if (f.Mode == FlowMode.Rollback)
+                AddAction(Ui.Btn("Save support file", "BtnSecondary", () => _ = SaveSupportFileAsync(), minHeight: 44, fontSize: 14, padding: new Thickness(20, 0, 20, 0)));
+        }
         inner.Children.Add(actions);
 
         var secondary = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(-3, 0, 0, 0) };
@@ -902,7 +1008,7 @@ public partial class MainWindow
             secondary.Children.Add(el);
         }
         AddSecondary(Ui.Btn(f.SupportOpen ? "Hide details" : "View details", "BtnGhost", () => { f.SupportOpen = !f.SupportOpen; RenderAll(); }, minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0)));
-        AddSecondary(Ui.Btn("Close", "BtnGhost", () => _ = GoMainAsync(), minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0)));
+        AddSecondary(Ui.Btn("Close", "BtnGhost", () => _ = (f.Mode == FlowMode.Install ? BackFromFlowAsync() : GoMainAsync()), minHeight: 34, fontSize: 12.5, padding: new Thickness(11, 0, 11, 0)));
         inner.Children.Add(secondary);
 
         if (f.SupportOpen)
@@ -931,11 +1037,14 @@ public partial class MainWindow
             var failedKey = entries.FirstOrDefault(e => e.Index == idx)?.StepId
                             ?? plan.ProgressSteps.ElementAtOrDefault(Math.Min(idx, Math.Max(0, plan.ProgressSteps.Count - 1)))?.Key
                             ?? "step";
-            logPanel.Children.Add(HelpLogLine($"12:04:{8 + idx + 1:00}", "KEEP", "fail", $"journal.json → failed at {failedKey}; snapshot kept; no settings deleted"));
+            var installHelp = f.Mode == FlowMode.Install;
+            logPanel.Children.Add(HelpLogLine($"12:04:{8 + idx + 1:00}", installHelp ? "STOP" : "KEEP", "fail", installHelp
+                ? $"try again from the {failedKey} step; no other printer was changed"
+                : $"journal.json → failed at {failedKey}; snapshot kept; no settings deleted"));
 
             var logHead = Ui.GridCols(Ui.Star(), Ui.Auto());
             Ui.Put(logHead, Ui.T("Technical details", 11.5, Pal.B("4A5F67"), FontWeights.SemiBold, wrap: false), 0, 0);
-            Ui.Put(logHead, Ui.T("journal.json · snapshot kept", 10.5, Pal.Muted, wrap: false, mono: true), 1, 0);
+            Ui.Put(logHead, Ui.T(installHelp ? "install · no snapshot" : "journal.json · snapshot kept", 10.5, Pal.Muted, wrap: false, mono: true), 1, 0);
             logHead.Margin = new Thickness(0, 0, 0, 7);
             var logScroll = Ui.Scroll(logPanel);
             logScroll.MaxHeight = 132;

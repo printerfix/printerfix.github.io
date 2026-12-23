@@ -3,6 +3,16 @@
 Short notes for users. Add a `## <version>` section before you push a release tag.
 The release workflow publishes the section that matches the tag and stops when the section is missing or empty.
 
+## 1.2.0
+
+- New **Add printer** tab in the same window. PrinterTool finds printers on your local network that are not on this PC yet and adds the one you pick.
+- **Printers**, **Add printer**, and **Tools** are now tabs in the header. Refresh stays next to the tabs on Printers and Add printer. The back button on Tools is gone.
+- PrinterTool reads the name and model from each printer that answers IPP and shows them in plain words.
+- On the Check page, choose the driver: a driver from the saved driver list (downloaded and checked), the Windows IPP driver (Microsoft IPP Class Driver), or a signed driver folder you choose.
+- Adding a printer uses the same Check, Progress, and Done pages, with a test page at the end. No other printer on this PC is changed.
+- If a printer name or network port is already in use, PrinterTool picks a free one and says so on the Check page.
+- Demo mode shows three new sample printers to try the tab without changes.
+
 ## 1.1.0
 
 - New Tools page in the same window, next to Refresh.

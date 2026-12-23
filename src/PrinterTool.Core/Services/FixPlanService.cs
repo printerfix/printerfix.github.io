@@ -1,4 +1,6 @@
+using PrinterTool.Core.Drivers;
 using PrinterTool.Core.Models;
+using PrinterTool.Core.Tools;
 
 namespace PrinterTool.Core.Services;
 
@@ -9,6 +11,7 @@ public sealed class FixPlanService
 
     public async Task<FixPlan> BuildAsync(FlowBuildInput input, CancellationToken ct = default)
     {
+        if (input.Mode == FlowMode.Install) return await BuildInstallAsync(input, ct).ConfigureAwait(false);
         var p = input.Printer;
         var mode = input.Mode;
         var isRemove = mode == FlowMode.RemoveOnly;
@@ -161,6 +164,183 @@ public sealed class FixPlanService
         BuildStepsAndTips(plan, source, shared, shareName, sharedFrom, sourceOffline, input);
         BuildProgress(plan, source, shared, sharedFrom);
         return plan;
+    }
+
+    /// <summary>
+    /// Plan for a printer found on the network that is not on this PC yet. Nothing is removed and no
+    /// snapshot is made. An IPP printer is added with Add-Printer -IppURL and the Windows IPP driver;
+    /// any other printer gets a raw port on 9100 and the chosen driver.
+    /// </summary>
+    private async Task<FixPlan> BuildInstallAsync(FlowBuildInput input, CancellationToken ct)
+    {
+        var device = input.Device;
+        var p = input.Printer;
+        var driver = input.Driver;
+        var ip = (device?.IpAddress ?? p.IpAddress ?? "").Trim();
+        var plan = new FixPlan
+        {
+            Printer = p,
+            Mode = FlowMode.Install,
+            Driver = driver,
+            Device = device,
+            TargetIp = ip,
+            IppInstall = driver?.Source == DriverSourceKind.Ipp,
+            InstallModel = (device?.Model ?? p.Model ?? "").Trim(),
+            SnapshotFolder = "",
+            DriverHelp = false
+        };
+        var isIpp = plan.IppInstall;
+
+        // Queue name: the printer's own name, with a number when another printer uses that name.
+        var baseQueue = string.IsNullOrWhiteSpace(p.Name) ? $"Printer {ip}" : p.Name.Trim();
+        plan.SourceQueueName = baseQueue;
+        plan.TargetQueueName = baseQueue;
+        if (await _windows.QueueExistsAsync(baseQueue, ct).ConfigureAwait(false))
+        {
+            var existing = await FindQueueAsync(baseQueue, ct).ConfigureAwait(false);
+            if (existing == null || !SameIp(existing, ip))
+            {
+                var n = 2;
+                var candidate = $"{baseQueue} ({n})";
+                while (await _windows.QueueExistsAsync(candidate, ct).ConfigureAwait(false) && n < 50)
+                    candidate = $"{baseQueue} ({++n})";
+                plan.TargetQueueName = candidate;
+                plan.QueueRenamed = true;
+            }
+        }
+
+        if (isIpp)
+        {
+            plan.TargetPortName = "";
+            plan.IppUrl = !string.IsNullOrWhiteSpace(device?.IppUri) ? device!.IppUri : $"http://{ip}:631/ipp/print";
+        }
+        else if (driver != null)
+        {
+            plan.TargetPortName = $"IP_{ip}";
+            plan.SourcePortName = plan.TargetPortName;
+            if (await _windows.PortExistsAsync(plan.TargetPortName, ct).ConfigureAwait(false))
+            {
+                var existing = await _windows.GetPortDetailsAsync(plan.TargetPortName, ct).ConfigureAwait(false);
+                var matches = existing != null
+                    && string.Equals(existing.IpAddress, ip, StringComparison.OrdinalIgnoreCase)
+                    && (existing.PortNumber ?? 9100) == 9100
+                    && (existing.ProtocolNumber <= 0 || existing.ProtocolNumber == 1);
+                if (!matches)
+                {
+                    plan.PortRenamed = true;
+                    var baseName = plan.TargetPortName;
+                    var n = 2;
+                    var candidate = $"{baseName}-{n}";
+                    while (await _windows.PortExistsAsync(candidate, ct).ConfigureAwait(false) && n < 20)
+                        candidate = $"{baseName}-{++n}";
+                    plan.TargetPortName = candidate;
+                }
+            }
+        }
+
+        // A catalog template fills in the model name without the brand prefix, for example "TASKalfa 3554ci".
+        if (driver?.NeedsDownload == true && driver.CatalogEntry != null)
+            plan.FetchModel = DriverCatalogService.TemplateDeviceModel(driver.CatalogEntry, plan.InstallModel);
+        if (string.IsNullOrWhiteSpace(plan.FetchModel)) plan.FetchModel = plan.InstallModel;
+
+        plan.CanStart = ip.Length > 0 && !string.IsNullOrWhiteSpace(plan.TargetQueueName) && driver != null
+            && (isIpp ? !string.IsNullOrWhiteSpace(plan.IppUrl) : !string.IsNullOrWhiteSpace(plan.TargetPortName));
+        if (ip.Length == 0) plan.Hint = "The printer's network address is missing.";
+        else if (string.IsNullOrWhiteSpace(plan.TargetQueueName)) plan.Hint = "Enter a name for the printer to continue.";
+        else if (driver == null) plan.Hint = "Choose a driver source above to continue.";
+        else if (isIpp && string.IsNullOrWhiteSpace(plan.IppUrl)) plan.Hint = "The printer's IPP address is missing.";
+        else plan.Hint = "";
+
+        plan.PrimaryLabel = driver?.NeedsDownload == true ? "Download and start" : "Add printer";
+        plan.MetaLabel = "New driver";
+        plan.MetaDriver = isIpp ? "Windows IPP driver (Microsoft IPP Class Driver)" : SourceFooter(driver);
+
+        BuildInstallSteps(plan);
+        BuildInstallTips(plan);
+        BuildInstallProgress(plan);
+        return plan;
+    }
+
+    private async Task<PrinterQueue?> FindQueueAsync(string queueName, CancellationToken ct)
+    {
+        try
+        {
+            var inv = await _windows.GetInventoryAsync(ct).ConfigureAwait(false);
+            return inv.Queues.FirstOrDefault(q => q.Name.Equals(queueName, StringComparison.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static bool SameIp(PrinterQueue q, string ip)
+    {
+        if (string.IsNullOrWhiteSpace(ip)) return false;
+        if (string.Equals(q.IpAddress, ip, StringComparison.OrdinalIgnoreCase)) return true;
+        if (string.Equals(q.Port.IpAddress, ip, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    private static void BuildInstallSteps(FixPlan plan)
+    {
+        var d = plan.Driver;
+        var name = d?.DisplayName ?? "the driver";
+        if (!plan.IppInstall)
+        {
+            if (d?.NeedsDownload == true)
+                plan.Steps.Add(new PlanStep { Text = $"Download and check {name}, version {d.Version}.", Note = "The file is checked for safety before it is used." });
+            else if (d?.Source == DriverSourceKind.Manual)
+                plan.Steps.Add(new PlanStep { Text = $"Check the {name} driver in the folder you chose." });
+            else
+                plan.Steps.Add(new PlanStep { Text = $"Use {name}, version {d?.Version}." });
+            plan.Steps.Add(new PlanStep { Text = $"Install {name}." });
+        }
+        plan.Steps.Add(new PlanStep { Text = $"Add the printer at {plan.TargetIp}." });
+        plan.Steps.Add(new PlanStep { Text = "Check the printer." });
+    }
+
+    private static void BuildInstallTips(FixPlan plan)
+    {
+        plan.Tips.Add(new PlanTip { Tone = "ok", Text = plan.IppInstall ? $"The printer answered at {plan.TargetIp} with IPP." : $"The printer answered at {plan.TargetIp}." });
+        plan.Tips.Add(new PlanTip { Tone = "info", Text = "The printer will be added to this PC. No other printer changes." });
+        if (plan.IppInstall)
+            plan.Tips.Add(new PlanTip { Tone = "info", Text = "The Windows IPP driver is built in. Some extra printer features may not be shown." });
+        if (plan.QueueRenamed)
+            plan.Tips.Add(new PlanTip { Tone = "info", Text = $"A printer named {plan.SourceQueueName} already exists on this PC. The new printer will be named {plan.TargetQueueName}." });
+        if (plan.PortRenamed)
+            plan.Tips.Add(new PlanTip { Tone = "info", Text = $"The port name {plan.SourcePortName} is already in use. The new port will be named {plan.TargetPortName}." });
+    }
+
+    private static void BuildInstallProgress(FixPlan plan)
+    {
+        var list = plan.ProgressSteps;
+        var d = plan.Driver;
+        var add = plan.AddLabels();
+        void Add(string key, string done, string active, bool safe, string time) => list.Add(new ProgressStepDef
+        {
+            Key = key, DoneLabel = done, ActiveLabel = active, PendingLabel = done, Safe = safe, TimeHint = time
+        });
+
+        if (plan.IppInstall)
+        {
+            Add("install", "Prepared the Windows IPP driver", "Preparing the Windows IPP driver...", true, "0.3s");
+            Add("add", add.Done, add.Active, false, "0.8s");
+            Add("verify", "Checked the result", "Checking the result...", false, "0.3s");
+        }
+        else
+        {
+            var needDl = d?.NeedsDownload == true;
+            var brandLabel = string.IsNullOrWhiteSpace(d?.Brand) || d!.Brand.Equals("Other", StringComparison.OrdinalIgnoreCase) ? "" : " " + d.Brand;
+            Add("driver",
+                needDl ? $"Downloaded and checked the{brandLabel} driver" : $"Checked the{brandLabel} driver",
+                needDl ? $"Downloading and checking the{brandLabel} driver..." : $"Checking the{brandLabel} driver...",
+                true, needDl ? "3.2s" : "0.5s");
+            Add("install", "Installed the driver", "Installing the driver...", false, "1.0s");
+            Add("add", add.Done, add.Active, false, "0.5s");
+            Add("verify", "Checked the result", "Checking the result...", false, "0.3s");
+        }
+        foreach (var step in list) step.Technical = TechFor(step.Key, plan, plan.Printer);
     }
 
     private static DriverCandidate SnapshotDriver(PrinterQueue source, SnapshotRecord? snapshot)
@@ -444,7 +624,13 @@ public sealed class FixPlanService
         return key switch
         {
             "save" => $"SnapshotService.CaptureAsync({q}) → snapshot.json written and verified",
-            "driver" => plan.IsRollback
+            "driver" => plan.IsInstall
+                ? (d == null
+                    ? "No driver selected yet"
+                    : d.NeedsDownload
+                        ? $"DriverFetchService.AcquireAsync(\"{d.DisplayName}\", \"{plan.FetchModel}\") → checksum and signature valid; {d.InfName} parsed"
+                        : $"ManualDriverScanner.ValidateAsync(\"{d.InfName}\") → signed; {d.DisplayName} {d.Version}")
+                : plan.IsRollback
                 ? $"SnapshotService.RestoreDriverAsync({q}) → old driver package exported from snapshot"
                 : d == null
                     ? $"DriverCatalogService.ResolveAsync(\"{p.Model}\") → no safe driver selected yet"
@@ -455,12 +641,16 @@ public sealed class FixPlanService
             "remove" => isConn
                 ? $"Remove-Printer -Name {q} → exit 0"
                 : $"Remove-Printer -Name {q} → exit 0; Get-Printer confirms it is gone",
-            "install" => $"pnputil /add-driver \"{d?.InfName ?? "driver.inf"}\"; Add-PrinterDriver -Name \"{model}\" → exit 0",
+            "install" => plan.IppInstall
+                ? $"Get-PrinterDriver -Name \"Microsoft IPP Class Driver\" → ready"
+                : $"pnputil /add-driver \"{d?.InfName ?? "driver.inf"}\"; Add-PrinterDriver -Name \"{model}\" → exit 0",
             "add" => isConn
                 ? $"Add-Printer -ConnectionName \"{sharePath}\" → exit 0"
-                : plan.IsUsb
-                    ? $"Add-Printer -Name {q} -DriverName \"{model}\" -PortName \"{plan.TargetPortName}\" → exit 0"
-                    : $"Add-PrinterPort -Name \"{portName}\" -PrinterHostAddress \"{ip}\" -PortNumber 9100; Add-Printer -Name {q} -DriverName \"{model}\" -PortName \"{portName}\" → exit 0",
+                : plan.IppInstall
+                    ? $"Add-Printer -Name {q} -IppURL \"{plan.IppUrl}\" → exit 0"
+                    : plan.IsUsb
+                        ? $"Add-Printer -Name {q} -DriverName \"{model}\" -PortName \"{plan.TargetPortName}\" → exit 0"
+                        : $"Add-PrinterPort -Name \"{portName}\" -PrinterHostAddress \"{ip}\" -PortNumber 9100; Add-Printer -Name {q} -DriverName \"{model}\" -PortName \"{portName}\" → exit 0",
             "connect" => $"Add-Printer -ConnectionName \"{sharePath}\" → exit 0",
             "cleanup" => plan.IsUsb
                 ? $"pnputil /delete-driver oemNN.inf /uninstall → exit 0; port {plan.TargetPortName} kept for USB"

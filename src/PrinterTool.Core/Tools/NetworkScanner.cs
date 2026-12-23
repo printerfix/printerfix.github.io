@@ -195,13 +195,18 @@ public sealed class NetworkHostProbe : IHostProbe
 public sealed class NetworkToolService : IToolNetworkService
 {
     private readonly NetworkScanner _scanner;
+    private readonly IppProbe _ipp;
 
-    public NetworkToolService() : this(new NetworkHostProbe(), 64) { }
+    public NetworkToolService() : this(new NetworkHostProbe(), 64, new IppProbe()) { }
 
-    public NetworkToolService(IHostProbe probe, int maxConcurrency = 64)
+    public NetworkToolService(IHostProbe probe, int maxConcurrency = 64, IppProbe? ipp = null)
     {
         _scanner = new NetworkScanner(probe, maxConcurrency);
+        _ipp = ipp ?? new IppProbe();
     }
+
+    public Task<IppPrinterInfo> ProbeIppAsync(string ipAddress, CancellationToken ct = default) =>
+        _ipp.ProbeAsync(ipAddress, ct);
 
     public string SuggestedRange() => IpRange.SuggestLocalRange() ?? IpRange.DefaultRange;
 

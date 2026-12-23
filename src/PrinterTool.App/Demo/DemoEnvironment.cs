@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using PrinterTool.Core;
 using PrinterTool.Core.Models;
 using PrinterTool.Core.Services;
@@ -510,6 +511,36 @@ public sealed class DemoPrintAdapter : IPrintManagementAdapter
         await Task.Delay(280, ct).ConfigureAwait(false);
     }
 
+    public async Task AddIppPrinterAsync(string queueName, string ippUrl, CancellationToken ct = default)
+    {
+        await GuardAsync("add-ipp", 650, ct).ConfigureAwait(false);
+        if (_queues.Any(x => x.Name.Equals(queueName, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("A printer named " + queueName + " already exists.");
+        var host = Uri.TryCreate(ippUrl, UriKind.Absolute, out var uri) ? uri.Host : "";
+        var info = DemoIpp.Find(host);
+        var q = new PrinterQueue
+        {
+            Name = queueName, Id = AppPaths.PrinterKey(queueName), PortName = ippUrl, DriverName = "Microsoft IPP Class Driver",
+            Connection = ConnectionKind.Network, IpAddress = host, Wsd = false, Offline = false, Removed = false,
+            Brand = info?.Brand ?? "Other", Model = info?.Model ?? queueName, ModelEvidence = info != null ? "IPP" : "network scan",
+            Port = new PortDetails
+            {
+                Name = ippUrl, IpAddress = host, PortNumber = 631, ProtocolNumber = 1, Protocol = "IPP (TCP)", Monitor = "IPP Port",
+                SnmpEnabled = false, SnmpCommunity = "public"
+            },
+            Driver = new DriverDetails
+            {
+                Name = "Microsoft IPP Class Driver", Manufacturer = "Microsoft", Version = "10.0.26100.1", DriverDateText = "8 October 2024",
+                DriverDate = DemoData.ParseDate("8 October 2024"),
+                InfPath = @"C:\Windows\System32\DriverStore\FileRepository\prnms012.inf_amd64_b58f\prnms012.inf",
+                OriginalInfName = "prnms012.inf", Inbox = true, Generic = true
+            },
+            Config = new PrintConfiguration { DuplexingMode = "OneSided", PaperSize = "A4", Color = true, Collate = true },
+            Jobs = new List<PrintJobInfo>()
+        };
+        _queues.Add(q);
+    }
+
     public void UnregisterByOriginalInf(string originalInfName)
     {
         if (string.IsNullOrWhiteSpace(originalInfName)) return;
@@ -676,16 +707,42 @@ public sealed class DemoCatalogService : IDriverCatalogService
     {
         if (queue.Connection == ConnectionKind.SharedFromAnotherPc) return null;
         var spec = DemoData.SpecForQueue(queue.Name);
-        if (spec == null) return null;
-        return _entries.FirstOrDefault(e => e.Id == spec.EntryId && e.Driver.Model.Literal == spec.ModelName)
-               ?? _entries.FirstOrDefault(e => e.Id == spec.EntryId);
+        if (spec != null)
+            return _entries.FirstOrDefault(e => e.Id == spec.EntryId && e.Driver.Model.Literal == spec.ModelName)
+                   ?? _entries.FirstOrDefault(e => e.Id == spec.EntryId);
+        // Printers added by the Add printer tab have no saved spec. Match them by brand, model, and name.
+        return MatchDevice(queue.Brand, queue.Model, queue.Name);
     }
 
     public DriverCandidate? Resolve(PrinterQueue queue)
     {
         if (queue.Connection == ConnectionKind.SharedFromAnotherPc) return null;
         var spec = DemoData.SpecForQueue(queue.Name);
-        if (spec == null) return null;
+        if (spec == null)
+        {
+            var found = MatchDevice(queue.Brand, queue.Model, queue.Name);
+            if (found == null) return null;
+            var same = DriverVersions.Same(queue.Driver.Version, found.Driver.Version);
+            var listName = same ? "saved driver list" : "online driver list";
+            return new DriverCandidate
+            {
+                Source = DriverSourceKind.Catalog,
+                Brand = found.Brand,
+                DisplayName = found.Driver.DisplayName,
+                Version = found.Driver.Version,
+                DriverDateText = found.Driver.DriverDate,
+                InfName = found.Driver.InfName,
+                ModelName = !string.IsNullOrWhiteSpace(found.Driver.Model.Literal) ? found.Driver.Model.Literal! : found.Driver.DisplayName,
+                InfPath = same ? queue.Driver.InfPath : "",
+                InstalledPath = same ? queue.Driver.InfPath : "",
+                NeedsDownload = !same,
+                SizeBytes = found.Driver.SizeBytes,
+                CatalogEntry = found,
+                Catalog = Catalog,
+                ShortSource = $"From the {listName} (updated 2026-12-14)",
+                FooterSource = $"{found.Brand}, from the {listName} (updated 2026-12-14)"
+            };
+        }
         var entry = Match(queue);
         var list = spec.NeedsDownload ? "online driver list" : "saved driver list";
         return new DriverCandidate
@@ -706,6 +763,52 @@ public sealed class DemoCatalogService : IDriverCatalogService
             ShortSource = $"From the {list} (updated {spec.Updated})",
             FooterSource = $"{spec.Brand}, from the {list} (updated {spec.Updated})"
         };
+    }
+
+    public CatalogEntry? MatchDevice(string brand, string modelText, string deviceName)
+    {
+        var id = EntryIdForDevice(brand, modelText, deviceName);
+        return id == null ? null : _entries.FirstOrDefault(e => e.Id == id);
+    }
+
+    public DriverCandidate? ResolveDevice(string brand, string modelText, string deviceName)
+    {
+        var entry = MatchDevice(brand, modelText, deviceName);
+        if (entry == null) return null;
+        var d = entry.Driver;
+        var model = !string.IsNullOrWhiteSpace(d.Model.Literal)
+            ? d.Model.Literal!
+            : (d.Model.Template ?? "").Replace("${deviceModel}", modelText ?? "");
+        if (string.IsNullOrWhiteSpace(model)) model = d.DisplayName;
+        return new DriverCandidate
+        {
+            Source = DriverSourceKind.Catalog,
+            Brand = entry.Brand,
+            DisplayName = d.DisplayName,
+            Version = d.Version,
+            DriverDateText = d.DriverDate,
+            InfName = d.InfName,
+            ModelName = model,
+            InfPath = "",
+            InstalledPath = "",
+            NeedsDownload = true,
+            SizeBytes = d.SizeBytes,
+            CatalogEntry = entry,
+            Catalog = Catalog,
+            ShortSource = "From the online driver list (updated 2026-12-14)",
+            FooterSource = $"{entry.Brand}, from the online driver list (updated 2026-12-14)"
+        };
+    }
+
+    private static string? EntryIdForDevice(string brand, string modelText, string deviceName)
+    {
+        var text = $"{brand} {modelText} {deviceName}";
+        if (brand.Equals("HP", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(text, @"(?i)\b(LaserJet|OfficeJet|PageWide)\b")) return "demo-hp-upd-pcl6";
+        if (brand.Equals("Kyocera", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(text, @"(?i)TASKalfa")) return "demo-kyocera-kx-3554";
+        if (brand.Equals("Kyocera", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(text, @"(?i)ECOSYS")) return "demo-kyocera-kx-ecosys";
+        if (brand.Equals("Brother", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(text, @"(?i)\b(HL-|MFC-|DCP-)")) return "brother-universal-pcl-win-x64";
+        if (brand.Equals("Canon", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(text, @"(?i)imageRUNNER|iR-ADV")) return "demo-canon-ufr2";
+        return null;
     }
 }
 

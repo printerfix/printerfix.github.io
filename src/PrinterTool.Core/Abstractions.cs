@@ -23,6 +23,7 @@ public interface IPrintManagementAdapter
     Task RegisterDriverAsync(string modelName, CancellationToken ct = default);
     Task<bool> DriverRegisteredAsync(string modelName, CancellationToken ct = default);
     Task PrintTestPageAsync(string queueName, CancellationToken ct = default);
+    Task AddIppPrinterAsync(string queueName, string ippUrl, CancellationToken ct = default);
 }
 
 public sealed class QueueAddSpec
@@ -112,6 +113,10 @@ public interface IDriverCatalogService
     Task<CatalogUpdateResult> UpdateAsync(CancellationToken ct = default);
     CatalogEntry? Match(PrinterQueue queue);
     DriverCandidate? Resolve(PrinterQueue queue);
+
+    // Matching for a printer that is not installed yet, using its detected brand, model, and name.
+    CatalogEntry? MatchDevice(string brand, string modelText, string deviceName);
+    DriverCandidate? ResolveDevice(string brand, string modelText, string deviceName);
 }
 
 public sealed class CatalogUpdateResult

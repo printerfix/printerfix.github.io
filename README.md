@@ -43,7 +43,8 @@ Release files live only under GitHub Releases. They are not committed to this re
 - **Plain status.** Lists installed printers with a plain status: **Ready**, **Needs attention**, **Offline**, or **Jobs stuck**.
 - **Signed driver list.** Uses a signed driver list of print drivers: HP Universal Print Driver, Kyocera KX Driver, and Brother Universal Printer Driver for PCL (monochrome PCL models on Brother's list). Other models fall back to the saved driver, a driver folder you choose, or **Remove only**.
 - **Roll back.** If the new driver does not work, choose **Roll back** to restore the saved printer.
-- **Tools page.** Send Wake on LAN packets, scan IPv4 addresses, and export the scan list to a PDF file, in the same window.
+- **Add printer tab.** Find printers on the local network that are not on this PC yet, read the name and model from the printer, and add the one you pick. Use a driver from the signed driver list, the Windows IPP driver, or a driver folder you choose.
+- **Tabs.** **Printers**, **Add printer**, and **Tools** share one window. Tools sends Wake on LAN packets, scans IPv4 addresses, and exports the scan list to a PDF file.
 
 ### Multifunction printers
 
@@ -52,10 +53,11 @@ Release files live only under GitHub Releases. They are not committed to this re
 
 PrinterTool finds multifunction printers from HP, Canon, Kyocera, and Brother. It looks for an installed scanner, shows the result on the Check page, the Done page, and in Details, and never changes scanner drivers or software. If no matching scanner is found, it names the vendor package to install, such as Canon ScanGear MF and MF Scan Utility.
 
-### Tools page
+### Add printer and Tools tabs
 
-**Wake on LAN, IP scanner, and PDF export** live on the **Tools** page, in the same window next to Refresh.
+**Printers**, **Add printer**, and **Tools** are tabs in the same header, next to Refresh. The guided flow (Check, Progress, Done) hides the tabs until it ends.
 
+- **Add printer.** Scan an IPv4 range, such as `192.168.1.1-254` or `192.168.1.0/24`, for printers that are not on this PC yet. PrinterTool reads the name and model from printers that answer IPP. Select a printer, then choose **Add printer**. On the Check page, pick the driver: a driver from the signed driver list, the Windows IPP driver (Microsoft IPP Class Driver), or a folder with a signed driver file. The flow uses the same Check, Progress, and Done pages as the repair flow. When the printer is added, it moves to **Already on this PC**.
 - **Wake on LAN.** Send a wake packet to a printer. Pick a network printer to fill in its MAC address from Windows, or type the MAC address.
 - **Network scanner.** Scan up to 1024 IPv4 addresses, such as `192.168.1.1-254` or `192.168.1.0/24`, and see devices, open printer ports, and matching printer queues.
 - **PDF export.** Export the scan list to a PDF file. The PDF writer is built in; no third-party package is used.

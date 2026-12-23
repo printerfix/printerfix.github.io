@@ -48,6 +48,7 @@
 - A test page proves that Windows accepted the job. It does not prove that paper came out. The final screen asks the user to confirm the paper output.
 - PrinterTool handles print drivers only. Scanner drivers and scanner software for multifunction printers are separate vendor installers and are not in the catalog. The app finds multifunction models, checks for an installed scanner, keeps scanner devices as they are, and tells the user to install the vendor full software package when no scanner is found. It never installs or removes scanner drivers or software. Multifunction detection and scanner matching use model-name patterns and family-name rules, not a vendor device database. A model with an unusual name can be missed, and families not on the small print-only exclusion list can show a scanner warning even when they cannot scan.
 - The Tools page (v1.1.0) is separate from the reinstall flow. Wake on LAN sends a standard 102-byte magic packet (six `0xFF` bytes and sixteen copies of the MAC address) to UDP ports 9 and 7 through the chosen IPv4 send address, by default the local broadcast address `255.255.255.255`. It works only on the same local network segment, and Wake on LAN must be enabled in the device settings. The MAC address lookup reads the local Windows ARP table after a short ping; a device on another subnet or not yet in the ARP cache does not resolve, and the user can type the MAC address from the label instead. The network scanner checks up to 1024 IPv4 addresses with ICMP ping and TCP ports 9100, 515, 631, 80, and 443, then resolves host names. A device that blocks ICMP and has none of these ports open is not listed. The scan list matches addresses to installed IPv4 printer queues on this PC. The PDF report is plain text in the built-in Helvetica fonts, with no third-party library, and is not a tagged or accessible PDF. Real printers were not woken and real subnets were not scanned on the build workstation; see `docs/test-matrix.md` section F.
+- The Add printer tab (v1.2.0) finds printers with the same scan as the Tools page. A printer that blocks ICMP and opens none of the scan ports is not found. Name and model come from one IPP/1.1 Get-Printer-Attributes request over HTTP on port 631, tried on `/ipp/print`, `/ipp/printer`, and `/` only for hosts with port 631 open. There is no mDNS, SNMP, or WSD model detection. Printers that do not answer IPP are listed with the address and host name from the scan. Adding a printer uses a raw TCP/IP port 9100 (port name `IP_<address>`, or `IP_<address>-2` to `-20` when taken) with a catalog driver or a driver folder, or the Windows IPP driver (Microsoft IPP Class Driver) with `Add-Printer -IppURL` and a fallback to an existing IPP port. The IPP driver has fewer printer features than a vendor driver. A queue with the same name gets a suffix such as `Name (2)`. Adding a printer does not save a snapshot and has no rollback; to change the driver later, fix or reinstall the printer from the Printers tab. A printer that needs administrator rights or a reboot is reported on the Needs help page. Real printers were not added on the build workstation; see `docs/test-matrix.md` section G.
 
 ---
 
@@ -245,7 +246,25 @@ We do not have a recent driver for this printer.
 - Long printer names truncate with an ellipsis; the full name appears in Details.
 - The UI stays responsive during every operation. No unhandled exception dialog; all failures go to the error page and log.
 - Empty state: “No printers found. Check that the printer is installed in Windows, then select Refresh.”
-- Offline state: a small banner says “No internet. You can still reinstall using a saved driver.” The fix flow remains usable.
+- Offline state: a small banner says “No internet. You can still reinstall using a saved driver.” The fix flow remains usable. On the Add printer page the banner says that local printers can still be found and that driver downloads need internet.
+
+### 2.5 Add printer tab (v1.2.0)
+
+The header is a tab strip: **Printers**, **Add printer**, and **Tools**. **Refresh** sits next to the tabs on Printers and Add printer. A guided flow (Check, Progress, Done, Needs help) hides the tabs until it ends.
+
+**Add printer page**
+
+- The page starts a scan of the suggested local range, such as `192.168.1.1-254`, when it first opens. **Find printers** scans again; **Stop** stops a scan and keeps the results found so far.
+- Results show **New printers** first, then **Already on this PC**. A printer counts as already installed when a network queue on this PC uses its address (an IP port, or an IPP port name with the address in it).
+- Name and model come from IPP when the printer answers on port 631. Other printers use the host name from the scan.
+- The selected printer card shows the address, model, and the driver choice for the next step: a catalog match, the Windows IPP driver, or none (choose a driver folder on the Check page). **Add printer** opens the Check page.
+
+**Install flow**
+
+- Check page driver choices: the catalog driver (downloaded and checked before the printer is added), **Windows IPP driver (Microsoft IPP Class Driver)** with the printer's IPP address, or **Choose driver folder...** for a signed driver folder.
+- Steps: catalog or folder driver → `driver`, `install`, `add`, `verify`; IPP driver → `install` (built in), `add` (`Add-Printer -IppURL`, or an IPP port plus `Add-Printer -DriverName` when the URL form is not supported), `verify`.
+- No snapshot is saved and nothing is removed. The Done page shows the printer, the driver, and “No other printer on this PC was changed”. Needs help has **Try again**, **View details**, and **Close**; Close returns to the Add printer tab.
+- After the printer is added, the list on the Add printer page moves it to **Already on this PC**.
 
 ---
 

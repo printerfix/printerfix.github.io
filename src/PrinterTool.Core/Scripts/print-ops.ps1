@@ -117,6 +117,26 @@ try {
       Write-Response $true @{ added = $true } $null
     }
 
+    'add-ipp' {
+      $name = [string]$req.name
+      $url = [string]$req.ippUrl
+      if (-not $name) { throw 'The printer name is missing.' }
+      if (-not $url) { throw 'The printer address is missing.' }
+      $existing = @(Get-Printer -Name $name -ErrorAction SilentlyContinue)
+      if ($existing.Count -gt 0) { throw ('A printer named ' + $name + ' already exists.') }
+      $cmd = Get-Command Add-Printer -ErrorAction Stop
+      if ($cmd.Parameters.ContainsKey('IppURL')) {
+        # Windows 10 21H2 and later: Windows picks the Microsoft IPP Class Driver and makes the IPP port.
+        Add-Printer -Name $name -IppURL $url -ErrorAction Stop
+      } else {
+        # Older Windows builds: the IPP class driver with the URL as the port name.
+        Add-Printer -Name $name -DriverName 'Microsoft IPP Class Driver' -PortName $url -ErrorAction Stop
+      }
+      $after = @(Get-Printer -Name $name -ErrorAction SilentlyContinue)
+      if ($after.Count -eq 0) { throw ('The printer ' + $name + ' was not added.') }
+      Write-Response $true @{ added = $true } $null
+    }
+
     'update-queue' {
       $splat = @{ Name = [string]$req.name; ErrorAction = 'Stop' }
       if (Has $req 'shared') {

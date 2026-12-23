@@ -42,20 +42,16 @@ public partial class MainWindow
 
     private void OpenTools()
     {
-        if (_screen != Screen.Main || _busy) return;
-        if (string.IsNullOrWhiteSpace(_tools.ScanRange)) _tools.ScanRange = _rt.Tools.SuggestedRange();
+        if (_busy || _screen == Screen.Tools) return;
+        CancelAddScan();
+        _modal = null;
         _moreOpen = false;
         _drawer = null;
+        if (string.IsNullOrWhiteSpace(_tools.ScanRange)) _tools.ScanRange = _rt.Tools.SuggestedRange();
         _toolsScrollOffset = 0;
         _screen = Screen.Tools;
         _focusNext = false;
         RenderAll();
-    }
-
-    private Task LeaveToolsAsync()
-    {
-        CancelScan();
-        return GoMainAsync(false);
     }
 
     private void CancelScan()
@@ -68,11 +64,7 @@ public partial class MainWindow
     {
         var inner = new StackPanel { MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 6) };
 
-        var back = Ui.Btn("Printers", "BtnBack", () => _ = LeaveToolsAsync(), icon: Ico.Back);
-        back.HorizontalAlignment = HorizontalAlignment.Left;
-        inner.Children.Add(back);
-
-        inner.Children.Add(Ui.T("Tools", 27, Pal.Ink, FontWeights.SemiBold, margin: new Thickness(0, 7, 0, 4)));
+        inner.Children.Add(Ui.T("Tools", 27, Pal.Ink, FontWeights.SemiBold, margin: new Thickness(0, 10, 0, 4)));
         inner.Children.Add(Ui.T("Wake a printer or find devices on your local network.", 13, Pal.Muted, margin: new Thickness(0, 0, 0, 16)));
 
         inner.Children.Add(BuildWakeCard());
