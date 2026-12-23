@@ -522,7 +522,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 
 /* ===== Games hub picker and the game shells ===== */
 .game-shell[hidden]{display:none}
-.game-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.game-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .gcard{display:flex;align-items:center;gap:11px;padding:10px 12px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;text-align:left;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s,background .15s,transform .15s;position:relative}
 .gcard:hover{border-color:var(--accent);box-shadow:var(--shadow-md);transform:translateY(-1px)}
 .gcard[aria-selected="true"]{border-color:var(--accent);background:linear-gradient(180deg,var(--surface),var(--accent-soft));box-shadow:0 0 0 1px var(--accent),var(--shadow-md)}
@@ -640,6 +640,38 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
   .ov-seed{gap:6px}
   .ov-seed .seed-input{width:120px}
 }
+/* ===== Canopy Vault ===== */
+.gcard[data-game="canopy"] .gcard-ic{background:rgba(120,210,150,.2);color:#2f7a4a}
+@media (prefers-color-scheme:dark){.gcard[data-game="canopy"] .gcard-ic{color:#8fe3a4}}
+.ov-title.cv{background:linear-gradient(100deg,#ffe08a,#ffb35c 45%,#8fe3a4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hud-pill.cv-low b{color:#ff9c7c}
+.hud-pill .ic.cv-heart{color:#ff8a9a}
+.cv-chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(120,200,230,.16);background:rgba(255,255,255,.035);font-size:.72rem;font-weight:650;color:#dbeaf0;white-space:nowrap;flex:none}
+.cv-chip b{color:#ffd98a;font-weight:750}
+.cv-lantern{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:#ffd166;box-shadow:0 0 8px #ffb347}
+.cv-note{font-size:.68rem;color:#8ea6b1;line-height:1.35;min-width:0;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-shop{margin:14px auto 0;max-width:460px;text-align:left;border-radius:12px;border:1px solid rgba(120,200,230,.16);background:rgba(255,255,255,.03);padding:8px 10px 6px}
+.cv-shop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#ffd98a;padding:2px 2px 6px}
+.cv-shop-head b{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;letter-spacing:.02em;color:#fff;text-transform:none}
+.cv-shop-head .ic{width:14px;height:14px;color:#ffd166}
+.cv-up{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid rgba(120,200,230,.1)}
+.cv-up-tx{min-width:0;flex:1 1 auto;display:block}
+.cv-up-tx b{display:block;font-size:.78rem;font-weight:700;color:#eaf6fa;line-height:1.3}
+.cv-up-tx b em{font-style:normal;color:#ffd166;letter-spacing:1px;margin-left:4px;font-size:.7rem}
+.cv-up-tx small{display:block;font-size:.68rem;color:#93aab4;line-height:1.35}
+.cv-buy{flex:none;min-height:32px;padding:0 11px;border-radius:9px;border:1px solid rgba(140,220,170,.4);background:rgba(120,220,160,.12);color:#c9f5da;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;transition:background .15s}
+.cv-buy:hover:not(:disabled){background:rgba(120,220,160,.24)}
+.cv-buy:disabled{opacity:.42;cursor:not-allowed;border-color:rgba(120,200,230,.16);background:rgba(255,255,255,.04);color:#9fb4bd}
+@media (max-width:820px){.cv-note{display:none}}
+.cv-touch{position:absolute;left:0;right:0;bottom:10px;z-index:8;display:none;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.cv-touch-on .cv-touch{display:flex}
+.cv-tpad{display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+.cv-tb{pointer-events:auto;display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%;border:1px solid rgba(255,225,170,.5);background:rgba(8,16,14,.5);color:#ffe9be;font:inherit;font-size:1.15rem;font-weight:800;line-height:1;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .1s,transform .1s}
+.cv-tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cv-tb.down{width:56px;height:56px}
+.cv-tb.jump{width:74px;height:74px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(31,139,168,.62);border-color:rgba(140,225,245,.65);color:#fff}
+.cv-tb.held{background:rgba(95,216,245,.4);border-color:#8fe3ff;transform:scale(.94)}
+@media (max-width:480px){.cv-touch{padding:0 8px;bottom:8px}.cv-tb{width:56px;height:56px}.cv-tb svg{width:22px;height:22px}.cv-tb.down{width:50px;height:50px}.cv-tb.jump{width:68px;height:68px}}
 </style>
 </head>
 <body>
@@ -691,6 +723,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7"/><path d="M9 16h5"/></symbol>
   <symbol id="i-cheese" viewBox="0 0 24 24"><path d="M3 17 14 6l7 4v7z"/><path d="M3 17h18"/><circle cx="9" cy="14" r="1.1"/><circle cx="14" cy="12" r="1.3"/><circle cx="17.5" cy="15" r=".9"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><path d="M5 20V11l7-7 7 7v9"/><path d="M9.5 20v-6.5h5V20"/><path d="M12 4V2M4.4 8.4 2.8 6.8M19.6 8.4l1.6-1.6"/></symbol>
 </svg>
 
 <header class="top">
@@ -1086,6 +1119,11 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           <span class="gcard-txt"><b>Cats &amp; Crates</b><small>Block puzzle · trap cats, make cheese</small></span>
           <span class="gcard-badge">Playing</span>
         </button>
+        <button class="gcard" type="button" role="tab" id="gcard-canopy" aria-controls="cvShell" aria-selected="false" tabindex="-1" data-game="canopy">
+          <span class="gcard-ic"><svg class="ic" aria-hidden="true"><use href="#i-vault"/></svg></span>
+          <span class="gcard-txt"><b>Canopy Vault</b><small>Jungle-ruin runner · swing, climb, grab relics</small></span>
+          <span class="gcard-badge">Playing</span>
+        </button>
       </div>
 
       <noscript><p class="game-noscript">The games need JavaScript and WebGL to run. Turn on JavaScript in your browser, then reload this page.</p></noscript>
@@ -1216,6 +1254,55 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
         </div>
       </div>
 
+      <div class="game-shell" id="cvShell" role="tabpanel" aria-labelledby="gcard-canopy" hidden>
+        <div class="game-stage" id="cvStage">
+          <canvas id="cvCanvas" class="game-canvas" tabindex="0" aria-label="Canopy Vault, a 2.5D jungle-ruin platform game. Move with A and D or the arrow keys, jump with Space. On a touch screen, use the on-screen arrow, Jump, and Down buttons."></canvas>
+          <div class="game-hud">
+            <div class="hud-group">
+              <span class="hud-pill" title="Sector"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><b id="cvSector">1/3</b><small>sector</small></span>
+              <span class="hud-pill" title="Relic clock"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><b id="cvTime">3:00</b><small>relic clock</small></span>
+              <span class="hud-pill" title="Score"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><b id="cvScore">0</b><small>score</small></span>
+              <span class="hud-pill" title="Relic shards"><svg class="ic" aria-hidden="true"><use href="#i-vault"/></svg><b id="cvShards">0</b><small>shards</small></span>
+              <span class="hud-pill" title="Shields"><svg class="ic cv-heart" aria-hidden="true"><use href="#i-heart"/></svg><b id="cvHearts">3/3</b><small>shields</small></span>
+            </div>
+            <div class="hud-btns">
+              <button class="hud-btn" id="cvPause" type="button" aria-label="Pause game" title="Pause (P)"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
+              <button class="hud-btn" id="cvSound" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button>
+              <button class="hud-btn" id="cvFull" type="button" aria-label="Fullscreen" title="Fullscreen"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+            </div>
+          </div>
+          <div class="cv-touch" aria-hidden="true">
+            <div class="cv-tpad">
+              <button class="cv-tb" type="button" data-cvb="left" aria-label="Move left" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <button class="cv-tb" type="button" data-cvb="right" aria-label="Move right" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="cv-tpad">
+              <button class="cv-tb down" type="button" data-cvb="down" aria-label="Climb down" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+              <button class="cv-tb jump" type="button" data-cvb="jump" aria-label="Jump or climb up" tabindex="-1">Jump</button>
+            </div>
+          </div>
+          <div class="game-toast" id="cvToast" role="status" aria-live="polite"></div>
+          <div class="game-overlay" id="cvOverlay" hidden></div>
+        </div>
+        <div class="game-dock">
+          <div class="dock-build">
+            <span class="dock-label">Upgrades</span>
+            <span class="cv-chip"><i class="cv-lantern"></i>Lantern <b id="cvLanternHud">Lv 0</b></span>
+            <span class="cv-chip">Rope <b id="cvRopeHud">Lv 0</b></span>
+            <span class="cv-chip">Shields <b id="cvShieldHud">Lv 0</b></span>
+            <span class="cv-note">Collect relics and reach the vault gate. Ladders lead down to the aqueduct; tunnel exits skip 3 rooms.</span>
+          </div>
+          <div class="dock-wave">
+            <button class="btn btn-primary btn-sm dock-wave-btn" id="cvBtn" type="button">Start run</button>
+            <span class="dock-timer" id="cvTimer">3 sectors · 180 s each</span>
+          </div>
+        </div>
+        <div class="game-bar">
+          <span class="game-bar-hint"><b>How to play:</b> move with A and D or the arrow keys, and jump with Space, W, or Up. Near a ladder, press S or Down to climb down and W or Up to climb up. Jump into a rope to grab it, then press jump again to let go. On a touch screen, hold the on-screen arrows to move, tap Jump to jump or climb up, and hold Down to climb down. Collect gold relics and reach the vault gate before the relic clock runs out.</span>
+          <span class="game-keys"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> move <kbd>Space</kbd>/<kbd>W</kbd> jump <kbd>W</kbd><kbd>S</kbd> ladder <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
+        </div>
+      </div>
+
       <div class="games-notes">
         <span class="kicker">How these demos are built</span>
         <div class="proc-grid">
@@ -1227,7 +1314,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           <article class="proc-card">
             <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-mountain"/></svg></span>
             <h3>Built from seeds</h3>
-            <p>A seeded noise valley, a vault of rooms and corridors carved per seed, and 50 crate-puzzle levels from a seeded generator. One small page holds all three games.</p>
+            <p>A seeded noise valley, a vault of rooms and corridors carved per seed, and 50 crate-puzzle levels from a seeded generator. Canopy Vault adds 36 handcrafted rooms across three jungle sectors. One small page holds all four games.</p>
           </article>
           <article class="proc-card">
             <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></span>
@@ -1240,7 +1327,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
             <p>Web Audio oscillators and noise buffers make each shot, blast, build, pickup, and alert. There are no audio files.</p>
           </article>
         </div>
-        <p class="game-fine">Vega Line, Emberdeep, and Cats &amp; Crates are original demos made for this page: their settings, names, units, levels, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
+        <p class="game-fine">Vega Line, Emberdeep, Cats &amp; Crates, and Canopy Vault are original demos made for this page: their settings, names, units, levels, characters, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. Canopy Vault is an original 2.5D jungle-ruin platform runner with its own lantern courier, rooms, hazards, and sounds; it is not related to any classic platformer, brand, or character. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
     </div>
   </section>
 </main>
@@ -5607,7 +5694,986 @@ function createCatsCrates(THREE, Post) {
   return { setActive };
 }
 
-/* ---------- games hub: three games in one tab, one engine load ---------- */
+/* ======================= CANOPY VAULT: 2.5D jungle-ruin runner ======================= */
+function createCanopyVault(THREE, Post) {
+  const { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = Post;
+  const canvas = $('cvCanvas'), stage = $('cvStage'), overlay = $('cvOverlay'), toastEl = $('cvToast'), shell = $('cvShell');
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const lowPower = coarse || (navigator.hardwareConcurrency || 8) <= 4;
+  /* ---------- constants, save data ---------- */
+  const ROOM_W = 24, UPPER = 0, LOWER = -5.6, SECTOR_ROOMS = 12, SECTORS = 3, RUN_TIME = 180, TAU = Math.PI * 2;
+  const GRAV = 27, JUMP = 10.4, RUN = 6.4, ROPE_G = 22, FIXED = 1 / 60, SAVE_KEY = 'printertool-canopy-vault';
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const UPGRADES = {
+    lantern: { name: 'Lantern', costs: [3, 7], hint: ['Hidden relics start to shine', 'Wider lantern light'] },
+    rope: { name: 'Rope grip', costs: [4, 8], hint: ['Stronger rope release', 'A longer, higher launch'] },
+    shield: { name: 'Shields', costs: [5, 10], hint: ['One more shield heart', 'One more shield heart'] }
+  };
+  function loadSave() {
+    const d = { shards: 0, lantern: 0, rope: 0, shield: 0, best: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (s && typeof s === 'object') {
+        d.shards = Math.max(0, s.shards | 0); d.best = Math.max(0, s.best | 0);
+        d.lantern = clamp(s.lantern | 0, 0, 2); d.rope = clamp(s.rope | 0, 0, 2); d.shield = clamp(s.shield | 0, 0, 2);
+      }
+    } catch (e) { }
+    return d;
+  }
+  const save = loadSave();
+  function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
+  const maxHearts = () => 3 + save.shield;
+  const ropeBoost = () => 1 + save.rope * 0.13;
+  const ropeKick = () => 2.8 + save.rope * 0.55;
+  const lanternDist = () => 5.2 + save.lantern * 3.2;
+
+  /* ---------- elements, audio ---------- */
+  const el = {
+    sector: $('cvSector'), time: $('cvTime'), timePill: $('cvTime') ? $('cvTime').parentElement : null, score: $('cvScore'), shards: $('cvShards'), hearts: $('cvHearts'),
+    btnPause: $('cvPause'), btnSound: $('cvSound'), btnFull: $('cvFull'), btn: $('cvBtn'), timer: $('cvTimer'),
+    lanternHud: $('cvLanternHud'), ropeHud: $('cvRopeHud'), shieldHud: $('cvShieldHud')
+  };
+  const audio = makeAudioKit();
+  let pickStep = 0;
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880];
+  const sfx = {
+    step() { if (audio.throttle('step', 0.16)) audio.noise({ type: 'lowpass', f0: 520, f1: 240, dur: 0.06, vol: 0.06 }); },
+    jump() { audio.tone({ type: 'triangle', f0: 330, f1: 560, dur: 0.14, vol: 0.06 }); },
+    land() { if (audio.throttle('land', 0.1)) audio.noise({ type: 'lowpass', f0: 300, f1: 120, dur: 0.1, vol: 0.08 }); },
+    creak() { audio.tone({ type: 'sawtooth', f0: 150, f1: 210, dur: 0.22, vol: 0.045, lp: 900 }); audio.noise({ type: 'bandpass', f0: 900, f1: 500, dur: 0.18, vol: 0.04, q: 2 }); },
+    whoosh() { audio.noise({ type: 'bandpass', f0: 420, f1: 1500, dur: 0.32, vol: 0.1, q: 1.2 }); audio.tone({ type: 'triangle', f0: 420, f1: 700, dur: 0.2, vol: 0.04 }); },
+    pickup() { const n = PENTA[pickStep++ % PENTA.length]; audio.tone({ type: 'triangle', f0: n, dur: 0.12, vol: 0.07 }); audio.tone({ type: 'sine', f0: n * 2, dur: 0.22, vol: 0.05, delay: 0.07 }); },
+    hit() { audio.noise({ type: 'lowpass', f0: 700, f1: 100, dur: 0.28, vol: 0.16 }); audio.tone({ type: 'sawtooth', f0: 180, f1: 70, dur: 0.3, vol: 0.07, lp: 600 }); },
+    splash() { audio.noise({ type: 'bandpass', f0: 1300, f1: 380, dur: 0.3, vol: 0.11, q: 0.9 }); },
+    snap() { audio.tone({ type: 'square', f0: 240, f1: 90, dur: 0.09, vol: 0.05, lp: 1100 }); },
+    tunnel() { [392, 523, 659, 880].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.16, vol: 0.06, delay: i * 0.06 })); audio.noise({ type: 'bandpass', f0: 300, f1: 1300, dur: 0.4, vol: 0.07 }); },
+    start() { [392, 523, 659].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.18, vol: 0.07, delay: i * 0.09 })); },
+    clear() { [523, 659, 784, 1047, 1319].forEach((f, i) => audio.tone({ type: 'triangle', f0: f, dur: 0.24, vol: 0.07, delay: i * 0.09 })); },
+    over() { [392, 330, 262, 196].forEach((f, i) => audio.tone({ type: 'sawtooth', f0: f, dur: 0.34, vol: 0.065, delay: i * 0.17, lp: 700 })); }
+  };
+  let toastTimer = 0;
+  function toast(msg, kind, ms) {
+    toastEl.textContent = msg;
+    toastEl.className = 'game-toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = 'game-toast' + (kind ? ' ' + kind : ''); }, ms || 2400);
+  }
+  function clearToast() { clearTimeout(toastTimer); toastEl.className = 'game-toast'; toastEl.textContent = ''; }
+  function setText(node, text) { if (node && node._cv !== text) { node._cv = text; node.textContent = text; } }
+
+  /* ---------- renderer, scene, lights, sky ---------- */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.98;
+  canvas.style.cursor = 'default';
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xd6ad74, 0.0068);
+  const camera = new THREE.PerspectiveCamera(40, 1.6, 0.5, 170);
+  scene.add(camera);
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.5 : 0.62, 0.62, 0.9);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const hemi = new THREE.HemisphereLight(0xfff0cc, 0x283622, 0.98); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffdc98, 2.0); sun.position.set(-14, 22, 18); scene.add(sun);
+  const skyMat = new THREE.ShaderMaterial({
+    depthWrite: false, fog: false, uniforms: { uMood: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: [
+      'varying vec2 vUv; uniform float uMood;',
+      'void main(){',
+      '  vec3 top = mix(vec3(0.045,0.15,0.26), vec3(0.045,0.06,0.18), uMood);',
+      '  vec3 mid = mix(vec3(0.24,0.44,0.45), vec3(0.36,0.24,0.36), uMood);',
+      '  vec3 hor = mix(vec3(0.94,0.64,0.36), vec3(0.95,0.38,0.18), uMood);',
+      '  vec3 bot = mix(vec3(0.14,0.2,0.14), vec3(0.11,0.12,0.11), uMood);',
+      '  float y = vUv.y;',
+      '  vec3 c = mix(bot, hor, smoothstep(0.26, 0.47, y));',
+      '  c = mix(c, mid, smoothstep(0.46, 0.6, y));',
+      '  c = mix(c, top, smoothstep(0.58, 0.84, y));',
+      '  float r = length((vUv - vec2(0.57, 0.525)) * vec2(1.5, 1.0));',
+      '  c += vec3(1.0, 0.62, 0.3) * (smoothstep(0.055, 0.0, r) * 1.15 + smoothstep(0.22, 0.0, r) * 0.3);',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(180, 84), skyMat);
+  sky.position.set(144, -4, -62); sky.renderOrder = -10; scene.add(sky);
+
+  /* ---------- curved-horizon shader: bend world geometry up by depth squared ---------- */
+  const curveU = { value: 0.0022 };
+  function bend(mat) {
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uCurve = curveU;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uCurve;')
+        .replace('#include <project_vertex>', [
+          'vec4 cvW = vec4( transformed, 1.0 );',
+          '#ifdef USE_INSTANCING',
+          'cvW = instanceMatrix * cvW;',
+          '#endif',
+          'cvW = modelMatrix * cvW;',
+          'cvW.y += uCurve * cvW.z * cvW.z;',
+          'vec4 mvPosition = viewMatrix * cvW;',
+          'gl_Position = projectionMatrix * mvPosition;'
+        ].join('\n'));
+    };
+    mat.customProgramCacheKey = () => 'cvbend';
+    return mat;
+  }
+  const std = (color, o) => bend(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.95, metalness: 0 }, o || {})));
+  const M = {
+    stone: std(0xae9870), stoneLt: std(0xcab684), stoneDk: std(0x5d5644),
+    bark: std(0x443023, { roughness: 1 }), leaf: std(0x2a6238), leafDk: std(0x1a412b),
+    mud: std(0x33200f, { roughness: 0.45, metalness: 0.15 }), rope: std(0xb98f58, { roughness: 1 }),
+    water: std(0x1f7f8c, { roughness: 0.25, metalness: 0.25, transparent: true, opacity: 0.84 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb43c, emissiveIntensity: 2.6, roughness: 0.3, metalness: 0.5 }),
+    flame: new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xff8a28, emissiveIntensity: 3.0, roughness: 0.5 }),
+    glowGreen: bend(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.82, 0.48), toneMapped: false, fog: false })),
+    drum: std(0x8a8377), turtle: std(0x4c6b3a), turtleBelly: std(0xbba36a)
+  };
+  const PM = {
+    poncho: new THREE.MeshStandardMaterial({ color: 0xc2542f, roughness: 0.9 }), stripe: new THREE.MeshStandardMaterial({ color: 0xf1d9a6, roughness: 0.9 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0xe0a878, roughness: 0.85 }), hat: new THREE.MeshStandardMaterial({ color: 0xd9b36a, roughness: 0.95 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }), glow: new THREE.MeshStandardMaterial({ color: 0xffe6b0, emissive: 0xffbe55, emissiveIntensity: 3.4, roughness: 0.4 })
+  };
+  const GEO = {
+    box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), cone: new THREE.ConeGeometry(0.5, 1, 7),
+    sph: new THREE.SphereGeometry(0.5, 10, 8), oct: new THREE.OctahedronGeometry(0.5, 0), plane: new THREE.PlaneGeometry(1, 1)
+  };
+  function mesh(parent, geo, mat, x, y, z, sx, sy, sz, ry, rz) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+    if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+    parent.add(m); return m;
+  }
+  function beamMat(color, op) {
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+      uniforms: { uCol: { value: new THREE.Color(color) }, uOp: { value: op } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      fragmentShader: [
+        'varying vec2 vUv; uniform vec3 uCol; uniform float uOp;',
+        'void main(){',
+        '  float a = smoothstep(0.0, 0.22, vUv.x) * (1.0 - smoothstep(0.78, 1.0, vUv.x));',
+        '  a *= smoothstep(0.0, 0.18, vUv.y) * (1.0 - 0.5 * vUv.y);',
+        '  gl_FragColor = vec4(uCol, a * uOp);',
+        '}'
+      ].join('\n')
+    });
+  }
+  const beamBack = beamMat(0xffc878, 0.34), beamFront = beamMat(0xffd58c, 0.15);
+  const layerMat = bend(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
+  /* ---------- handcrafted room patterns: 3 sectors x 12 rooms ---------- */
+  const PATTERNS = [
+    ['intro', 'gap', 'ladder', 'mud', 'rope', 'drum', 'gap', 'turtle', 'ladder', 'mud', 'rope', 'finish'],
+    ['intro', 'drum', 'rope', 'gap', 'ladder', 'mud', 'turtle', 'gap', 'drum', 'rope', 'ladder', 'finish'],
+    ['intro', 'rope', 'mud', 'gap', 'drum', 'ladder', 'rope', 'turtle', 'gap', 'drum', 'ladder', 'finish']
+  ];
+  function makeRoomSpec(s, r, rng) {
+    const pat = PATTERNS[s][r];
+    const sp = {
+      gaps: [], ladder: null, rope: null, drums: [], turtles: [], muds: [], relics: [], tunnel: false,
+      beamX: 4 + rng() * 13, beamX2: 7 + rng() * 13, treeX: 3 + rng() * 18, tree2: rng() < 0.6 ? 2 + rng() * 20 : -1, torch: 4 + rng() * 15
+    };
+    const R = (x, y, hidden) => sp.relics.push({ x, y, hidden: !!hidden, got: false });
+    const jit = (rng() - 0.5) * 0.8;
+    switch (pat) {
+      case 'intro': R(8, 1.25); R(16, 1.25); if (s > 0) R(12, 3.0, true); break;
+      case 'gap': { const g = 10.2 + jit; sp.gaps.push([g, g + 3.0]); R(g + 1.5, 2.35); R(5.2, 1.25); R(19.2, 1.25); break; }
+      case 'ladder':
+        sp.ladder = 6.4; sp.tunnel = r <= 8;
+        sp.turtles.push({ x: 14.5 + jit, phase: rng() * 3 });
+        if (s > 0) sp.turtles.push({ x: 20.2, phase: rng() * 3 });
+        R(4.4, 1.25); R(11.2, LOWER + 1.25); R(19, LOWER + 1.25, true);
+        break;
+      case 'turtle':
+        sp.ladder = 5.2; sp.tunnel = r <= 8;
+        sp.turtles.push({ x: 10.4, phase: rng() * 3 }, { x: 16.2 + jit, phase: rng() * 3 });
+        R(8.2, LOWER + 1.25); R(13.4, LOWER + 1.25); R(20, LOWER + 1.25, true); R(12.4, 1.25);
+        break;
+      case 'mud':
+        sp.muds.push({ x: 12 + jit, phase: rng() * TAU, period: 3.0 + rng() * 0.7, max: 1.25 + s * 0.12 });
+        R(6.4, 1.25); R(17.6, 1.25); R(12.2, 2.6, true);
+        break;
+      case 'rope':
+        sp.gaps.push([8.6, 15.4]); sp.rope = { ax: 11.6, ay: 5.8, L: 4.4 };
+        R(4.2, 1.25); R(11.6, 1.15); R(19.6, 1.25);
+        break;
+      case 'drum':
+        sp.drums.push({ speed: 6.0 + s * 0.7 + rng() * 0.5, phase: rng() * 20.8 });
+        R(5, 1.25); R(19, 1.25); if (s === 2) R(12, 3.2, true);
+        break;
+      case 'finish': sp.ladder = 17.6; R(11.5, 1.25); break;
+    }
+    return sp;
+  }
+
+  /* ---------- runtime state ---------- */
+  const state = { active: false, mode: 'ready', paused: false, autoPaused: false, sector: 0, room: 0, time: RUN_TIME, hearts: 3, score: 0, shards: 0, relics: 0, win: false, last: null };
+  const player = { x: 2.2, y: UPPER, vx: 0, vy: 0, grounded: true, floor: UPPER, facing: 1, onLadder: false, rope: -1, ropeCool: 0, invuln: 0, coyote: 0, jumpBuf: 0, stepT: 0 };
+  const input = { left: false, right: false, up: false, down: false };
+  let jumpQueued = false, simT = 0, clockT = 0, acc = 0, lastTs = 0, raf = 0, stageW = 0, stageH = 0, shake = 0, camX = 12, camY = -1.25, overlayKind = '';
+  const cam = { dist: 21 };
+  let sectorGroup = null, rooms = [], roomGroups = [], ropes = [], drums = [], turtles = [], muds = [], relics = [], torches = [], beams = [];
+
+  /* ---------- the lantern courier ---------- */
+  const courier = new THREE.Group(); scene.add(courier);
+  mesh(courier, GEO.cone, PM.poncho, 0, 0.7, 0, 0.92, 1.0, 0.76);
+  mesh(courier, GEO.cyl, PM.stripe, 0, 0.82, 0, 0.84, 0.12, 0.72);
+  mesh(courier, GEO.sph, PM.skin, 0, 1.33, 0, 0.44, 0.46, 0.44);
+  mesh(courier, GEO.cone, PM.hat, 0, 1.68, -0.02, 0.86, 0.4, 0.86);
+  mesh(courier, GEO.cyl, PM.dark, 0, 1.5, 0, 1.0, 0.05, 1.0);
+  mesh(courier, GEO.box, PM.dark, -0.3, 0.82, -0.12, 0.3, 0.42, 0.24);
+  mesh(courier, GEO.box, PM.dark, -0.14, 0.16, 0.02, 0.16, 0.34, 0.2);
+  mesh(courier, GEO.box, PM.dark, 0.14, 0.16, 0.02, 0.16, 0.34, 0.2);
+  const armG = new THREE.Group(); armG.position.set(0.2, 0.94, 0.1); courier.add(armG);
+  mesh(armG, GEO.box, PM.poncho, 0.2, -0.05, 0, 0.46, 0.14, 0.14);
+  const lanternG = new THREE.Group(); lanternG.position.set(0.58, 0, 0); armG.add(lanternG);
+  mesh(lanternG, GEO.cyl, PM.dark, 0, 0.02, 0, 0.22, 0.07, 0.22);
+  mesh(lanternG, GEO.sph, PM.glow, 0, -0.2, 0, 0.3, 0.38, 0.3);
+  mesh(lanternG, GEO.cyl, PM.dark, 0, -0.42, 0, 0.2, 0.06, 0.2);
+  const lamp = new THREE.PointLight(0xffc46a, 8, 5.2, 2); lamp.position.set(0.6, 0.7, 1.0); courier.add(lamp);
+  /* foreground leaf corners, fixed to the camera (ahead of the track) */
+  const fg = new THREE.Group(); camera.add(fg);
+  const fgMat = new THREE.MeshBasicMaterial({ color: 0x0e2018, fog: false });
+  const fgSlots = [[-1.03, 1.07, 0.52], [1.0, 1.08, 0.58], [-1.04, -1.06, 0.46], [1.0, -1.07, 0.52]];
+  const fgBlobs = fgSlots.map((sl, i) => { const m = mesh(fg, GEO.sph, fgMat, 0, 0, -3.2, 1, 1, 0.12); m.rotation.z = i * 0.7; return m; });
+  /* ---------- building a sector of rooms ---------- */
+  function instanced(group, geo, mat, list) {
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    const d = new THREE.Object3D(), c = new THREE.Color();
+    list.forEach((it, i) => {
+      d.position.set(it.x, it.y, it.z); d.scale.set(it.sx, it.sy, it.sz); d.rotation.set(0, 0, it.rz || 0); d.updateMatrix();
+      im.setMatrixAt(i, d.matrix); c.setHex(it.c); im.setColorAt(i, c);
+    });
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.frustumCulled = false; group.add(im);
+  }
+  function buildRoom(g, sp, r) {
+    const base = r * ROOM_W, solids = [];
+    let cur = 0;
+    for (const gp of sp.gaps) { if (gp[0] > cur) solids.push([cur, gp[0]]); cur = gp[1]; }
+    if (cur < ROOM_W) solids.push([cur, ROOM_W]);
+    /* upper floor slabs with gaps */
+    for (const [a, b] of solids) {
+      mesh(g, GEO.box, M.stone, (a + b) / 2, -0.62, -1.05, b - a, 1.24, 3.5);
+      mesh(g, GEO.box, M.stoneLt, (a + b) / 2, -0.26, 0.72, b - a, 0.52, 0.08);
+      mesh(g, GEO.box, M.stoneDk, (a + b) / 2, -1.06, 0.74, b - a, 0.3, 0.1);
+    }
+    for (const [a, b] of sp.gaps) {
+      mesh(g, GEO.box, M.stoneLt, a - 0.14, -0.18, -1.05, 0.3, 0.66, 3.56);
+      mesh(g, GEO.box, M.stoneLt, b + 0.14, -0.18, -1.05, 0.3, 0.66, 3.56);
+    }
+    /* aqueduct: lower walkway, canal base, water, back wall with pilasters */
+    mesh(g, GEO.box, M.stone, 12, LOWER - 0.55, 0.25, ROOM_W, 1.1, 1.9);
+    mesh(g, GEO.box, M.stoneLt, 12, LOWER - 0.2, 1.22, ROOM_W, 0.36, 0.08);
+    mesh(g, GEO.box, M.stoneDk, 12, LOWER - 1.5, 0.15, ROOM_W, 0.9, 2.8);
+    mesh(g, GEO.box, M.water, 12, LOWER - 0.2, -1.9, ROOM_W, 0.05, 2.7);
+    mesh(g, GEO.box, M.stoneDk, 12, LOWER + 2.5, -3.55, ROOM_W, 5.0, 0.5);
+    for (let i = 0; i < 4; i++) mesh(g, GEO.box, M.stone, 3 + i * 6, LOWER + 2.5, -3.25, 0.75, 5.0, 0.22);
+    /* columns and lintel at the room edges (curved back by the shader) */
+    for (const cx of [0.9, ROOM_W - 0.9]) {
+      mesh(g, GEO.cyl, M.stone, cx, 3.05, -2.05, 1.1, 5.7, 1.1);
+      mesh(g, GEO.box, M.stone, cx, 0.22, -2.05, 1.7, 0.44, 1.7);
+      mesh(g, GEO.box, M.stone, cx, 6.1, -2.05, 1.8, 0.5, 1.8);
+      mesh(g, GEO.box, M.leafDk, cx + 0.32, 3.6, -1.9, 0.12, 2.6, 0.12, 0, 0.2);
+    }
+    if (r % 2 === 0) mesh(g, GEO.box, M.stone, 12, 5.95, -2.5, 21.4, 0.42, 0.72);
+    mesh(g, GEO.box, M.leaf, 5.4, 4.9, -2.2, 0.14, 2.0, 0.14);
+    mesh(g, GEO.box, M.leafDk, 18.6, 5.0, -2.3, 0.14, 1.8, 0.14);
+    /* trees behind the track */
+    function tree(tx, tz, th, leafW) {
+      mesh(g, GEO.cyl, M.bark, tx, th / 2, tz, 0.95, th, 0.95);
+      mesh(g, GEO.sph, M.leaf, tx, th + 0.4, tz - 0.2, leafW, leafW * 0.42, leafW * 0.62);
+      mesh(g, GEO.sph, M.leafDk, tx + leafW * 0.22, th + 1.3, tz - 0.6, leafW * 0.66, leafW * 0.32, leafW * 0.5);
+      mesh(g, GEO.sph, M.leaf, tx - leafW * 0.26, th + 0.9, tz, leafW * 0.5, leafW * 0.26, leafW * 0.42);
+    }
+    tree(sp.treeX, -2.9, 5.2, 5.6);
+    if (sp.tree2 >= 0) tree(sp.tree2, -4.6, 6.6, 7.0);
+    /* torch on the aqueduct wall (blooms) */
+    { const tx = sp.torch, ty = LOWER + 3.05;
+      mesh(g, GEO.box, M.bark, tx, ty - 0.55, -3.2, 0.2, 0.8, 0.2);
+      mesh(g, GEO.box, M.stoneDk, tx, ty - 0.95, -3.12, 0.5, 0.16, 0.5);
+      const fl = mesh(g, GEO.cone, M.flame, tx, ty, -3.08, 0.42, 0.78, 0.42);
+      torches.push({ m: fl, ph: r * 1.3 + tx }); }
+    /* volumetric-style sunbeams: additive, depthWrite off */
+    const b1 = mesh(g, GEO.plane, beamBack, sp.beamX, 2.1, -1.5, 3.1, 15.5, 1, 0, -0.42);
+    const b2 = mesh(g, GEO.plane, beamFront, sp.beamX2, 1.7, 1.75, 2.1, 14, 1, 0, -0.4);
+    beams.push({ m: b1, rz: -0.42, ph: r * 0.9 }, { m: b2, rz: -0.4, ph: r * 1.4 + 1 });
+    /* ladder */
+    if (sp.ladder !== null) {
+      const lw = sp.ladder;
+      for (const dx of [-0.36, 0.36]) mesh(g, GEO.box, M.bark, lw + dx, -2.4, 1.3, 0.11, 6.5, 0.13);
+      for (let i = 0; i < 12; i++) mesh(g, GEO.box, M.stoneLt, lw, -5.25 + i * 0.52, 1.3, 0.82, 0.1, 0.13);
+      mesh(g, GEO.box, M.stoneLt, lw, 0.9, 1.3, 0.84, 0.16, 0.2);
+    }
+    /* shortcut tunnel exit in the aqueduct (glows) */
+    if (sp.tunnel) {
+      mesh(g, GEO.box, M.stone, 22.6, LOWER + 1.35, 1.05, 0.55, 2.7, 0.55);
+      mesh(g, GEO.box, M.stone, 23.95, LOWER + 1.35, 1.05, 0.5, 2.7, 0.55);
+      mesh(g, GEO.box, M.stone, 23.3, LOWER + 2.85, 1.05, 2.2, 0.55, 0.55);
+      mesh(g, GEO.box, M.glowGreen, 23.32, LOWER + 1.25, 0.8, 1.25, 2.3, 0.1);
+    }
+    /* vault gate at the end of each sector */
+    if (r === SECTOR_ROOMS - 1) {
+      mesh(g, GEO.box, M.stoneLt, 22.45, 2.7, 0.45, 0.6, 5.4, 0.8);
+      mesh(g, GEO.box, M.stoneLt, 23.75, 2.7, 0.45, 0.6, 5.4, 0.8);
+      mesh(g, GEO.box, M.stoneLt, 23.1, 5.65, 0.45, 2.3, 0.62, 0.9);
+      mesh(g, GEO.box, M.glowGreen, 23.1, 2.35, 0.3, 1.2, 4.4, 0.1);
+      mesh(g, GEO.oct, M.gold, 23.1, 5.65, 0.95, 0.62, 0.62, 0.4);
+    }
+    /* swaying hemp rope on a canopy branch */
+    if (sp.rope) {
+      const rp = sp.rope;
+      const pivot = new THREE.Group(); pivot.position.set(rp.ax, rp.ay, 1.15); g.add(pivot);
+      mesh(pivot, GEO.cyl, M.rope, 0, -rp.L / 2, 0, 0.13, rp.L, 0.13);
+      mesh(pivot, GEO.sph, M.stoneLt, 0, -rp.L + 0.16, 0, 0.4, 0.4, 0.4);
+      mesh(pivot, GEO.sph, M.rope, 0, -0.1, 0, 0.34, 0.34, 0.34);
+      mesh(g, GEO.box, M.bark, rp.ax, rp.ay + 0.35, 1.0, 2.8, 0.3, 0.42);
+      mesh(g, GEO.sph, M.leaf, rp.ax - 0.9, rp.ay + 0.75, 0.9, 2.2, 1.0, 1.6);
+      mesh(g, GEO.sph, M.leaf, rp.ax + 1.0, rp.ay + 0.7, 0.9, 2.4, 1.1, 1.7);
+      ropes.push({ sp: rp, pivot, room: r, theta: -0.3, omega: 0, held: false });
+    }
+    /* shrinking mud pool */
+    for (const m of sp.muds) {
+      const mg = new THREE.Group(); mg.position.set(m.x, 0.04, 1.2); g.add(mg);
+      mesh(mg, GEO.sph, M.mud, 0, 0, 0, 1, 0.24, 1.5);
+      mesh(mg, GEO.sph, M.mud, 0.35, 0.06, 0.2, 0.34, 0.2, 0.5);
+      muds.push({ sp: m, g: mg, room: r });
+    }
+    /* rolling stone drum */
+    for (const d of sp.drums) {
+      const dg = new THREE.Group(); dg.position.set(22.8, 0.72, 1.15); g.add(dg);
+      const w = mesh(dg, GEO.cyl, M.drum, 0, 0, 0, 1.4, 1.5, 1.4); w.rotation.x = Math.PI / 2;
+      const b = mesh(dg, GEO.cyl, M.stoneDk, 0, 0, 0, 1.46, 0.26, 1.46); b.rotation.x = Math.PI / 2;
+      const hub = mesh(dg, GEO.cyl, M.stoneLt, 0, 0, 0, 0.5, 1.54, 0.5); hub.rotation.x = Math.PI / 2;
+      drums.push({ sp: d, g: dg, room: r });
+    }
+    /* snapping river turtle */
+    for (const t of sp.turtles) {
+      const tg = new THREE.Group(); tg.position.set(t.x, LOWER, 0.7); g.add(tg);
+      mesh(tg, GEO.sph, M.turtle, 0, 0.26, 0, 1.25, 0.6, 1.0);
+      mesh(tg, GEO.sph, M.turtleBelly, 0.02, 0.14, 0.14, 1.1, 0.4, 0.92);
+      const hg = new THREE.Group(); hg.position.set(0.42, -0.4, 0.06); tg.add(hg);
+      mesh(hg, GEO.box, M.turtle, 0.1, 0, 0, 0.5, 0.42, 0.44);
+      const ju = mesh(hg, GEO.box, M.turtleBelly, 0.26, 0.12, 0, 0.46, 0.12, 0.4);
+      const jl = mesh(hg, GEO.box, M.turtleBelly, 0.26, -0.12, 0, 0.46, 0.12, 0.4);
+      mesh(hg, GEO.sph, M.bark, 0.16, 0.14, 0.2, 0.09, 0.09, 0.09);
+      turtles.push({ sp: t, head: hg, jawU: ju, jawL: jl, room: r });
+    }
+    /* glowing relics */
+    for (const rl of sp.relics) {
+      const mm = mesh(g, GEO.oct, M.gold, rl.x, rl.y, 1.2, 0.62, 0.82, 0.62);
+      mm.visible = !rl.hidden || save.lantern > 0;
+      relics.push({ sp: rl, wx: base + rl.x, mesh: mm });
+    }
+  }
+  function buildLayers(rng) {
+    const g = new THREE.Group(); sectorGroup.add(g);
+    /* far temple silhouettes (Z -40 .. -33) */
+    const far = [];
+    for (let i = 0; i < 16; i++) {
+      const x = -24 + i * 21 + rng() * 9, z = -40 + rng() * 5, w = 8 + rng() * 6, h = 15 + rng() * 13;
+      far.push({ x, y: -8 + h / 2, z, sx: w, sy: h, sz: 2.4, c: [0x6f8b84, 0x5e7b7a, 0x7b948a][i % 3] });
+      far.push({ x: x + (rng() - 0.5) * 3, y: -8 + h + 2.4, z: z - 1, sx: w * 0.55, sy: 4.8, sz: 2, c: 0x67827c });
+      far.push({ x: x - w * 0.3, y: -8 + 5 + rng() * 3, z: z + 2, sx: 1.8, sy: 10 + rng() * 4, sz: 1.8, c: 0x778f85 });
+      far.push({ x: x + w * 0.32, y: -8 + 5 + rng() * 3, z: z + 2, sx: 1.8, sy: 10 + rng() * 4, sz: 1.8, c: 0x778f85 });
+    }
+    instanced(g, GEO.box, layerMat, far);
+    /* mid canopy trees (Z -24 .. -14) */
+    const trunks = [], canopies = [];
+    for (let i = 0; i < 34; i++) {
+      const x = -16 + i * 9.6 + rng() * 4.5, z = -24 + rng() * 9, h = 11 + rng() * 6, cw = 6 + rng() * 3.5;
+      trunks.push({ x, y: -8 + h / 2, z, sx: 0.9 + rng() * 0.5, sy: h, sz: 0.9, c: i % 2 ? 0x3d4c36 : 0x4a4030 });
+      canopies.push({ x, y: -8 + h + 0.6, z, sx: cw, sy: cw * 0.42, sz: cw * 0.6, c: [0x2f5c46, 0x3a6b4c, 0x27503f][i % 3] });
+      canopies.push({ x: x + (rng() - 0.5) * 4, y: -8 + h + cw * 0.3, z: z + 1.5, sx: cw * 0.6, sy: cw * 0.3, sz: cw * 0.5, c: 0x356348 });
+    }
+    instanced(g, GEO.cyl, layerMat, trunks);
+    instanced(g, GEO.sph, layerMat, canopies);
+    /* overhead canopy ceiling (Z -7 .. -11) */
+    const ceil = [];
+    for (let i = 0; i < 26; i++) {
+      const x = -10 + i * 12.5 + rng() * 4, z = -7 - rng() * 4, w = 9 + rng() * 4;
+      ceil.push({ x, y: 9.6 + rng() * 1.6, z, sx: w, sy: 2.2 + rng(), sz: w * 0.55, c: i % 2 ? 0x1e4631 : 0x265339 });
+    }
+    instanced(g, GEO.sph, layerMat, ceil);
+    /* fronds ahead of the track (Z +5 .. +7), dipping in at the top of tall screens */
+    const ahead = [];
+    for (let i = 0; i < 12; i++) {
+      ahead.push({ x: i * 24 + 6 + rng() * 12, y: 5.6 + rng() * 0.8, z: 5 + rng() * 2, sx: 5.5 + rng() * 2.5, sy: 0.9, sz: 1.4, c: i % 2 ? 0x14291d : 0x12241a });
+    }
+    instanced(g, GEO.sph, layerMat, ahead);
+  }
+  function buildSector(s) {
+    if (sectorGroup) scene.remove(sectorGroup);
+    sectorGroup = new THREE.Group(); scene.add(sectorGroup);
+    rooms = []; roomGroups = []; ropes = []; drums = []; turtles = []; muds = []; relics = []; torches = []; beams = [];
+    const rng = mulberry32((0xCA90 + s * 7919) >>> 0);
+    for (let r = 0; r < SECTOR_ROOMS; r++) {
+      const sp = makeRoomSpec(s, r, rng); rooms.push(sp);
+      const g = new THREE.Group(); g.position.x = r * ROOM_W; sectorGroup.add(g); roomGroups.push(g);
+      buildRoom(g, sp, r);
+    }
+    buildLayers(rng);
+    skyMat.uniforms.uMood.value = [0, 0.55, 1][s];
+    scene.fog.color.setHex([0xd6ad74, 0xd4ab78, 0xd49668][s]);
+    scene.fog.density = [0.0068, 0.0062, 0.0074][s];
+    sun.color.setHex([0xffdc98, 0xffedc4, 0xffbe78][s]); sun.intensity = [2.0, 2.2, 1.95][s];
+    hemi.color.setHex([0xfff0cc, 0xf4f7e4, 0xffd9b0][s]); hemi.groundColor.setHex([0x2c3a26, 0x2f3f2a, 0x2a2632][s]);
+    curveU.value = 0.0022 + s * 0.0004;
+  }
+
+  /* ---------- overlay helpers, upgrade shop ---------- */
+  function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; }
+  function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
+  function shopHtml() {
+    return '<div class="cv-shop"><div class="cv-shop-head"><span>Relic upgrades</span><b><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>' + save.shards + ' shards</b></div>' +
+      Object.keys(UPGRADES).map((key) => {
+        const u = UPGRADES[key], lv = save[key], maxed = lv >= 2, cost = maxed ? 0 : u.costs[lv];
+        const hint = maxed ? 'Fully upgraded' : u.hint[lv];
+        return '<div class="cv-up"><span class="cv-up-tx"><b>' + u.name + ' <em>' + '\u25cf'.repeat(lv) + '\u25cb'.repeat(2 - lv) + '</em></b><small>' + hint + '</small></span>' +
+          '<button class="cv-buy" type="button" data-up="' + key + '"' + (maxed || save.shards < cost ? ' disabled' : '') + '>' + (maxed ? 'Max' : cost + ' shards') + '</button></div>';
+      }).join('') + '</div>';
+  }
+  function bindShop() { overlay.querySelectorAll('.cv-buy').forEach((b) => b.addEventListener('click', () => { audio.ensure(); buyUpgrade(b.dataset.up); })); }
+  function buyUpgrade(key) {
+    const u = UPGRADES[key], lv = save[key];
+    if (!u || lv >= 2) return;
+    const cost = u.costs[lv];
+    if (save.shards < cost) return;
+    save.shards -= cost; save[key] = lv + 1; writeSave(); sfx.pickup();
+    applyUpgrades(); refreshHud();
+    if (overlayKind === 'ready') showReadyOverlay(); else if (overlayKind === 'over') showOverOverlay();
+  }
+  function applyUpgrades() {
+    for (const rl of relics) if (rl.sp.hidden && !rl.sp.got) rl.mesh.visible = save.lantern > 0;
+    if (state.hearts > maxHearts()) state.hearts = maxHearts();
+  }
+  function showReadyOverlay() {
+    state.mode = 'ready'; overlayKind = 'ready';
+    showOverlay(
+      '<div class="ov-card">' +
+      '<span class="ov-kicker">Canopy Vault · Original demo</span>' +
+      '<h2 class="ov-title big cv">CANOPY VAULT</h2>' +
+      '<p class="ov-text">A lantern courier crosses sunlit limestone ruins. Run the upper path, swing on ropes over wide pits, drop by ladder into the aqueduct, and reach the vault gate before the relic clock runs out.</p>' +
+      '<ul class="ov-list">' +
+      '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with A and D or the arrow keys. On a touch screen, hold the on-screen arrows</li>' +
+      '<li><svg class="ic c-ice" aria-hidden="true"><use href="#i-vault"/></svg>Jump with Space, W, or Up. On a touch screen, tap Jump and hold Down by a ladder</li>' +
+      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-key"/></svg>Jump into a rope, then press jump again to let go</li>' +
+      '<li><svg class="ic c-red" aria-hidden="true"><use href="#i-alert"/></svg>Jump drums and mud. Turtles dive on a beat: run past while they are down</li>' +
+      '</ul>' + shopHtml() +
+      '<div class="ov-actions"><button class="ov-btn p" id="cvStart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Start run</button></div>' +
+      '<p class="ov-fine">3 sectors of 12 rooms. Each sector has a 180-second relic clock. Ladders lead to the aqueduct, and its tunnel exits skip 3 rooms. Shards and upgrades stay in this browser.</p>' +
+      '</div>'
+    );
+    const st = $('cvStart'); if (st) st.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(); });
+    bindShop();
+  }
+  function showPauseOverlay() {
+    overlayKind = 'pause';
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">Canopy Vault</span><h2 class="ov-title">Paused</h2>' +
+      '<p class="ov-text">The ruins hold still. Jump back in, or start the run again from sector 1, room 1.</p>' +
+      '<div class="ov-actions"><button class="ov-btn p" id="cvResume" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Resume</button><button class="ov-btn s" id="cvRestart" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rollback"/></svg>Restart run</button></div></div>'
+    );
+    const r = $('cvResume'), s = $('cvRestart');
+    if (r) r.addEventListener('click', () => { audio.ensure(); togglePause(false); });
+    if (s) s.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(); });
+  }
+  function showOverOverlay() {
+    overlayKind = 'over';
+    const L = state.last || { score: state.score, relics: state.relics, shards: state.shards, sector: state.sector, reason: 'out' };
+    const reason = L.reason === 'time' ? 'The relic clock ran out in sector ' + (L.sector + 1) + '.' : 'The courier ran out of shields in sector ' + (L.sector + 1) + '.';
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">Run over · Sector ' + (L.sector + 1) + '</span><h2 class="ov-title">Run over</h2>' +
+      '<p class="ov-text">' + reason + ' Relic shards stay with you: spend them on upgrades, then try again.</p>' +
+      '<div class="ov-stats"><div class="ov-stat"><b>' + L.score + '</b><span>Score</span></div><div class="ov-stat"><b>' + L.relics + '</b><span>Relics</span></div><div class="ov-stat"><b>' + L.shards + '</b><span>Shards earned</span></div><div class="ov-stat"><b>' + save.best + '</b><span>Best score</span></div></div>' +
+      shopHtml() +
+      '<div class="ov-actions"><button class="ov-btn p" id="cvAgain" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rollback"/></svg>Run again</button></div></div>'
+    );
+    const a = $('cvAgain'); if (a) a.addEventListener('click', () => { audio.ensure(); sfx.start(); startRun(); });
+    bindShop();
+  }
+  function showClearOverlay() {
+    overlayKind = 'clear';
+    const win = state.win, bonus = state.last ? state.last.bonus : 0, tl = state.last ? state.last.timeLeft : 0;
+    showOverlay(
+      '<div class="ov-card"><span class="ov-kicker">' + (win ? 'Canopy Vault · Vault opened' : 'Canopy Vault · Sector ' + (state.sector + 1) + ' cleared') + '</span>' +
+      '<h2 class="ov-title">' + (win ? 'The vault opens' : 'Sector cleared') + '</h2>' +
+      '<p class="ov-text">' + (win ? 'All three sectors are done. The courier lifts the last relic from the vault and slips into the canopy.' : 'The vault gate opens. One shield heart is restored for sector ' + (state.sector + 2) + ', and the relic clock resets to 180 seconds.') + '</p>' +
+      '<div class="ov-stats"><div class="ov-stat"><b>' + state.score + '</b><span>Score</span></div><div class="ov-stat"><b>+' + bonus + '</b><span>Time bonus</span></div><div class="ov-stat"><b>' + state.relics + '</b><span>Relics</span></div><div class="ov-stat"><b>' + tl.toFixed(1) + 's</b><span>Clock left</span></div></div>' +
+      '<div class="ov-actions"><button class="ov-btn p" id="cvNext" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>' + (win ? 'Run again' : 'Enter sector ' + (state.sector + 2)) + '</button></div></div>'
+    );
+    const n = $('cvNext'); if (n) n.addEventListener('click', () => { audio.ensure(); sfx.start(); if (win) startRun(); else nextSector(); });
+  }
+  /* ---------- run control, HUD ---------- */
+  function togglePause(force) {
+    if (state.mode !== 'playing') return;
+    const want = force === undefined ? !state.paused : force;
+    if (want === state.paused) return;
+    state.paused = want;
+    if (want) showPauseOverlay(); else { hideOverlay(); overlayKind = ''; audio.ensure(); }
+    updatePauseBtn(); updateDock();
+  }
+  function updatePauseBtn() {
+    const showPlay = state.mode !== 'playing' || state.paused;
+    const use = el.btnPause.querySelector('use'); if (use) use.setAttribute('href', showPlay ? '#i-play' : '#i-pause');
+    el.btnPause.setAttribute('aria-label', showPlay ? 'Resume game' : 'Pause game');
+    el.btnPause.title = state.paused ? 'Resume (P)' : 'Pause (P)';
+  }
+  function updateDock() {
+    const m = state.mode;
+    if (m === 'ready') { el.btn.disabled = false; setText(el.btn, 'Start run'); setText(el.timer, '3 sectors · 180 s each'); }
+    else if (m === 'playing') {
+      el.btn.disabled = true;
+      setText(el.btn, state.paused ? 'Paused' : 'Sector ' + (state.sector + 1) + ' · Room ' + (state.room + 1));
+      setText(el.timer, state.paused ? 'Paused' : ('Relics ' + state.relics + ' · Shards +' + state.shards));
+    } else if (m === 'clear') { el.btn.disabled = false; setText(el.btn, state.win ? 'Run again' : 'Enter sector ' + (state.sector + 2)); setText(el.timer, state.win ? 'Vault opened' : 'Sector cleared'); }
+    else { el.btn.disabled = false; setText(el.btn, 'Run again'); setText(el.timer, 'Score ' + state.score); }
+  }
+  function refreshHud() {
+    setText(el.sector, (state.sector + 1) + '/' + SECTORS);
+    const t = Math.max(0, Math.ceil(state.time));
+    setText(el.time, Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'));
+    if (el.timePill) el.timePill.classList.toggle('cv-low', state.mode === 'playing' && state.time <= 30);
+    setText(el.score, String(state.score)); setText(el.shards, String(state.shards)); setText(el.hearts, state.hearts + '/' + maxHearts());
+    setText(el.lanternHud, 'Lv ' + save.lantern); setText(el.ropeHud, 'Lv ' + save.rope); setText(el.shieldHud, 'Lv ' + save.shield);
+  }
+  function resetPlayer() {
+    player.x = state.room * ROOM_W + 2.2; player.y = UPPER; player.vx = 0; player.vy = 0; player.grounded = true; player.floor = UPPER;
+    player.facing = 1; player.onLadder = false; player.rope = -1; player.ropeCool = 0; player.invuln = 0; player.coyote = 0; player.jumpBuf = 0; player.stepT = 0;
+  }
+  function startSector(s) {
+    state.sector = s; state.room = 0; state.time = RUN_TIME; state.win = false;
+    buildSector(s); applyUpgrades();
+    resetPlayer();
+    simT = 0; acc = 0; camX = (state.room + 0.5) * ROOM_W; camY = -1.25; shake = 0; clearInput();
+  }
+  function startRun() {
+    state.score = 0; state.shards = 0; state.relics = 0; state.hearts = maxHearts(); state.last = null; state.win = false;
+    state.mode = 'playing'; state.paused = false; state.autoPaused = false;
+    startSector(0);
+    overlayKind = ''; hideOverlay(); clearToast(); updatePauseBtn(); refreshHud(); updateDock(); lastTs = performance.now();
+    try { canvas.focus({ preventScroll: true }); } catch (e) { }
+  }
+  function nextSector() {
+    state.hearts = Math.min(maxHearts(), state.hearts + 1);
+    state.mode = 'playing'; state.paused = false;
+    startSector(state.sector + 1);
+    overlayKind = ''; hideOverlay(); clearToast(); updatePauseBtn(); refreshHud(); updateDock(); lastTs = performance.now();
+  }
+  function runOver(reason) {
+    if (state.mode !== 'playing') return;
+    state.mode = 'over'; state.paused = false;
+    if (state.score > save.best) { save.best = state.score; writeSave(); }
+    state.last = { score: state.score, relics: state.relics, shards: state.shards, sector: state.sector, reason };
+    sfx.over(); clearToast(); showOverOverlay(); updatePauseBtn(); updateDock();
+  }
+  function sectorClear() {
+    if (state.mode !== 'playing') return;
+    const tl = Math.max(0, state.time), bonus = Math.floor(tl) * 4;
+    state.score += bonus; state.last = { bonus, timeLeft: tl };
+    if (state.score > save.best) { save.best = state.score; writeSave(); }
+    state.win = state.sector >= SECTORS - 1;
+    state.mode = 'clear'; state.paused = false;
+    sfx.clear(); clearToast(); showClearOverlay(); updatePauseBtn(); updateDock();
+  }
+
+  /* ---------- physics and collision ---------- */
+  function inGap(sp, lx) { for (let i = 0; i < sp.gaps.length; i++) if (lx > sp.gaps[i][0] && lx < sp.gaps[i][1]) return true; return false; }
+  function solidAt(sp, lx) { return lx >= 0 && lx <= ROOM_W && !inGap(sp, lx); }
+  function drumX(d) { return 22.8 - ((simT * d.speed + d.phase) % 20.8); }
+  function turtlePhase(t) { return (simT + t.phase) % 3.0; }
+  function mudHalf(m) { return 0.42 + m.max * (0.5 + 0.5 * Math.sin(TAU * simT / m.period + m.phase)); }
+  function hitCircle(cx, cy, r) {
+    const nx = clamp(cx, player.x - 0.3, player.x + 0.3), ny = clamp(cy, player.y + 0.18, player.y + 1.36);
+    const dx = cx - nx, dy = cy - ny; return dx * dx + dy * dy < r * r;
+  }
+  function nearLadderNow() { const sp = rooms[state.room]; return !!sp && sp.ladder !== null && Math.abs(player.x - (state.room * ROOM_W + sp.ladder)) < 0.8; }
+  function updateRopes(dt) {
+    for (const rp of ropes) {
+      if (rp.held) continue;
+      rp.omega += (-(ROPE_G / rp.sp.L) * Math.sin(rp.theta) - (rp.room === state.room ? 1.1 : 0.5) * rp.omega) * dt;
+      rp.theta += rp.omega * dt;
+    }
+  }
+  function tryGrabRope() {
+    if (player.ropeCool > 0 || player.onLadder) return false;
+    const base = state.room * ROOM_W;
+    for (let i = 0; i < ropes.length; i++) {
+      const rp = ropes[i]; if (rp.room !== state.room || rp.held) continue;
+      const L = rp.sp.L, ax = base + rp.sp.ax;
+      const ex = ax + L * Math.sin(rp.theta), ey = rp.sp.ay - L * Math.cos(rp.theta);
+      if (Math.abs(player.x - ex) < 1.35 && Math.abs((player.y + 1.3) - ey) < 1.65) {
+        rp.theta = Math.atan2(player.x - ax, rp.sp.ay - (player.y + 1.35));
+        rp.omega = (player.vx * Math.cos(rp.theta) + player.vy * Math.sin(rp.theta)) / L;
+        rp.held = true; player.rope = i; player.grounded = false; player.onLadder = false; player.vy = 0; player.vx = 0;
+        sfx.creak(); return true;
+      }
+    }
+    return false;
+  }
+  function updatePlayer(dt) {
+    const sp = rooms[state.room];
+    const lwW = sp.ladder !== null ? state.room * ROOM_W + sp.ladder : null;
+    const want = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const nearLadder = lwW !== null && Math.abs(player.x - lwW) < 0.8;
+    if (jumpQueued) { player.jumpBuf = 0.12; jumpQueued = false; }
+    if (player.coyote > 0) player.coyote -= dt;
+    if (player.jumpBuf > 0) player.jumpBuf -= dt;
+
+    /* rope: pendulum (theta'' = -(g / L) sin(theta)) */
+    if (player.rope >= 0) {
+      const rp = ropes[player.rope];
+      if (!rp || rp.room !== state.room) { player.rope = -1; }
+      else {
+        const L = rp.sp.L, ax = state.room * ROOM_W + rp.sp.ax, ay = rp.sp.ay;
+        rp.omega += -(ROPE_G / L) * Math.sin(rp.theta) * dt;
+        rp.theta += rp.omega * dt;
+        player.x = ax + L * Math.sin(rp.theta);
+        player.y = ay - L * Math.cos(rp.theta) - 1.35;
+        const hi = (rp.theta > 1.02 && rp.omega > 0) || (rp.theta < -1.02 && rp.omega < 0);
+        if (player.jumpBuf > 0 || hi) {
+          player.vx = L * Math.cos(rp.theta) * rp.omega * ropeBoost();
+          player.vy = L * Math.sin(rp.theta) * rp.omega * ropeBoost() + ropeKick();
+          player.jumpBuf = 0; player.rope = -1; rp.held = false; player.grounded = false; player.ropeCool = 0.45;
+          if (want) player.facing = want;
+          sfx.whoosh();
+        }
+        return;
+      }
+    }
+    /* ladder */
+    if (player.onLadder) {
+      if (lwW === null || !nearLadder) { player.onLadder = false; player.grounded = false; }
+      else {
+        player.x += (lwW - player.x) * Math.min(1, dt * 14);
+        const climb = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+        player.y += climb * 3.7 * dt; player.vx = 0; player.vy = 0;
+        if (player.jumpBuf > 0) {
+          player.jumpBuf = 0; player.onLadder = false; player.grounded = false;
+          player.vy = JUMP * 0.82; player.vx = (want || player.facing) * RUN * 0.75; sfx.jump();
+        } else if (player.y >= UPPER) { player.y = UPPER; player.onLadder = false; player.grounded = true; player.floor = UPPER; }
+        else if (player.y <= LOWER) { player.y = LOWER; player.onLadder = false; player.grounded = true; player.floor = LOWER; }
+        else if (climb === 0 && want !== 0) { player.onLadder = false; player.grounded = false; player.vx = want * RUN * 0.6; }
+        if (player.onLadder) return;
+      }
+    }
+    if (player.grounded) {
+      const lx = player.x - state.room * ROOM_W;
+      if (nearLadder && ((player.floor === UPPER && input.down) || (player.floor === LOWER && input.up))) {
+        player.onLadder = true; player.grounded = false; player.vx = 0; player.vy = 0; return;
+      }
+      if (player.floor === UPPER && !solidAt(sp, lx)) { player.grounded = false; player.coyote = 0.09; player.vy = 0; player.floor = LOWER; }
+      else { player.y = player.floor; player.coyote = 0.1; }
+    }
+    if (player.jumpBuf > 0 && (player.grounded || player.coyote > 0)) {
+      player.vy = JUMP; player.grounded = false; player.coyote = 0; player.jumpBuf = 0;
+      player.vx = want * RUN; if (want) player.facing = want; sfx.jump();
+    }
+    if (player.grounded) {
+      player.vx = want * RUN;
+      if (want) { player.facing = want; player.stepT -= dt; if (player.stepT <= 0) { player.stepT = 0.27; sfx.step(); } }
+    } else {
+      if (want) { player.vx += (want * RUN * 1.1 - player.vx) * Math.min(1, dt * 2.4); player.facing = want; }
+      player.vx *= 1 - Math.min(1, dt * 0.3);
+    }
+    player.x += player.vx * dt;
+    if (!player.grounded) {
+      player.vy -= GRAV * dt;
+      const prevY = player.y;
+      player.y += player.vy * dt;
+      const lx = player.x - state.room * ROOM_W;
+      if (player.vy <= 0 && solidAt(sp, lx) && player.y <= UPPER && prevY >= UPPER - 0.45) {
+        player.y = UPPER; player.vy = 0; player.grounded = true; player.floor = UPPER; player.stepT = 0.1; sfx.land();
+      } else if (player.y <= LOWER) {
+        player.y = LOWER; player.vy = 0; player.grounded = true; player.floor = LOWER; player.stepT = 0.1; sfx.land(); sfx.splash();
+      } else if (player.vy < 3 && player.ropeCool <= 0 && tryGrabRope()) return;
+    }
+  }
+  function hurt() {
+    if (player.invuln > 0 || state.mode !== 'playing') return;
+    state.hearts -= 1; player.invuln = 1.45; shake = 0.6; sfx.hit();
+    if (player.rope >= 0) { const rp = ropes[player.rope]; if (rp) rp.held = false; player.rope = -1; }
+    player.onLadder = false; player.grounded = false; player.floor = LOWER;
+    player.vy = 5.2; player.vx = -player.facing * 3.0; player.jumpBuf = 0; player.ropeCool = 0.5;
+    if (state.hearts <= 0) { state.hearts = 0; runOver('out'); }
+  }
+  function checkHazards() {
+    if (player.invuln > 0) return;
+    const base = state.room * ROOM_W;
+    for (const d of drums) {
+      if (d.room !== state.room) continue;
+      const x = drumX(d.sp);
+      if (x >= 2.0 && hitCircle(base + x, 0.72, 0.64)) { hurt(); return; }
+    }
+    for (const t of turtles) {
+      if (t.room !== state.room || turtlePhase(t.sp) >= 1.45) continue;
+      if (player.y < LOWER + 2.2 && hitCircle(base + t.sp.x + 0.4, LOWER + 0.62, 0.68)) { hurt(); return; }
+    }
+    for (const m of muds) {
+      if (m.room !== state.room) continue;
+      const hw = mudHalf(m.sp);
+      if (hw > 0.62 && player.y < 0.6 && player.y > -0.8 && Math.abs(player.x - (base + m.sp.x)) < hw * 0.86) { hurt(); return; }
+    }
+  }
+  function checkRelics() {
+    const px = player.x, py = player.y + 0.85;
+    for (const rl of relics) {
+      if (rl.sp.got || !rl.mesh.visible) continue;
+      const dx = rl.wx - px, dy = rl.sp.y - py;
+      if (dx * dx + dy * dy < 1.21) {
+        rl.sp.got = true; rl.mesh.visible = false;
+        state.relics++; state.score += 100; state.shards += 1; save.shards += 1; writeSave();
+        sfx.pickup(); refreshHud(); updateDock();
+      }
+    }
+  }
+  function checkRoomFlip() {
+    const r = state.room, sp = rooms[r], lx = player.x - r * ROOM_W;
+    if (lx <= 23.3 && lx >= 0.7) return;
+    let nr = r, nx = player.x;
+    if (lx > 23.3) {
+      const onLower = player.y < LOWER + 0.45;
+      if (r >= SECTOR_ROOMS - 1) {
+        player.x = r * ROOM_W + 23.3;
+        if (player.grounded && player.floor === UPPER) sectorClear();
+        return;
+      }
+      if (sp.tunnel && onLower) {
+        nr = Math.min(SECTOR_ROOMS - 1, r + 3); nx = nr * ROOM_W + 2.0;
+        if (player.grounded) { player.floor = LOWER; player.y = LOWER; }
+        sfx.tunnel(); toast('Tunnel exit: skipped 3 rooms.', 'good', 1700);
+      } else if (player.grounded || player.y > -0.6 || onLower) { nr = r + 1; nx = nr * ROOM_W + 0.8; }
+      else { player.x = r * ROOM_W + 23.3; return; }
+    } else {
+      if (r === 0 || !(player.grounded || player.y > -0.6 || player.y < LOWER + 0.45)) { player.x = r * ROOM_W + 0.7; return; }
+      nr = r - 1; nx = nr * ROOM_W + 23.1;
+    }
+    for (const rp of ropes) rp.held = false;
+    player.rope = -1; player.onLadder = false;
+    state.room = nr; player.x = nx; updateDock();
+  }
+  function audioBed() {
+    if (audio.throttle('wind', 1.0)) audio.noise({ type: 'lowpass', f0: 280 - state.sector * 30, f1: 140, dur: 0.95, vol: 0.028 });
+    for (const t of turtles) {
+      if (t.room !== state.room) continue;
+      if (turtlePhase(t.sp) < 0.14 && audio.throttle('snap', 0.4)) sfx.snap();
+    }
+    for (const d of drums) {
+      if (d.room !== state.room) continue;
+      const x = drumX(d.sp);
+      if (x > 2.5 && x < 21 && audio.throttle('drum', 0.32)) audio.noise({ type: 'lowpass', f0: 92, f1: 54, dur: 0.34, vol: 0.07 });
+      break;
+    }
+  }
+  function stepSim(dt) {
+    simT += dt; state.time -= dt;
+    if (state.time <= 0) { state.time = 0; runOver('time'); return; }
+    if (player.invuln > 0) player.invuln -= dt;
+    if (player.ropeCool > 0) player.ropeCool -= dt;
+    updateRopes(dt);
+    updatePlayer(dt);
+    if (state.mode !== 'playing') return;
+    checkHazards();
+    if (state.mode !== 'playing') return;
+    checkRelics();
+    checkRoomFlip();
+    if (state.mode === 'playing') audioBed();
+  }
+
+  /* ---------- rendering ---------- */
+  function render(dt) {
+    clockT += dt;
+    const tx = (state.room + 0.5) * ROOM_W;
+    const ty = player.y < -2.6 ? -4.0 : -1.25;
+    camX += (tx - camX) * (1 - Math.exp(-dt * 8.5));
+    camY += (ty - camY) * (1 - Math.exp(-dt * 4.2));
+    if (shake > 0) { shake *= Math.exp(-dt * 5.5); if (shake < 0.01) shake = 0; }
+    const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+    const lead = clamp((player.x - camX) * 0.08, -1.3, 1.3);
+    camera.position.set(camX + lead + sx, camY + 0.45 + sy, cam.dist);
+    camera.lookAt(camX + lead * 0.45, camY, 0);
+    camera.rotateZ(clamp((tx - camX) * 0.006, -0.06, 0.06));
+    sky.position.x = camX;
+    for (let r = 0; r < roomGroups.length; r++) roomGroups[r].visible = Math.abs((r + 0.5) * ROOM_W - camX) < 64;
+    /* courier */
+    const bob = player.grounded && Math.abs(player.vx) > 0.5 ? Math.abs(Math.sin(clockT * 11)) * 0.05 : 0;
+    courier.position.set(player.x, player.y + bob, 1.2);
+    courier.scale.x = player.facing;
+    courier.rotation.z = player.onLadder ? 0 : clamp(-player.vx * 0.013, -0.13, 0.13);
+    courier.visible = !(player.invuln > 0 && Math.floor(clockT * 16) % 2 === 0);
+    const armWant = player.rope >= 0 ? 1.15 : player.onLadder ? 0.55 : 0;
+    armG.rotation.z += (armWant - armG.rotation.z) * Math.min(1, dt * 10);
+    lamp.distance = lanternDist();
+    lamp.intensity = 7 + Math.sin(clockT * 7.3) * 0.8 + save.lantern * 2.5;
+    /* ropes, drums, turtles, mud, relics, torches, beams */
+    for (const rp of ropes) rp.pivot.rotation.z = rp.theta;
+    for (const d of drums) {
+      const x = drumX(d.sp); d.g.visible = x >= 2.0;
+      if (d.g.visible) { d.g.position.x = x; d.g.rotation.z = -(x - 22.8) / 0.7; }
+    }
+    for (const t of turtles) {
+      const ph = turtlePhase(t.sp), up = ph < 1.45, rise = ph > 2.72 ? (ph - 2.72) / 0.28 : 0;
+      let hy;
+      if (up) hy = 0.34 + Math.sin(simT * 7 + t.sp.phase) * 0.04;
+      else if (rise > 0) hy = lerp(-0.42, 0.34, rise * rise);
+      else hy = -0.42;
+      t.head.position.y = hy;
+      const open = up ? 0.35 + 0.45 * Math.abs(Math.sin(simT * 9 + t.sp.phase)) : 0.06;
+      t.jawU.position.y = 0.12 + open * 0.14; t.jawL.position.y = -0.12 - open * 0.14;
+    }
+    for (const m of muds) {
+      const hw = mudHalf(m.sp);
+      m.g.scale.x = hw * 2;
+      m.g.position.y = 0.04 + Math.sin(simT * 3 + m.sp.phase) * 0.02;
+    }
+    for (const rl of relics) if (rl.mesh.visible) { rl.mesh.rotation.y = clockT * 2.2; rl.mesh.position.y = rl.sp.y + Math.sin(clockT * 2.6 + rl.wx) * 0.09; }
+    for (const t of torches) t.m.scale.y = 0.78 * (1 + Math.sin(clockT * 11 + t.ph) * 0.18);
+    for (const b of beams) b.m.rotation.z = b.rz + Math.sin(clockT * 0.6 + b.ph) * 0.025;
+    refreshHud();
+  }
+  function frame(ts) {
+    if (!state.active) { raf = 0; return; }
+    raf = requestAnimationFrame(frame);
+    let dt = (ts - lastTs) / 1000; lastTs = ts;
+    if (!(dt > 0)) dt = FIXED; if (dt > 0.1) dt = 0.1;
+    if (state.mode === 'playing' && !state.paused) {
+      acc += dt; let n = 0;
+      while (acc >= FIXED && n < 5) { stepSim(FIXED); acc -= FIXED; n++; if (state.mode !== 'playing') break; }
+      if (n >= 5) acc = 0;
+    } else acc = 0;
+    render(dt);
+    composer.render();
+  }
+  /* ---------- sizing, lifecycle, input ---------- */
+  function frameCamera() {
+    const aspect = camera.aspect;
+    camera.fov = aspect < 0.95 ? 52 : 40;
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    cam.dist = clamp(12.4 / (tan * aspect), 20, 58);
+    camera.updateProjectionMatrix();
+    const halfH = 3.2 * tan, halfW = halfH * aspect;
+    fgBlobs.forEach((m, i) => {
+      const sl = fgSlots[i];
+      m.position.set(sl[0] * halfW, sl[1] * halfH, -3.2);
+      m.scale.set(halfW * sl[2], halfH * 0.2, 0.12);
+    });
+  }
+  function resize() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    if (w === stageW && h === stageH) return;
+    stageW = w; stageH = h;
+    renderer.setSize(w, h, false); composer.setSize(w, h);
+    camera.aspect = w / h; frameCamera();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+  function clearInput() { input.left = false; input.right = false; input.up = false; input.down = false; jumpQueued = false; shell.querySelectorAll('.cv-tb.held').forEach((b) => b.classList.remove('held')); }
+  function queueJump() { if (state.mode === 'playing' && !state.paused) jumpQueued = true; }
+  function setActive(on) {
+    if (state.active === on) { if (on) { resize(); lastTs = performance.now(); } return; }
+    state.active = on;
+    if (on) {
+      resize(); lastTs = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); audio.resume();
+      if (state.autoPaused) {
+        state.autoPaused = false;
+        if (state.mode === 'playing') { state.paused = true; showPauseOverlay(); }
+        updatePauseBtn(); updateDock();
+      }
+    } else {
+      cancelAnimationFrame(raf); raf = 0; audio.suspend(); clearInput();
+      if (state.mode === 'playing' && !state.paused) { state.paused = true; state.autoPaused = true; hideOverlay(); overlayKind = ''; }
+      updatePauseBtn(); updateDock();
+    }
+  }
+  const KEY_LEFT = { a: 1, arrowleft: 1 }, KEY_RIGHT = { d: 1, arrowright: 1 }, KEY_UP = { w: 1, arrowup: 1 }, KEY_DOWN = { s: 1, arrowdown: 1 };
+  window.addEventListener('keydown', (e) => {
+    if (!state.active) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key.toLowerCase();
+    if (k === 'p') { if (state.mode === 'playing') { e.preventDefault(); togglePause(); } return; }
+    if (k === 'escape') { if (state.mode === 'playing' && state.paused) togglePause(false); return; }
+    if (state.mode !== 'playing' || state.paused) return;
+    if (KEY_LEFT[k]) { input.left = true; e.preventDefault(); }
+    else if (KEY_RIGHT[k]) { input.right = true; e.preventDefault(); }
+    else if (KEY_UP[k]) {
+      input.up = true;
+      const climbing = player.onLadder || (player.grounded && player.floor === LOWER && nearLadderNow());
+      if (!climbing) queueJump();
+      e.preventDefault();
+    }
+    else if (KEY_DOWN[k]) { input.down = true; e.preventDefault(); }
+    else if (k === ' ') { queueJump(); e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (!state.active) return;
+    const k = e.key.toLowerCase();
+    if (KEY_LEFT[k]) input.left = false;
+    else if (KEY_RIGHT[k]) input.right = false;
+    else if (KEY_UP[k]) input.up = false;
+    else if (KEY_DOWN[k]) input.down = false;
+  });
+  window.addEventListener('blur', () => { clearInput(); });
+  el.btnPause.addEventListener('click', () => { if (state.mode === 'playing') togglePause(); });
+  wireMuteBtn(el.btnSound, audio);
+  wireFullBtn(el.btnFull, shell, toast);
+  el.btn.addEventListener('click', () => {
+    audio.ensure();
+    if (state.mode === 'ready' || state.mode === 'over') { sfx.start(); startRun(); }
+    else if (state.mode === 'clear') { sfx.start(); if (state.win) startRun(); else nextSector(); }
+    else if (state.mode === 'playing' && state.paused) togglePause(false);
+  });
+  /* on-screen touch buttons: hold arrows to move, Jump to jump or climb up, Down to climb down */
+  shell.querySelectorAll('.cv-tb').forEach((btn) => {
+    const act = btn.dataset.cvb;
+    const release = () => {
+      btn.classList.remove('held');
+      if (act === 'left') input.left = false;
+      else if (act === 'right') input.right = false;
+      else if (act === 'down') input.down = false;
+      else if (act === 'jump') input.up = false;
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      audio.ensure();
+      e.preventDefault(); e.stopPropagation();
+      if (state.mode !== 'playing' || state.paused) return;
+      btn.classList.add('held');
+      try { btn.setPointerCapture(e.pointerId); } catch (err) { }
+      if (act === 'left') input.left = true;
+      else if (act === 'right') input.right = true;
+      else if (act === 'down') input.down = true;
+      else {
+        input.up = true;
+        const climbing = player.onLadder || (player.grounded && player.floor === LOWER && nearLadderNow());
+        if (!climbing) queueJump();
+      }
+    });
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  if (coarse) shell.classList.add('cv-touch-on');
+  shell.addEventListener('pointerdown', (e) => { audio.ensure(); if (e.pointerType === 'touch') shell.classList.add('cv-touch-on'); }, true);
+
+  /* ---------- start ---------- */
+  resize();
+  state.hearts = maxHearts();
+  buildSector(0);
+  resetPlayer();
+  showReadyOverlay();
+  updatePauseBtn(); refreshHud(); updateDock();
+  return { setActive };
+}
+
+/* ---------- games hub: four games in one tab, one engine load ---------- */
 const GAME_META = {
   vega: {
     name: 'Vega Line', title: 'VEGA LINE', kicker: 'Games · Tower defense',
@@ -5629,6 +6695,13 @@ const GAME_META = {
     tags: ['Three.js', 'WebGL', 'Procedural', 'Block puzzle'],
     shell: 'ccShell', overlay: 'ccOverlay', loadTitle: 'Loading Cats & Crates', loadText: 'Loading the 3D engine and setting the table…',
     make: (THREE, Post) => createCatsCrates(THREE, Post)
+  },
+  canopy: {
+    name: 'Canopy Vault', title: 'CANOPY VAULT', kicker: 'Games · Jungle-ruin runner',
+    sub: 'A 2.5D side-on platform runner in sunlit limestone ruins. Steer a lantern courier along the upper jungle path, swing on ropes, drop into the aqueduct, and reach the vault gate before the relic clock runs out.',
+    tags: ['Three.js', 'WebGL', 'Procedural', 'Platformer'],
+    shell: 'cvShell', overlay: 'cvOverlay', loadTitle: 'Loading Canopy Vault', loadText: 'Loading the 3D engine and carving the ruins…',
+    make: (THREE, Post) => createCanopyVault(THREE, Post)
   }
 };
 const GAME_IDS = Object.keys(GAME_META);
