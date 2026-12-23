@@ -5740,13 +5740,13 @@ async function bootGame(id) {
     'The tool result will be given to you; then answer the user normally.',
     'If no tool is needed, just answer in plain text.'
   ].join('\n');
-  /* CPU mode uses a shorter prompt (and a shorter history), because each extra word slows the answer on a processor. */
+  /* CPU mode uses a very short prompt (and a short history), because each token costs time on a processor. */
   const CPU_SYSTEM_PROMPT = [
-    "You are a small helper running in the user's browser. Keep answers short (under 80 words).",
-    'Tools: roll_dice(sides, count) rolls dice; now() gives the current date and time.',
-    'To call a tool, reply with ONLY this JSON on its own line and nothing else: {"tool": "roll_dice", "args": {"sides": 20, "count": 1}}',
-    'For now, write: {"tool": "now", "args": {}}',
-    'After the tool result, answer the user in plain words. If no tool is needed, answer in plain words.'
+    'You are a small browser helper. Keep answers under 40 words.',
+    'Tools: now() gives the real date and time. roll_dice(sides, count) rolls real dice.',
+    'If the user asks for the time, the date, or a dice roll, you MUST call the tool. Never guess the result.',
+    'To call a tool, reply with ONLY this JSON on one line and nothing else:',
+    '{"tool":"now","args":{}} or {"tool":"roll_dice","args":{"sides":20,"count":1}}'
   ].join('\n');
 
   /* Local tools the agent can call. */
@@ -5792,17 +5792,22 @@ async function bootGame(id) {
     "      });",
     "      self.postMessage({ type: 'ready' });",
     "    } else if (m.type === 'chat') {",
+    "      /* The pipeline ignores chat_template_options, so build the prompt here with thinking off.",
+    "         Without this, Qwen3 writes a long <think> block first, which is slow on a processor. */",
+    "      const prompt = gen.tokenizer.apply_chat_template(m.messages, {",
+    "        tokenize: false, add_generation_prompt: true, enable_thinking: false,",
+    "      });",
     "      const streamer = new tf.TextStreamer(gen.tokenizer, {",
     "        skip_prompt: true, skip_special_tokens: true,",
     "        callback_function: (text) => self.postMessage({ type: 'token', id: m.id, text }),",
     "      });",
-    "      const out = await gen(m.messages, {",
-    "        max_new_tokens: m.maxTokens, do_sample: true, temperature: 0.7,",
-    "        streamer, chat_template_options: { enable_thinking: false },",
+    "      /* Greedy decoding (do_sample: false) is stable on a small model: it keeps tool JSON clean and stops random early stops. */",
+    "      const out = await gen(prompt, {",
+    "        max_new_tokens: m.maxTokens, do_sample: false,",
+    "        return_full_text: false, streamer,",
     "      });",
-    "      const msgs = out && out[0] ? out[0].generated_text : null;",
-    "      const last = Array.isArray(msgs) ? msgs[msgs.length - 1] : null;",
-    "      self.postMessage({ type: 'done', id: m.id, content: String((last && last.content) || '') });",
+    "      const text = out && out[0] ? out[0].generated_text : '';",
+    "      self.postMessage({ type: 'done', id: m.id, content: String(text || '') });",
     "    }",
     "  } catch (err) {",
     "    self.postMessage({ type: 'error', id: m.id || 0, message: String((err && err.message) || err) });",
@@ -5852,7 +5857,7 @@ async function bootGame(id) {
       if (!cpuWorker) { reject(new Error('The CPU model is not loaded.')); return; }
       const id = ++cpuSeq;
       cpuChatReq = { id, onToken, resolve, reject };
-      cpuWorker.postMessage({ type: 'chat', id, messages, maxTokens: 180 });
+      cpuWorker.postMessage({ type: 'chat', id, messages, maxTokens: 120 });
     });
   }
 
@@ -6063,8 +6068,15 @@ async function bootGame(id) {
     els.chat.scrollTop = els.chat.scrollHeight;
     return div;
   }
-  /* CPU mode keeps a shorter history, so each answer stays quick to start. */
-  function trimHistory() { const cap = loadedDevice === 'cpu' ? 7 : 13; while (history.length > cap) history.splice(1, 1); }
+  /* CPU mode keeps only the last question and answer (plus one tool step), so each answer stays quick to start. */
+  function trimHistory() {
+    const cap = loadedDevice === 'cpu' ? 4 : 13;
+    while (history.length > cap) {
+      history.splice(1, 1);
+      /* Drop the matching reply with its question too, so the model never sees an answer with no question. */
+      if (loadedDevice === 'cpu' && history.length > 1 && history[1].role === 'assistant') history.splice(1, 1);
+    }
+  }
   function thinkingText() { return loadedDevice === 'cpu' ? 'Thinking on the CPU…' : 'Thinking…'; }
 
   /* Agent loop: ask the model, run a local tool if it asks for one, feed the result back, then answer. */
@@ -6080,9 +6092,11 @@ async function bootGame(id) {
       for (let hop = 0; hop < 3; hop++) {
         let content = '';
         if (loadedDevice === 'cpu') {
+          /* The tool result message carries its own instruction, so later tool steps skip the system prompt. */
+          const msgs = hop > 0 ? history.slice(1) : history.slice();
           /* CPU mode shows the answer word by word while the processor writes it. */
           let streamed = '';
-          const raw = await cpuChat(history.slice(), (chunk) => {
+          const raw = await cpuChat(msgs, (chunk) => {
             streamed += chunk;
             const shown = stripThinking(streamed);
             if (!shown) return;
@@ -6099,16 +6113,27 @@ async function bootGame(id) {
           const msg = reply && reply.choices && reply.choices[0] ? reply.choices[0].message : null;
           content = stripThinking(String((msg && msg.content) || ''));
         }
-        history.push({ role: 'assistant', content });
         const call = parseToolCall(content);
         if (call) {
+          history.push({ role: 'assistant', content });
           pending.remove();
           const result = tools[call.tool](call.args || {});
           addMsg('toolcall', call.tool + '(' + JSON.stringify(call.args || {}) + ') → ' + JSON.stringify(result));
-          history.push({ role: 'user', content: 'Tool ' + call.tool + ' returned: ' + JSON.stringify(result) });
+          history.push({
+            role: 'user',
+            content: loadedDevice === 'cpu'
+              ? 'Result: ' + JSON.stringify(result) + ' Now answer in one short sentence. Do not call a tool.'
+              : 'Tool ' + call.tool + ' returned: ' + JSON.stringify(result)
+          });
           trimHistory();
           pending = addMsg('bot pending', thinkingText());
           continue;
+        }
+        if (loadedDevice === 'cpu' && hop > 0) {
+          /* CPU history keeps only the question and the answer, not the tool steps. */
+          history = [history[0], { role: 'user', content: userText }, { role: 'assistant', content }];
+        } else {
+          history.push({ role: 'assistant', content });
         }
         pending.classList.remove('pending');
         pending.textContent = content || '(No reply. Ask again.)';
