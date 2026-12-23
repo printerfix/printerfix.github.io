@@ -732,6 +732,19 @@ body[data-tab="home"] #ai,body[data-tab="ai"] #top>:not(#ai){display:none}
 body[data-tab="ai"] #ai{border-top:0}
 .nav a.nav-ai{white-space:nowrap}
 .nav a.nav-ai[aria-current="page"]{background:var(--primary);color:#fff}
+/* Header fit: keep every header item inside the window from 320 px up. */
+@media (max-width:1000px){.nav a.nav-sec{display:none}}
+@media (max-width:680px){.nav a.nav-ai{display:none}}
+@media (max-width:560px){.brand span:last-child{display:none}}
+@media (max-width:420px){
+  .top-in{gap:8px}
+  .top-cta{gap:6px}
+  .set-btn{padding:6px 9px}
+  .top-cta .btn-sm{padding:0 10px}
+  .top-cta .btn .ic{display:none}
+  .nav a.nav-games{padding:7px 10px}
+}
+@media (max-width:380px){.top-cta .btn{display:none}}
 </style>
 </head>
 <body>
@@ -1541,7 +1554,7 @@ body[data-tab="ai"] #ai{border-top:0}
 <fieldset><legend>Appearance</legend><label><input type="radio" name="theme" value="system">System</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></fieldset>
 <fieldset><legend>Video</legend><label><input type="checkbox" id="setFps">Show FPS</label><label><input type="checkbox" id="setFx">Enhanced graphics</label></fieldset>
 <fieldset><legend>Support</legend><a href="mailto:BibleAdvisory@proton.me">BibleAdvisory@proton.me</a></fieldset>
-<fieldset><img src="Tekton.jpg" alt="" onerror="this.remove()"><div>Built by <a href="https://bibleadvisory.com">BibleAdvisory.com</a> by Tekton</div></fieldset>
+<fieldset><div>Built by <a href="https://bibleadvisory.com">BibleAdvisory.com</a> by Tekton</div></fieldset>
 <form method="dialog"><button class="set-btn">Close</button></form>
 </dialog>
 <script>
@@ -1562,6 +1575,7 @@ body[data-tab="ai"] #ai{border-top:0}
   d.querySelectorAll('input[name=theme]').forEach(function(i){i.checked=i.value===st.theme;i.onchange=function(){st.theme=i.value;put('theme',i.value);theme()}});
   [['setFps','fps'],['setFx','fx']].forEach(function(p){var i=d.getElementById(p[0]);i.checked=st[p[1]];i.onchange=function(){st[p[1]]=i.checked;put(p[1],i.checked?'1':'0')}});
   d.querySelectorAll('[data-settings]').forEach(function(b){b.onclick=function(){dlg.showModal()}});
+  addEventListener('keydown',function(e){if(dlg.open&&e.key==='Escape')e.stopImmediatePropagation()},true);
 })();
 </script>
 
