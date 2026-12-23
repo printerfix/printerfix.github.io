@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrinterTool — Fix one printer. Keep its network address.</title>
 <meta name="description" content="PrinterTool fixes one printer on Windows 10 and 11. It saves settings, installs a recent signed driver, and adds the printer again at the same address. Includes Wake on LAN, an IP scanner, and PDF export.">
-<meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1317" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
+<meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PrinterTool — Fix one printer. Keep its network address.">
 <meta property="og:description" content="Save settings, install a recent signed driver, and add the printer again at the same address. For Windows 10 and 11 x64.">
@@ -692,6 +693,45 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 .vh-tb.ammo.held{background:rgba(95,216,245,.4);border-color:#8fe3ff}
 .vh-tcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
 @media (max-width:480px){.vh-tb.fire{width:62px;height:62px}.vh-tb.ammo{width:74px;height:50px}}
+
+/* ---- 2026 refresh: paper, ink, process colour ---- */
+:root{--font:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;--bg:#fbfbf9;--surface:#fff;--surface-2:#f0f1ee;--ink:#101418;--body:#394149;--muted:#5d666e;--line:#d9dcd6;--line-strong:#b9beb6;
+--accent:#0a55d6;--accent-2:#0a55d6;--accent-ink:#0843a8;--accent-soft:#eaf0fc;--accent-line:#bccdf2;--primary:#0a55d6;--primary-hover:#0843a8;--nav-bg:#fbfbf9;--ring:rgba(10,85,214,.45);
+--shadow-lg:0 0 0 1px var(--line),0 24px 48px -36px rgba(16,20,24,.45);--shadow-md:0 0 0 1px var(--line);--shadow-sm:none}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--surface:#171c22;--surface-2:#1f262d;--ink:#f2f3ef;--body:#c3c9ce;--muted:#98a1a9;--line:#2b333b;--line-strong:#424c56;
+--accent:#77a7ff;--accent-2:#77a7ff;--accent-ink:#a8c5ff;--accent-soft:#17243d;--accent-line:#2d4575;--primary:#2467e0;--primary-hover:#3979ee;--nav-bg:#101418}}
+body{background-image:none}
+.top{-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+.top::after{content:"";display:block;height:3px;background:linear-gradient(90deg,#00a3d9 0 25%,#d6246e 0 50%,#f2c200 0 75%,var(--ink) 0)}
+.mark{background:var(--ink);color:var(--bg);box-shadow:none;border-radius:6px}
+h1,h2,h3{font-family:var(--font);text-wrap:balance}
+h1{font-size:clamp(2.8rem,6.4vw,5.1rem);line-height:.98;font-weight:800;letter-spacing:-.04em;margin-top:14px}
+h2{letter-spacing:-.025em}
+.grad{background:none;color:inherit}
+.ver-pill{padding:0;border:0;background:none;color:var(--muted)}
+.pulse{display:none}
+.btn,.btn-lg,.btn-sm{border-radius:6px}
+.btn-primary{box-shadow:none}
+.btn-primary:hover,.btn-secondary:hover{transform:none}
+.hero-grid{align-items:start}
+.section{border-top:1px solid var(--line)}
+.gcard,.game-shell,.app-shot{border-radius:8px}
+.game-shell{box-shadow:0 30px 60px -40px rgba(0,0,0,.7)}
+.ov-kicker{text-transform:none;letter-spacing:0}
+.set-btn{font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;background:none;color:inherit;border:1px solid currentColor;border-radius:6px;padding:6px 12px}
+dialog.set{width:min(420px,92vw);background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:22px}
+dialog.set::backdrop{background:rgba(5,8,12,.6)}
+.set h2{font-size:1.3rem;margin:0 0 12px}
+.set fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0}
+.set legend{font-weight:700;padding-right:8px}
+.set label{display:inline-flex;gap:6px;margin-right:16px;align-items:center}
+.set a{color:var(--accent)}
+.set img{max-width:120px;max-height:60px;margin-bottom:6px}
+.fps{position:absolute;right:10px;bottom:10px;z-index:30;padding:3px 8px;background:rgba(0,0,0,.72);color:#fff;font:600 12px var(--mono);border-radius:4px;pointer-events:none}
+body[data-tab="home"] #ai,body[data-tab="ai"] #top>:not(#ai){display:none}
+body[data-tab="ai"] #ai{border-top:0}
+.nav a.nav-ai{white-space:nowrap}
+.nav a.nav-ai[aria-current="page"]{background:var(--primary);color:#fff}
 </style>
 </head>
 <body>
@@ -758,10 +798,11 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
       <a class="nav-sec" href="#download">Download</a>
       <a class="nav-sec" href="#demo">Demo</a>
       <a class="nav-sec" href="#docs">Docs</a>
-      <a class="nav-sec" href="#ai">AI</a>
-      <a class="nav-games" href="#games" aria-label="Games: play three browser games"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg>Games</a>
+      <a class="nav-ai" href="#ai">AI &amp; Notes</a>
+      <a class="nav-games" href="#games" aria-label="Games: play five browser games"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg>Games</a>
     </nav>
     <div class="top-cta">
+      <button type="button" class="set-btn" data-settings>Settings</button>
       <a class="icon-link" href="https://github.com/printerfix/printerfix.github.io" aria-label="Source code on GitHub" title="Source on GitHub"><svg class="ic ic-fill" aria-hidden="true"><use href="#i-github"/></svg></a>
       <a class="btn btn-primary btn-sm" href="https://github.com/printerfix/printerfix.github.io/releases"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Releases</a>
     </div>
@@ -1193,6 +1234,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
+          <button type="button" class="set-btn" data-settings>Video settings</button>
           <span class="game-bar-hint"><b>How to play:</b> pick a tower, then click or tap a lit pad beside the lane. Click a built tower to upgrade or sell it.</span>
           <span class="game-keys"><kbd>1</kbd>–<kbd>4</kbd> build <kbd>U</kbd> upgrade <kbd>X</kbd> sell <kbd>Space</kbd> next wave <kbd>P</kbd> pause <kbd>F</kbd> speed <kbd>Esc</kbd> cancel</span>
         </div>
@@ -1233,6 +1275,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
+          <button type="button" class="set-btn" data-settings>Video settings</button>
           <span class="game-bar-hint"><b>How to play:</b> move with WASD or the arrow keys, or drag on a touch screen. Your lantern fires at the nearest foe in sight. Smash pods, grab gold and hearts, find the key, then step on the glowing stair.</span>
           <span class="game-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows move <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
@@ -1275,6 +1318,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
+          <button type="button" class="set-btn" data-settings>Video settings</button>
           <span class="game-bar-hint"><b>How to play:</b> move with the arrow keys or WASD, or swipe on a touch screen. Box a cat in by pushing crates to block every exit; a whole row of crates moves if there is empty floor or a drain behind it. A boxed cat turns into cheese: walk over it for +50. The level is won when every cat is boxed in. Drains hold you for a moment, snap traps end a life, and yarn balls kill on touch.</span>
           <span class="game-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
@@ -1324,6 +1368,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
+          <button type="button" class="set-btn" data-settings>Video settings</button>
           <span class="game-bar-hint"><b>How to play:</b> move with A and D or the arrow keys, and jump with Space, W, or Up. Near a ladder, press S or Down to climb down and W or Up to climb up. Jump into a rope to grab it, then press jump again to let go. On a touch screen, hold the on-screen arrows to move, tap Jump to jump or climb up, and hold Down to climb down. Collect gold relics and reach the vault gate before the relic clock runs out.</span>
           <span class="game-keys"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> move <kbd>Space</kbd>/<kbd>W</kbd> jump <kbd>W</kbd><kbd>S</kbd> ladder <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
@@ -1381,6 +1426,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
+          <button type="button" class="set-btn" data-settings>Video settings</button>
           <span class="game-bar-hint"><b>How to play:</b> run with A and D or the arrow keys. Downhill slopes and boost strips build speed, and ramp lips launch you into the air. Jump with Space or W; hold it to spring higher. Hold J or F to fire. Press 1 to 4 to pick pulse, ricochet disc, arc coil, or micro-flare cells, or pass through glowing pickup cells to load them. Flares light dome vents and open a secret warp portal. Reach the gate, or fell the clockwork beetle, before the stage clock runs out.</span>
           <span class="game-keys"><kbd>A</kbd><kbd>D</kbd> move <kbd>Space</kbd> jump <kbd>J</kbd> fire <kbd>1</kbd>-<kbd>4</kbd> ammo <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
@@ -1490,6 +1536,49 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 })();
 </script>
 
+<dialog class="set" id="setDlg" aria-labelledby="setH">
+<h2 id="setH">Settings</h2>
+<fieldset><legend>Appearance</legend><label><input type="radio" name="theme" value="system">System</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></fieldset>
+<fieldset><legend>Video</legend><label><input type="checkbox" id="setFps">Show FPS</label><label><input type="checkbox" id="setFx">Enhanced graphics</label></fieldset>
+<fieldset><legend>Support</legend><a href="mailto:BibleAdvisory@proton.me">BibleAdvisory@proton.me</a></fieldset>
+<fieldset><img src="Tekton.jpg" alt="" onerror="this.remove()"><div>Built by <a href="https://bibleadvisory.com">BibleAdvisory.com</a> by Tekton</div></fieldset>
+<form method="dialog"><button class="set-btn">Close</button></form>
+</dialog>
+<script>
+(function(){
+  var d=document,dlg=d.getElementById('setDlg');
+  function get(k,f){try{return localStorage.getItem(k)||f}catch(e){return f}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var st=window.siteSettings={theme:get('theme','system'),fps:get('fps','0')==='1',fx:get('fx','1')==='1'};
+  var rules=[];
+  (function walk(list){Array.prototype.forEach.call(list,function(r){
+    if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))rules.push([r,r.media.mediaText]);
+  })})(d.querySelector('style').sheet.cssRules);
+  function theme(){
+    rules.forEach(function(p){p[0].media.mediaText=st.theme==='system'?p[1]:st.theme==='dark'?'all':'not all'});
+    d.documentElement.style.colorScheme=st.theme==='system'?'light dark':st.theme;
+  }
+  theme();
+  d.querySelectorAll('input[name=theme]').forEach(function(i){i.checked=i.value===st.theme;i.onchange=function(){st.theme=i.value;put('theme',i.value);theme()}});
+  [['setFps','fps'],['setFx','fx']].forEach(function(p){var i=d.getElementById(p[0]);i.checked=st[p[1]];i.onchange=function(){st[p[1]]=i.checked;put(p[1],i.checked?'1':'0')}});
+  d.querySelectorAll('[data-settings]').forEach(function(b){b.onclick=function(){dlg.showModal()}});
+})();
+</script>
+
+<script>
+(function(){
+  var link=document.querySelector('.nav-ai');
+  function tab(){
+    var h=location.hash,ai=h==='#ai',was=document.body.dataset.tab==='ai';
+    document.body.dataset.tab=ai?'ai':'home';
+    if(ai)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+    var t=!ai&&was&&h.length>1&&document.getElementById(h.slice(1));
+    requestAnimationFrame(function(){if(ai)window.scrollTo(0,0);else if(t)t.scrollIntoView()});
+  }
+  window.addEventListener('hashchange',tab);tab();
+})();
+</script>
+
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -1497,6 +1586,64 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 const $ = (id) => document.getElementById(id);
 
 let currentView = null;
+
+
+/* shared graphics upgrade: MSAA, grade + sharpen, reflections, FPS counter */
+function upgradeGraphics(THREE, Post, renderer, composer) {
+  const low = window.matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+  if (!low) composer.renderTarget1.samples = composer.renderTarget2.samples = 4;
+  const grade = new Post.ShaderPass({
+    uniforms: { tDiffuse: { value: null }, texel: { value: new THREE.Vector2(1 / 880, 1 / 560) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 texel; varying vec2 vUv;
+      void main(){
+        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        vec3 n = texture2D(tDiffuse, vUv + vec2(texel.x,0.)).rgb + texture2D(tDiffuse, vUv - vec2(texel.x,0.)).rgb
+               + texture2D(tDiffuse, vUv + vec2(0.,texel.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.,texel.y)).rgb;
+        c = clamp(c + (c - n * .25) * .35, 0., 1.);
+        float l = dot(c, vec3(.2126,.7152,.0722));
+        c = mix(vec3(l), c, 1.12);
+        c = mix(c, c * c * (3. - 2. * c), .18);
+        c *= 1. - .28 * smoothstep(.35, .85, distance(vUv, vec2(.5)));
+        c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - .5) / 255.;
+        gl_FragColor = vec4(c, 1.);
+      }`
+  });
+  grade.setSize = (w, h) => grade.uniforms.texel.value.set(1 / w, 1 / h);
+  composer.addPass(grade);
+  /* one invalid pixel is smeared by bloom into black flashes, so scrub it first */
+  composer.insertPass(new Post.ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: grade.material.vertexShader,
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      float safe(float v){ return (v >= 0. && v < 10000.) ? v : 0.; }
+      void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(safe(c.r), safe(c.g), safe(c.b), 1.); }`
+  }), 1);
+  const meter = document.createElement('div');
+  meter.className = 'fps'; meter.hidden = true;
+  renderer.domElement.parentNode.appendChild(meter);
+  const draw = composer.render.bind(composer);
+  let frames = 0, since = performance.now(), lit = false;
+  composer.render = (dt) => {
+    const st = window.siteSettings || { fx: true, fps: false };
+    grade.enabled = st.fx;
+    if (!lit) {
+      lit = true;
+      const scene = composer.passes[0].scene;
+      if (!scene.environment && !low) {
+        const pm = new THREE.PMREMGenerator(renderer);
+        scene.environment = pm.fromScene(new Post.RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.18;
+        pm.dispose();
+      }
+    }
+    draw(dt);
+    frames++;
+    const now = performance.now();
+    if (now - since >= 500) { meter.textContent = Math.round(frames * 1000 / (now - since)) + ' FPS'; frames = 0; since = now; }
+    meter.hidden = !st.fps;
+  };
+}
 
 function createGame(THREE, Post) {
   const { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = Post;
@@ -1651,6 +1798,7 @@ function createGame(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.68 : 0.82, 0.62, 0.62);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  upgradeGraphics(THREE, Post, renderer, composer);
 
   /* ---------- sky shader ---------- */
   const skyMat = new THREE.ShaderMaterial({
@@ -3690,6 +3838,7 @@ function createEmberdeep(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.55 : 0.74, 0.55, 0.58);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  upgradeGraphics(THREE, Post, renderer, composer);
 
   function makeTex(draw, size) {
     const c = document.createElement('canvas'); c.width = c.height = size;
@@ -4452,6 +4601,7 @@ function createEmberdeep(THREE, Post) {
     stageW = w; stageH = h;
     renderer.setSize(w, h, false); composer.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix(); frameCamera();
+    composer.render(); /* resizing clears the canvas: repaint before it shows */
     if (state.mode === 'ready') { camT.x = player.x; camT.z = player.z; }
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
@@ -4654,6 +4804,7 @@ function createCatsCrates(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.3 : 0.42, 0.5, 0.86);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  upgradeGraphics(THREE, Post, renderer, composer);
 
   /* ---------- table and tiles ---------- */
   const table = new THREE.Mesh(new RoundedBoxGeometry(17.2, 0.7, 11.2, 3, 0.28), new THREE.MeshStandardMaterial({ color: 0x132132, roughness: 0.72, metalness: 0.18 }));
@@ -5804,6 +5955,7 @@ function createCatsCrates(THREE, Post) {
     stageW = w; stageH = h;
     renderer.setSize(w, h, false); composer.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix(); frameCamera();
+    composer.render(); /* resizing clears the canvas: repaint before it shows */
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   window.addEventListener('resize', resize);
@@ -5984,6 +6136,7 @@ function createCanopyVault(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.5 : 0.62, 0.62, 0.9);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  upgradeGraphics(THREE, Post, renderer, composer);
   const hemi = new THREE.HemisphereLight(0xfff0cc, 0x2b3d26, 0.92); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffdc98, 2.2); sun.position.set(-14, 22, 18);
   sun.castShadow = true;
@@ -7188,6 +7341,7 @@ function createCanopyVault(THREE, Post) {
     if (w === stageW && h === stageH) return;
     stageW = w; stageH = h;
     renderer.setSize(w, h, false); composer.setSize(w, h);
+    composer.render(); /* resizing clears the canvas: repaint before it shows */
     camera.aspect = w / h; frameCamera();
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
@@ -7643,6 +7797,7 @@ function createVoltHopper(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.42 : 0.6, 0.55, 0.86);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  upgradeGraphics(THREE, Post, renderer, composer);
   const hemi = new THREE.HemisphereLight(0xffe8c8, 0x4a2a1a, 0.88); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffd9a0, 2.0); sun.position.set(-10, 24, 16); scene.add(sun);
   renderer.shadowMap.enabled = true;
@@ -8949,6 +9104,7 @@ function createVoltHopper(THREE, Post) {
     stageW = w; stageH = h;
     renderer.setSize(w, h, false); composer.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    composer.render(); /* resizing clears the canvas: repaint before it shows */
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   window.addEventListener('resize', resize);
@@ -9120,12 +9276,13 @@ function loadEngine() {
       import('three/addons/postprocessing/UnrealBloomPass.js'),
       import('three/addons/postprocessing/OutputPass.js'),
       import('three/addons/geometries/RoundedBoxGeometry.js'),
-      import('three/addons/environments/RoomEnvironment.js')
-    ]).then((mods) => ({
+      import('three/addons/environments/RoomEnvironment.js'),
+      import('three/addons/postprocessing/ShaderPass.js')
+    ]).then((mods) => (mods[0].Texture.DEFAULT_ANISOTROPY = 8, {
       THREE: mods[0],
       Post: {
         EffectComposer: mods[1].EffectComposer, RenderPass: mods[2].RenderPass, UnrealBloomPass: mods[3].UnrealBloomPass, OutputPass: mods[4].OutputPass,
-        RoundedBoxGeometry: mods[5].RoundedBoxGeometry, RoomEnvironment: mods[6].RoomEnvironment
+        RoundedBoxGeometry: mods[5].RoundedBoxGeometry, RoomEnvironment: mods[6].RoomEnvironment, ShaderPass: mods[7].ShaderPass
       }
     })).catch((err) => { enginePromise = null; throw err; });
   }
