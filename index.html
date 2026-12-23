@@ -1275,7 +1275,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
           </div>
         </div>
         <div class="game-bar">
-          <span class="game-bar-hint"><b>How to play:</b> move with the arrow keys or WASD, or swipe on a touch screen. Box a cat in by pushing crates to block every exit. A boxed cat turns into cheese: walk over it for +50. The level is won when every cat is boxed in. Drains hold you for a moment, snap traps end a life, and yarn balls kill on touch.</span>
+          <span class="game-bar-hint"><b>How to play:</b> move with the arrow keys or WASD, or swipe on a touch screen. Box a cat in by pushing crates to block every exit; a whole row of crates moves if there is empty floor or a drain behind it. A boxed cat turns into cheese: walk over it for +50. The level is won when every cat is boxed in. Drains hold you for a moment, snap traps end a life, and yarn balls kill on touch.</span>
           <span class="game-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>P</kbd> pause <kbd>Esc</kbd> resume</span>
         </div>
       </div>
@@ -5123,6 +5123,7 @@ function createCatsCrates(THREE, Post) {
   const baskets = [], yarns = [];
   const catsAlive = () => { let n = 0; for (const c of catPool) if (c.alive) n++; return n; };
   function catAt(x, y) { for (const c of catPool) if (c.alive && c.x === x && c.y === y) return c; return null; }
+  function yarnInCell(x, y) { for (const b of yarns) { const px = b.x + (b.nx - b.x) * b.t, py = b.y + (b.ny - b.y) * b.t; if (Math.abs(px - x) < 0.5 && Math.abs(py - y) < 0.5) return true; } return false; }
   function solidYarn(x, y) {
     if (x < 1 || x > 13 || y < 1 || y > 7) return true;
     const j = y * GW + x; return tile[j] !== FLOOR || crateGrid[j] !== 0;
@@ -5255,13 +5256,24 @@ function createCatsCrates(THREE, Post) {
     const j = ny * GW + nx;
     if (tile[j] !== FLOOR || catAt(nx, ny)) { bump(); return false; }
     if (crateGrid[j]) {
-      const bx = nx + dx, by = ny + dy;
-      if (bx < 1 || bx > 13 || by < 1 || by > 7) { bump(); return false; }
-      const bj = by * GW + bx;
-      if (tile[bj] !== FLOOR || crateGrid[bj] || item[bj] !== NONE || catAt(bx, by) || (mouse.x === bx && mouse.y === by)) { bump(); return false; }
-      const ci = crateGrid[j] - 1, c = cratePool[ci];
-      crateGrid[j] = 0; crateGrid[bj] = ci + 1; c.x = bx; c.y = by; c.kick = 1;
+      /* push the whole line of crates if the cell behind the last one is floor or a drain */
+      let n = 0, bx = nx, by = ny;
+      while (true) {
+        n++; bx += dx; by += dy;
+        if (bx < 1 || bx > 13 || by < 1 || by > 7) { bump(); return false; }
+        const bj = by * GW + bx;
+        if (crateGrid[bj]) continue;
+        if (tile[bj] !== FLOOR || catAt(bx, by) || yarnInCell(bx, by) || (item[bj] !== NONE && item[bj] !== DRAIN) || (mouse.x === bx && mouse.y === by)) { bump(); return false; }
+        break;
+      }
+      for (let k = n - 1; k >= 0; k--) {
+        const ox = nx + dx * k, oy = ny + dy * k, ci = crateGrid[oy * GW + ox] - 1, c = cratePool[ci];
+        crateGrid[oy * GW + ox] = 0; crateGrid[(oy + dy) * GW + (ox + dx)] = ci + 1; c.x = ox + dx; c.y = oy + dy; c.kick = 1;
+      }
       sfx.push(); burst(wx(nx), 0.16, wz(ny), 0xd9b38c, 4, 1.4, 1.2, 0.05, 0.35);
+      /* the last crate fills the drain it lands on */
+      const ej = by * GW + bx;
+      if (item[ej] === DRAIN) { item[ej] = NONE; const d = drainsFx.get(ej); if (d) d.sinkT = 0; burst(wx(bx), 0.3, wz(by), 0x7fd0ff, 8, 2.0, 2.0, 0.08, 0.5); }
     }
     mouse.dir = d; mouse.x = nx; mouse.y = ny; mouse.hop = 1;
     if (item[j] === CHEESE) { eatCheese(j); sfx.step(); }
@@ -5520,7 +5532,7 @@ function createCatsCrates(THREE, Post) {
       '<p class="ov-text">A tabletop block puzzle. Box every cat in with crates and walls. A boxed cat turns into cheese: eat it for +50, and the level is won when every cat is boxed in.</p>' +
       '<ul class="ov-list">' +
       '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with the arrow keys, WASD, or a swipe</li>' +
-      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cube"/></svg>Push crates to block every exit around a cat</li>' +
+      '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cube"/></svg>Push crates to block every exit: a whole row moves if there is empty floor or a drain behind it</li>' +
       '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-cheese"/></svg>A boxed cat turns into cheese. Eat it for +50</li>' +
       '<li><svg class="ic c-red" aria-hidden="true"><use href="#i-alert"/></svg>Drains freeze you. Snap traps, yarn balls, and cats end a life</li>' +
       '</ul>' +
