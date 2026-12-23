@@ -1410,7 +1410,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
             <p>Web Audio oscillators and noise buffers make each shot, blast, build, pickup, and alert. There are no audio files.</p>
           </article>
         </div>
-        <p class="game-fine">Vega Line, Emberdeep, Cats &amp; Crates, Canopy Vault, and Volt Hopper are original demos made for this page: their settings, names, units, levels, characters, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. Canopy Vault is an original 2.5D jungle-ruin platform runner with its own lantern courier, rooms, hazards, and sounds; it is not related to any classic platformer, brand, or character. Volt Hopper is an original 2.5D sci-fi slope runner with its own cyber-jerboa, domes, beetles, and sounds; it is not related to any classic run-and-gun game, brand, or character. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
+        <p class="game-fine">Vega Line, Emberdeep, Cats &amp; Crates, Canopy Vault, and Volt Hopper are original demos made for this page: their settings, names, units, levels, characters, and models are generated here. Cats &amp; Crates is an original block puzzle in the style of the classic 1990s mouse-and-cat grid games; its name, art, and levels are new. Canopy Vault is an original 2.5D jungle-ruin platform runner with its own lantern-bearing explorer, rooms, hazards, and sounds; it is not related to any classic platformer, brand, or character. Volt Hopper is an original 2.5D sci-fi slope runner with its own cybernetic bunny, domes, beetles, and sounds; it is not related to any classic run-and-gun game, brand, or character. No third-party game content is used. Each game loads Three.js from a public code network when it starts, so it needs an internet connection and WebGL.</p>
     </div>
   </section>
 </main>
@@ -6041,29 +6041,71 @@ function createCanopyVault(THREE, Post) {
     return mat;
   }
   const std = (color, o) => bend(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.95, metalness: 0 }, o || {})));
+  /* soft radial glow texture for halos, mist and light pools */
+  function glowTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const glowTex = glowTexture();
+  const haloMat = (color, op) => new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const HALO = { flame: haloMat(0xff9a3c, 0.58), gold: haloMat(0xffc860, 0.42), green: haloMat(0x58e08a, 0.5), mist: haloMat(0xffe2b8, 0.16) };
+  function halo(parent, mat, x, y, z, s) { const sp = new THREE.Sprite(mat); sp.position.set(x, y, z); sp.scale.set(s, s, 1); parent.add(sp); return sp; }
   const M = {
     stone: std(0xb9a078), stoneLt: std(0xe0c896), stoneDk: std(0x564e3c),
-    bark: std(0x4d3524, { roughness: 0.95 }), leaf: std(0x2f7c3e), leafDk: std(0x1c502f),
-    mud: std(0x3a2412, { roughness: 0.4, metalness: 0.18 }), rope: std(0xb98f58, { roughness: 1 }),
+    bark: std(0x4d3524, { roughness: 0.95 }), leaf: std(0x2f7c3e), leafDk: std(0x1c502f), leafLt: std(0x469a4e), leafSun: std(0x6ab85a),
+    mossDk: std(0x335a28, { roughness: 1 }),
+    mud: std(0x3a2412, { roughness: 0.4, metalness: 0.18 }), mudLt: std(0x5c3a1e, { roughness: 0.3, metalness: 0.2 }), rope: std(0xb98f58, { roughness: 1 }),
     water: std(0x1a9fb0, { roughness: 0.16, metalness: 0.3, transparent: true, opacity: 0.86 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb43c, emissiveIntensity: 2.6, roughness: 0.3, metalness: 0.5 }),
-    flame: new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xff8a28, emissiveIntensity: 3.0, roughness: 0.5 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb43c, emissiveIntensity: 1.9, roughness: 0.3, metalness: 0.5 }),
+    flame: new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xff8a28, emissiveIntensity: 2.3, roughness: 0.5 }),
+    flameCore: new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xffd070, emissiveIntensity: 2.5, roughness: 0.4 }),
     glowGreen: bend(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.82, 0.48), toneMapped: false, fog: false })),
-    drum: std(0x8a8377), turtle: std(0x4c6b3a), turtleBelly: std(0xbba36a)
+    drum: std(0x8a8377), drumDk: std(0x5e584d), turtle: std(0x4c6b3a), turtleDk: std(0x33502a), turtleBelly: std(0xbba36a), tooth: std(0xf2ead2, { roughness: 0.5 }),
+    clay: std(0xb56a3e, { roughness: 0.85 }), clayDk: std(0x7e4526, { roughness: 0.9 }), glyph: std(0x3f382b, { roughness: 0.9 }), ropeDk: std(0x6e4f2c, { roughness: 1 }), turtleEye: std(0xf2c14e, { roughness: 0.4 }),
+    glint: new THREE.MeshBasicMaterial({ map: glowTex, color: 0xbff4ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
   };
   const PM = {
-    poncho: new THREE.MeshStandardMaterial({ color: 0xc2542f, roughness: 0.9 }), stripe: new THREE.MeshStandardMaterial({ color: 0xf1d9a6, roughness: 0.9 }),
-    skin: new THREE.MeshStandardMaterial({ color: 0xe0a878, roughness: 0.85 }), hat: new THREE.MeshStandardMaterial({ color: 0xd9b36a, roughness: 0.95 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }), glow: new THREE.MeshStandardMaterial({ color: 0xffe6b0, emissive: 0xffbe55, emissiveIntensity: 3.4, roughness: 0.4 })
+    leather: new THREE.MeshStandardMaterial({ color: 0x8a5630, roughness: 0.82 }),
+    leatherLt: new THREE.MeshStandardMaterial({ color: 0xb27c4a, roughness: 0.8 }),
+    leatherDk: new THREE.MeshStandardMaterial({ color: 0x4d2f18, roughness: 0.88 }),
+    shirt: new THREE.MeshStandardMaterial({ color: 0xd9c692, roughness: 0.95 }),
+    pants: new THREE.MeshStandardMaterial({ color: 0x5e5637, roughness: 0.95 }),
+    scarf: new THREE.MeshStandardMaterial({ color: 0xb5462c, roughness: 0.92 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0xdca274, roughness: 0.82 }),
+    skinDk: new THREE.MeshStandardMaterial({ color: 0xc48c60, roughness: 0.85 }),
+    hair: new THREE.MeshStandardMaterial({ color: 0x35200f, roughness: 1 }),
+    hat: new THREE.MeshStandardMaterial({ color: 0x7d5d3b, roughness: 0.94 }),
+    hatEdge: new THREE.MeshStandardMaterial({ color: 0x5c4126, roughness: 0.95 }),
+    hatBand: new THREE.MeshStandardMaterial({ color: 0x33200f, roughness: 0.95 }),
+    feather: new THREE.MeshStandardMaterial({ color: 0x3f8f6a, roughness: 0.8 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xe9dcb8, roughness: 0.95 }),
+    eyeW: new THREE.MeshStandardMaterial({ color: 0xf7f2e2, roughness: 0.45 }),
+    pupil: new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.4 }),
+    mouth: new THREE.MeshStandardMaterial({ color: 0x5a2c1c, roughness: 0.8 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xd6a04a, roughness: 0.35, metalness: 0.75 }),
+    sole: new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.95 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
+    glow: new THREE.MeshStandardMaterial({ color: 0xffe6b0, emissive: 0xffbe55, emissiveIntensity: 2.0, roughness: 0.4 })
   };
   const GEO = {
     box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), cone: new THREE.ConeGeometry(0.5, 1, 7),
-    sph: new THREE.SphereGeometry(0.5, 10, 8), oct: new THREE.OctahedronGeometry(0.5, 0), plane: new THREE.PlaneGeometry(1, 1)
+    sph: new THREE.SphereGeometry(0.5, 10, 8), oct: new THREE.OctahedronGeometry(0.5, 0), plane: new THREE.PlaneGeometry(1, 1),
+    cap: new THREE.CapsuleGeometry(0.5, 0.6, 4, 10), disc: new THREE.CylinderGeometry(0.5, 0.5, 1, 22),
+    torus: new THREE.TorusGeometry(0.5, 0.16, 6, 14), ring: new THREE.TorusGeometry(0.5, 0.07, 6, 20), ico: new THREE.IcosahedronGeometry(0.5, 0)
   };
   function mesh(parent, geo, mat, x, y, z, sx, sy, sz, ry, rz) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z); m.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
     if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+    parent.add(m); return m;
+  }
+  function meshR(parent, geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+    m.rotation.set(rx || 0, ry || 0, rz || 0);
     parent.add(m); return m;
   }
   function beamMat(color, op) {
@@ -6083,6 +6125,7 @@ function createCanopyVault(THREE, Post) {
   }
   const beamBack = beamMat(0xffc878, 0.24), beamFront = beamMat(0xffd58c, 0.11);
   const layerMat = bend(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
+  const decoMat = bend(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }));
   /* ---------- handcrafted room patterns: 3 sectors x 12 rooms ---------- */
   const PATTERNS = [
     ['intro', 'gap', 'ladder', 'mud', 'rope', 'drum', 'gap', 'turtle', 'ladder', 'mud', 'rope', 'finish'],
@@ -6134,27 +6177,132 @@ function createCanopyVault(THREE, Post) {
   const input = { left: false, right: false, up: false, down: false };
   let jumpQueued = false, simT = 0, clockT = 0, acc = 0, lastTs = 0, raf = 0, stageW = 0, stageH = 0, shake = 0, camX = 12, camY = -1.25, overlayKind = '';
   const cam = { dist: 21 };
-  let sectorGroup = null, rooms = [], roomGroups = [], ropes = [], drums = [], turtles = [], muds = [], relics = [], torches = [], beams = [];
+  let sectorGroup = null, rooms = [], roomGroups = [], ropes = [], drums = [], turtles = [], muds = [], relics = [], torches = [], beams = [], vines = [], glints = [], mists = [];
 
-  /* ---------- the lantern courier ---------- */
+  /* ---------- the explorer: a weathered jungle adventurer ---------- */
   const courier = new THREE.Group(); scene.add(courier);
-  mesh(courier, GEO.cone, PM.poncho, 0, 0.7, 0, 0.92, 1.0, 0.76);
-  mesh(courier, GEO.cyl, PM.stripe, 0, 0.82, 0, 0.84, 0.12, 0.72);
-  mesh(courier, GEO.sph, PM.skin, 0, 1.33, 0, 0.44, 0.46, 0.44);
-  mesh(courier, GEO.cone, PM.hat, 0, 1.68, -0.02, 0.86, 0.4, 0.86);
-  mesh(courier, GEO.cyl, PM.dark, 0, 1.5, 0, 1.0, 0.05, 1.0);
-  mesh(courier, GEO.box, PM.dark, -0.3, 0.82, -0.12, 0.3, 0.42, 0.24);
-  mesh(courier, GEO.box, PM.dark, -0.14, 0.16, 0.02, 0.16, 0.34, 0.2);
-  mesh(courier, GEO.box, PM.dark, 0.14, 0.16, 0.02, 0.16, 0.34, 0.2);
-  const armG = new THREE.Group(); armG.position.set(0.2, 0.94, 0.1); courier.add(armG);
-  mesh(armG, GEO.box, PM.poncho, 0.2, -0.05, 0, 0.46, 0.14, 0.14);
-  const lanternG = new THREE.Group(); lanternG.position.set(0.58, 0, 0); armG.add(lanternG);
-  mesh(lanternG, GEO.cyl, PM.dark, 0, 0.02, 0, 0.22, 0.07, 0.22);
-  mesh(lanternG, GEO.sph, PM.glow, 0, -0.2, 0, 0.3, 0.38, 0.3);
-  mesh(lanternG, GEO.cyl, PM.dark, 0, -0.42, 0, 0.2, 0.06, 0.2);
+  const pc = {};
+  function limb(parent, mat, x, y, z, len, dia, rx, rz) {
+    return meshR(parent, GEO.cap, mat, x, y, z, dia, len / 1.6, dia, rx || 0, 0, rz || 0);
+  }
+  /* legs: olive cargo trousers, knee patches, rugged leather boots */
+  function buildLeg(z) {
+    const g = new THREE.Group(); g.position.set(0, 0.62, z); courier.add(g);
+    limb(g, PM.pants, 0.0, -0.14, 0, 0.36, 0.21, 0, 0.06);
+    mesh(g, GEO.sph, PM.leatherDk, 0.055, -0.29, 0, 0.17, 0.15, 0.18);
+    limb(g, PM.pants, 0.0, -0.4, 0, 0.26, 0.17, 0, -0.04);
+    mesh(g, GEO.box, PM.pants, -0.02, -0.2, z > 0 ? 0.095 : -0.095, 0.14, 0.16, 0.05);
+    mesh(g, GEO.cyl, PM.leatherLt, 0.0, -0.36, 0, 0.25, 0.08, 0.25);
+    mesh(g, GEO.cyl, PM.leatherDk, 0.0, -0.45, 0, 0.2, 0.16, 0.2);
+    mesh(g, GEO.box, PM.leatherDk, 0.08, -0.555, 0, 0.34, 0.12, 0.2);
+    mesh(g, GEO.sph, PM.leatherDk, 0.23, -0.565, 0, 0.15, 0.11, 0.19);
+    mesh(g, GEO.box, PM.sole, 0.07, -0.612, 0, 0.38, 0.045, 0.22);
+    mesh(g, GEO.box, PM.sole, -0.08, -0.59, 0, 0.12, 0.08, 0.2);
+    mesh(g, GEO.box, PM.leatherLt, 0.095, -0.45, 0, 0.035, 0.13, 0.11);
+    mesh(g, GEO.box, PM.leatherLt, 0.105, -0.5, 0, 0.035, 0.1, 0.12);
+    mesh(g, GEO.sph, PM.brass, 0.11, -0.4, 0.075, 0.035, 0.035, 0.035);
+    return g;
+  }
+  pc.legN = buildLeg(0.135); pc.legF = buildLeg(-0.135);
+  /* torso: khaki shirt, weathered leather jacket, brass buckles, satchel */
+  const torso = new THREE.Group(); torso.position.set(0, 0.64, 0); courier.add(torso);
+  mesh(torso, GEO.sph, PM.pants, 0, 0.02, 0, 0.44, 0.36, 0.46);
+  mesh(torso, GEO.cyl, PM.leatherDk, 0, 0.1, 0, 0.54, 0.1, 0.52);
+  mesh(torso, GEO.box, PM.brass, 0.26, 0.1, 0.03, 0.05, 0.11, 0.13);
+  mesh(torso, GEO.box, PM.leather, -0.1, 0.05, 0.25, 0.2, 0.2, 0.1);
+  mesh(torso, GEO.box, PM.leatherLt, -0.1, 0.12, 0.265, 0.21, 0.08, 0.11);
+  mesh(torso, GEO.sph, PM.brass, -0.1, 0.08, 0.325, 0.04, 0.04, 0.03);
+  mesh(torso, GEO.sph, PM.leather, -0.04, 0.42, 0, 0.62, 0.66, 0.54);
+  mesh(torso, GEO.sph, PM.shirt, 0.09, 0.4, 0.04, 0.5, 0.58, 0.42);
+  mesh(torso, GEO.box, PM.shirt, 0.3, 0.44, 0.03, 0.05, 0.42, 0.12);
+  for (let k = 0; k < 3; k++) mesh(torso, GEO.sph, PM.brass, 0.335, 0.3 + k * 0.13, 0.03, 0.035, 0.035, 0.035);
+  meshR(torso, GEO.box, PM.leatherLt, 0.2, 0.6, 0.13, 0.1, 0.3, 0.15, 0, 0.2, -0.42);
+  meshR(torso, GEO.box, PM.leatherLt, 0.2, 0.6, -0.1, 0.1, 0.3, 0.15, 0, -0.2, -0.42);
+  mesh(torso, GEO.cyl, PM.leatherDk, 0, 0.74, 0.02, 0.36, 0.1, 0.34);
+  mesh(torso, GEO.box, PM.leatherLt, 0.02, 0.36, 0.275, 0.2, 0.16, 0.035);
+  mesh(torso, GEO.box, PM.leatherDk, 0.02, 0.44, 0.285, 0.22, 0.055, 0.035);
+  mesh(torso, GEO.sph, PM.brass, 0.02, 0.43, 0.31, 0.035, 0.035, 0.025);
+  const strap = mesh(torso, GEO.ring, PM.leatherDk, 0, 0.42, 0, 0.74, 0.74, 0.74);
+  strap.rotation.set(Math.PI / 2, 0, 0); strap.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), 0.72);
+  const bag = new THREE.Group(); bag.position.set(-0.12, 0.1, 0.3); torso.add(bag); pc.bag = bag;
+  mesh(bag, GEO.box, PM.leather, 0, 0, 0, 0.36, 0.3, 0.16);
+  mesh(bag, GEO.box, PM.leatherLt, 0, 0.07, 0.02, 0.38, 0.17, 0.17);
+  mesh(bag, GEO.box, PM.leatherDk, 0, 0.02, 0.095, 0.07, 0.24, 0.03);
+  mesh(bag, GEO.box, PM.brass, 0, -0.02, 0.115, 0.09, 0.07, 0.025);
+  mesh(bag, GEO.sph, PM.brass, 0.15, -0.1, 0.085, 0.06, 0.06, 0.03);
+  mesh(bag, GEO.sph, PM.brass, -0.15, -0.1, 0.085, 0.06, 0.06, 0.03);
+  meshR(bag, GEO.cyl, PM.paper, 0.02, 0.19, 0.0, 0.09, 0.44, 0.09, 0, 0, Math.PI / 2);
+  meshR(bag, GEO.cyl, PM.leatherDk, -0.13, 0.19, 0.0, 0.11, 0.05, 0.11, 0, 0, Math.PI / 2);
+  meshR(bag, GEO.cyl, PM.leatherDk, 0.17, 0.19, 0.0, 0.11, 0.05, 0.11, 0, 0, Math.PI / 2);
+  meshR(bag, GEO.box, PM.leatherDk, -0.02, 0.2, 0.0, 0.06, 0.3, 0.12, 0, 0, 0.5);
+  /* red neckerchief with fluttering tails */
+  const scarfRing = mesh(courier, GEO.torus, PM.scarf, 0, 1.17, 0.01, 0.56, 0.5, 0.5);
+  scarfRing.rotation.x = Math.PI / 2;
+  mesh(courier, GEO.sph, PM.scarf, -0.2, 1.12, 0.02, 0.14, 0.13, 0.14);
+  pc.scarfA = new THREE.Group(); pc.scarfA.position.set(-0.22, 1.12, 0.02); courier.add(pc.scarfA);
+  mesh(pc.scarfA, GEO.box, PM.scarf, -0.17, -0.02, 0, 0.36, 0.1, 0.035);
+  pc.scarfB = new THREE.Group(); pc.scarfB.position.set(-0.22, 1.1, -0.02); courier.add(pc.scarfB);
+  mesh(pc.scarfB, GEO.box, PM.scarf, -0.13, -0.03, 0, 0.28, 0.085, 0.03);
+  /* head: three-quarter turn to camera, expressive face, fedora */
+  const headG = new THREE.Group(); headG.position.set(0.03, 1.36, 0.02); headG.rotation.y = -0.5; courier.add(headG); pc.headG = headG;
+  mesh(headG, GEO.sph, PM.skin, 0, 0, 0, 0.46, 0.46, 0.44);
+  mesh(headG, GEO.sph, PM.skin, 0.06, -0.1, 0.02, 0.37, 0.32, 0.36);
+  mesh(headG, GEO.sph, PM.skinDk, 0.075, -0.145, 0.03, 0.34, 0.22, 0.33);
+  mesh(headG, GEO.sph, PM.skin, 0.0, 0.0, 0.235, 0.1, 0.17, 0.08);
+  mesh(headG, GEO.sph, PM.skin, 0.0, 0.0, -0.235, 0.1, 0.17, 0.08);
+  mesh(headG, GEO.sph, PM.hair, -0.06, 0.0, 0, 0.46, 0.43, 0.47);
+  mesh(headG, GEO.box, PM.hair, -0.02, -0.05, 0.215, 0.11, 0.2, 0.05);
+  mesh(headG, GEO.box, PM.hair, -0.02, -0.05, -0.215, 0.11, 0.2, 0.05);
+  mesh(headG, GEO.sph, PM.hair, 0.19, 0.15, 0.05, 0.15, 0.1, 0.32);
+  meshR(headG, GEO.cone, PM.skin, 0.25, -0.02, 0, 0.12, 0.17, 0.11, 0, 0, -Math.PI / 2);
+  function buildEye(z) {
+    const g = new THREE.Group(); g.position.set(0.195, 0.055, z); headG.add(g);
+    mesh(g, GEO.sph, PM.eyeW, 0, 0, 0, 0.115, 0.135, 0.105);
+    mesh(g, GEO.sph, PM.pupil, 0.045, 0, 0, 0.062, 0.08, 0.062);
+    mesh(g, GEO.sph, PM.eyeW, 0.072, 0.022, 0.012, 0.022, 0.024, 0.02);
+    return g;
+  }
+  pc.eyeL = buildEye(0.098); pc.eyeR = buildEye(-0.098);
+  pc.brows = new THREE.Group(); headG.add(pc.brows);
+  meshR(pc.brows, GEO.box, PM.hair, 0.2, 0.135, 0.1, 0.05, 0.038, 0.135, 0.14, 0, 0);
+  meshR(pc.brows, GEO.box, PM.hair, 0.2, 0.135, -0.1, 0.05, 0.038, 0.135, -0.14, 0, 0);
+  pc.mouth = new THREE.Group(); pc.mouth.position.set(0.212, -0.095, 0); headG.add(pc.mouth);
+  mesh(pc.mouth, GEO.box, PM.mouth, 0, 0, 0, 0.03, 0.026, 0.085);
+  meshR(pc.mouth, GEO.box, PM.mouth, -0.008, 0.012, 0.058, 0.03, 0.026, 0.05, -0.5, 0, 0);
+  meshR(pc.mouth, GEO.box, PM.mouth, -0.008, 0.012, -0.058, 0.03, 0.026, 0.05, 0.5, 0, 0);
+  const hatG = new THREE.Group(); hatG.position.set(0, 0.215, -0.01); hatG.rotation.z = 0.11; headG.add(hatG); pc.hat = hatG;
+  mesh(hatG, GEO.disc, PM.hat, 0, 0.02, 0, 0.98, 0.045, 0.86);
+  const brimEdge = mesh(hatG, GEO.ring, PM.hatEdge, 0, 0.035, 0, 0.98, 0.86, 0.5); brimEdge.rotation.x = Math.PI / 2;
+  mesh(hatG, GEO.cyl, PM.hat, 0, 0.06, 0, 0.46, 0.12, 0.42);
+  mesh(hatG, GEO.sph, PM.hat, 0, 0.12, 0, 0.46, 0.36, 0.42);
+  mesh(hatG, GEO.cyl, PM.hatBand, 0, 0.075, 0, 0.475, 0.07, 0.435);
+  meshR(hatG, GEO.sph, PM.feather, -0.1, 0.2, 0.225, 0.36, 0.085, 0.035, 0, 0, 0.5);
+  meshR(hatG, GEO.box, PM.hatBand, -0.02, 0.1, 0.235, 0.12, 0.07, 0.03, 0, 0, 0.5);
+  /* lantern arm (near side) with a brass-caged lantern */
+  const armG = new THREE.Group(); armG.position.set(0.1, 1.02, 0.17); courier.add(armG);
+  mesh(armG, GEO.sph, PM.leather, 0, 0, 0, 0.26, 0.24, 0.26);
+  limb(armG, PM.leather, 0.15, -0.03, 0, 0.3, 0.19, 0, -Math.PI / 2);
+  meshR(armG, GEO.cyl, PM.leatherLt, 0.3, -0.04, 0, 0.21, 0.07, 0.21, 0, 0, Math.PI / 2);
+  limb(armG, PM.skin, 0.42, -0.045, 0, 0.24, 0.15, 0, -Math.PI / 2);
+  mesh(armG, GEO.sph, PM.skin, 0.55, -0.05, 0, 0.17, 0.16, 0.17);
+  mesh(armG, GEO.sph, PM.skin, 0.57, -0.01, 0.07, 0.08, 0.07, 0.07);
+  const lanternG = new THREE.Group(); lanternG.position.set(0.6, -0.06, 0); armG.add(lanternG);
+  mesh(lanternG, GEO.torus, PM.brass, 0, 0.05, 0, 0.2, 0.2, 0.2);
+  mesh(lanternG, GEO.cone, PM.brass, 0, 0.0, 0, 0.26, 0.12, 0.26);
+  mesh(lanternG, GEO.cyl, PM.dark, 0, -0.06, 0, 0.22, 0.06, 0.22);
+  mesh(lanternG, GEO.sph, PM.glow, 0, -0.22, 0, 0.28, 0.36, 0.28);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; mesh(lanternG, GEO.box, PM.brass, Math.cos(a) * 0.125, -0.22, Math.sin(a) * 0.125, 0.028, 0.32, 0.028); }
+  const lring = mesh(lanternG, GEO.ring, PM.brass, 0, -0.22, 0, 0.3, 0.3, 0.3); lring.rotation.x = Math.PI / 2;
+  mesh(lanternG, GEO.cyl, PM.dark, 0, -0.42, 0, 0.24, 0.07, 0.24);
+  mesh(lanternG, GEO.sph, PM.dark, 0, -0.47, 0, 0.1, 0.08, 0.1);
+  /* far arm swings as the explorer runs */
+  pc.armB = new THREE.Group(); pc.armB.position.set(0.08, 1.0, -0.17); courier.add(pc.armB);
+  mesh(pc.armB, GEO.sph, PM.leather, 0, 0, 0, 0.24, 0.22, 0.24);
+  limb(pc.armB, PM.leather, 0.05, -0.15, 0, 0.3, 0.18, 0, 0.18);
+  limb(pc.armB, PM.skin, 0.1, -0.36, 0, 0.24, 0.14, 0, 0.1);
+  mesh(pc.armB, GEO.sph, PM.leatherDk, 0.12, -0.49, 0, 0.17, 0.16, 0.17);
   const lamp = new THREE.PointLight(0xffc46a, 8, 5.2, 2); lamp.position.set(0.6, 0.7, 1.0); courier.add(lamp);
-  courier.traverse((o) => { if (o.isMesh) o.castShadow = o.material !== PM.glow; });
-  /* foreground leaf corners, fixed to the camera (ahead of the track) */
+  courier.traverse((o) => { if (o.isMesh) o.castShadow = o.material !== PM.glow && !o.material.transparent; });  /* foreground leaf corners, fixed to the camera (ahead of the track) */
   const fg = new THREE.Group(); camera.add(fg);
   const fgMat = new THREE.MeshBasicMaterial({ color: 0x0e2018, fog: false });
   const fgSlots = [[-1.03, 1.07, 0.52], [1.0, 1.08, 0.58], [-1.04, -1.06, 0.46], [1.0, -1.07, 0.52]];
@@ -6172,16 +6320,30 @@ function createCanopyVault(THREE, Post) {
   const flyGeo = new THREE.BufferGeometry(); flyGeo.setAttribute('position', new THREE.BufferAttribute(flyPos, 3));
   const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ color: 0xffecaa, size: 0.22, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
   flies.frustumCulled = false; camera.add(flies);
+  /* distant birds wheeling across the sky */
+  const birdG = new THREE.Group(); camera.add(birdG);
+  const birdMat = new THREE.MeshBasicMaterial({ color: 0x1d2a24, fog: false });
+  const birds = [];
+  {
+    const r = mulberry32(0xB12D);
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.Group(); birdG.add(g);
+      const wl = mesh(g, GEO.box, birdMat, -0.28, 0, 0, 0.56, 0.035, 0.16); wl.rotation.z = 0.25;
+      const wr = mesh(g, GEO.box, birdMat, 0.28, 0, 0, 0.56, 0.035, 0.16); wr.rotation.z = -0.25;
+      birds.push({ g, wl, wr, x: (r() * 2 - 1) * 14, y: 3.2 + r() * 4.2, sp: 0.35 + r() * 0.4, ph: r() * 6, s: 0.55 + r() * 0.5, z: -46 - r() * 10, dir: i % 2 ? 1 : -1 });
+    }
+  }
   /* ---------- building a sector of rooms ---------- */
-  function instanced(group, geo, mat, list) {
+  function instanced(group, geo, mat, list, noShadow) {
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     const d = new THREE.Object3D(), c = new THREE.Color();
     list.forEach((it, i) => {
-      d.position.set(it.x, it.y, it.z); d.scale.set(it.sx, it.sy, it.sz); d.rotation.set(0, 0, it.rz || 0); d.updateMatrix();
+      d.position.set(it.x, it.y, it.z); d.scale.set(it.sx, it.sy, it.sz); d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0); d.updateMatrix();
       im.setMatrixAt(i, d.matrix); c.setHex(it.c); im.setColorAt(i, c);
     });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.frustumCulled = false; group.add(im);
+    im.frustumCulled = false; if (noShadow) { im.castShadow = false; im.userData.noShadow = true; }
+    group.add(im); return im;
   }
   function buildRoom(g, sp, r) {
     const base = r * ROOM_W, solids = [];
@@ -6226,31 +6388,52 @@ function createCanopyVault(THREE, Post) {
     if (r % 2 === 0) mesh(g, GEO.box, M.stone, 12, 5.95, -2.5, 21.4, 0.42, 0.72);
     mesh(g, GEO.box, M.leaf, 5.4, 4.9, -2.2, 0.14, 2.0, 0.14);
     mesh(g, GEO.box, M.leafDk, 18.6, 5.0, -2.3, 0.14, 1.8, 0.14);
-    /* trees behind the track */
-    function tree(tx, tz, th, leafW) {
-      mesh(g, GEO.cyl, M.bark, tx, th / 2, tz, 0.95, th, 0.95);
-      mesh(g, GEO.sph, M.leaf, tx, th + 0.4, tz - 0.2, leafW, leafW * 0.42, leafW * 0.62);
-      mesh(g, GEO.sph, M.leafDk, tx + leafW * 0.22, th + 1.3, tz - 0.6, leafW * 0.66, leafW * 0.32, leafW * 0.5);
-      mesh(g, GEO.sph, M.leaf, tx - leafW * 0.26, th + 0.9, tz, leafW * 0.5, leafW * 0.26, leafW * 0.42);
+    /* trees behind the track: buttress roots, forked limbs, layered canopy, hanging moss */
+    function tree(tx, tz, th, leafW, seed) {
+      const tr = mulberry32((0x7EE0 + seed * 131) >>> 0);
+      mesh(g, GEO.cyl, M.bark, tx, th * 0.28, tz, 1.15, th * 0.56, 1.15);
+      mesh(g, GEO.cyl, M.bark, tx + 0.08, th * 0.74, tz, 0.82, th * 0.5, 0.82);
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.09 + seed;
+        meshR(g, GEO.sph, M.bark, tx + Math.cos(a) * 0.55, 0.16, tz + Math.sin(a) * 0.32, 0.95, 0.42, 0.55, 0, a, 0);
+      }
+      meshR(g, GEO.cyl, M.bark, tx + 0.6, th * 0.78 + 0.4, tz + 0.1, 0.34, 2.3, 0.34, 0, 0, -0.85);
+      meshR(g, GEO.cyl, M.bark, tx - 0.55, th * 0.82 + 0.35, tz - 0.2, 0.3, 2.0, 0.3, 0, 0, 0.9);
+      mesh(g, GEO.sph, M.leafDk, tx, th + 0.2, tz - 0.5, leafW, leafW * 0.44, leafW * 0.6);
+      mesh(g, GEO.sph, M.leaf, tx + leafW * 0.2, th + 1.25, tz - 0.7, leafW * 0.68, leafW * 0.34, leafW * 0.5);
+      mesh(g, GEO.sph, M.leafLt, tx - leafW * 0.28, th + 0.95, tz + 0.05, leafW * 0.5, leafW * 0.3, leafW * 0.44);
+      mesh(g, GEO.sph, M.leaf, tx + leafW * 0.04, th + 2.0, tz - 0.3, leafW * 0.42, leafW * 0.24, leafW * 0.36);
+      mesh(g, GEO.sph, M.leafSun, tx + leafW * 0.32, th + 1.8, tz + 0.3, leafW * 0.3, leafW * 0.16, leafW * 0.26);
+      mesh(g, GEO.sph, M.leafDk, tx - leafW * 0.38, th + 0.4, tz + 0.1, leafW * 0.36, leafW * 0.2, leafW * 0.3);
+      for (let k = 0; k < 4; k++) {
+        const hx = tx + (tr() - 0.5) * leafW * 0.9, hz = tz + 0.2 + tr() * 0.5, hl = 1.2 + tr() * 2.2;
+        mesh(g, GEO.cyl, M.leafDk, hx, th - 0.1 - hl / 2, hz, 0.08, hl, 0.08);
+        mesh(g, GEO.sph, M.mossDk, hx, th - 0.2 - hl, hz, 0.3, 0.4, 0.3);
+      }
     }
-    tree(sp.treeX, -2.9, 5.2, 5.6);
-    if (sp.tree2 >= 0) tree(sp.tree2, -4.6, 6.6, 7.0);
-    /* torch on the aqueduct wall (blooms) */
+    tree(sp.treeX, -2.9, 5.2, 5.6, 1);
+    if (sp.tree2 >= 0) tree(sp.tree2, -4.6, 6.6, 7.0, 2);
+    /* torch on the aqueduct wall (blooms): carved bracket, bowl, twin flame, halo */
     { const tx = sp.torch, ty = LOWER + 3.05;
-      mesh(g, GEO.box, M.bark, tx, ty - 0.55, -3.2, 0.2, 0.8, 0.2);
-      mesh(g, GEO.box, M.stoneDk, tx, ty - 0.95, -3.12, 0.5, 0.16, 0.5);
-      const fl = mesh(g, GEO.cone, M.flame, tx, ty, -3.08, 0.42, 0.78, 0.42);
-      torches.push({ m: fl, ph: r * 1.3 + tx }); }
+      mesh(g, GEO.box, M.stone, tx, ty - 0.72, -3.24, 0.66, 0.9, 0.14);
+      mesh(g, GEO.box, M.stoneLt, tx, ty - 1.12, -3.14, 0.7, 0.14, 0.36);
+      meshR(g, GEO.box, M.bark, tx, ty - 0.62, -3.08, 0.2, 0.74, 0.2, 0.3, 0, 0);
+      mesh(g, GEO.cyl, M.stoneDk, tx, ty - 0.28, -3.02, 0.5, 0.2, 0.44);
+      const fl = mesh(g, GEO.cone, M.flame, tx, ty + 0.18, -3.02, 0.4, 0.8, 0.4);
+      const fc = mesh(g, GEO.cone, M.flameCore, tx, ty + 0.12, -2.94, 0.22, 0.5, 0.22);
+      halo(g, HALO.flame, tx, ty + 0.16, -2.9, 1.8);
+      torches.push({ m: fl, m2: fc, ph: r * 1.3 + tx }); }
     /* volumetric-style sunbeams: additive, depthWrite off */
     const b1 = mesh(g, GEO.plane, beamBack, sp.beamX, 2.1, -1.5, 3.1, 15.5, 1, 0, -0.42);
     const b2 = mesh(g, GEO.plane, beamFront, sp.beamX2, 1.7, 1.75, 2.1, 14, 1, 0, -0.4);
     beams.push({ m: b1, rz: -0.42, ph: r * 0.9 }, { m: b2, rz: -0.4, ph: r * 1.4 + 1 });
-    /* ladder */
+    /* ladder with rope lashings */
     if (sp.ladder !== null) {
       const lw = sp.ladder;
       for (const dx of [-0.36, 0.36]) mesh(g, GEO.box, M.bark, lw + dx, -2.4, 1.3, 0.11, 6.5, 0.13);
       for (let i = 0; i < 12; i++) mesh(g, GEO.box, M.stoneLt, lw, -5.25 + i * 0.52, 1.3, 0.82, 0.1, 0.13);
       mesh(g, GEO.box, M.stoneLt, lw, 0.9, 1.3, 0.84, 0.16, 0.2);
+      for (const lx of [-0.36, 0.36]) for (const ly of [0.8, -1.6, -2.65, -5.28]) mesh(g, GEO.box, M.ropeDk, lw + lx, ly, 1.3, 0.17, 0.13, 0.18);
     }
     /* shortcut tunnel exit in the aqueduct (glows) */
     if (sp.tunnel) {
@@ -6258,14 +6441,31 @@ function createCanopyVault(THREE, Post) {
       mesh(g, GEO.box, M.stone, 23.95, LOWER + 1.35, 1.05, 0.5, 2.7, 0.55);
       mesh(g, GEO.box, M.stone, 23.3, LOWER + 2.85, 1.05, 2.2, 0.55, 0.55);
       mesh(g, GEO.box, M.glowGreen, 23.32, LOWER + 1.25, 0.8, 1.25, 2.3, 0.1);
+      halo(g, HALO.green, 23.32, LOWER + 1.3, 0.62, 3.4);
     }
-    /* vault gate at the end of each sector */
+    /* vault gate at the end of each sector: pillars, arch, runes, gold disc, braziers */
     if (r === SECTOR_ROOMS - 1) {
-      mesh(g, GEO.box, M.stoneLt, 22.45, 2.7, 0.45, 0.6, 5.4, 0.8);
-      mesh(g, GEO.box, M.stoneLt, 23.75, 2.7, 0.45, 0.6, 5.4, 0.8);
+      for (const px of [22.45, 23.75]) {
+        mesh(g, GEO.box, M.stoneLt, px, 2.7, 0.45, 0.62, 5.4, 0.82);
+        mesh(g, GEO.box, M.stone, px, 0.4, 0.45, 0.9, 0.8, 1.0);
+        mesh(g, GEO.box, M.stone, px, 5.1, 0.45, 0.92, 0.42, 1.0);
+        mesh(g, GEO.box, M.stoneDk, px, 4.86, 0.45, 0.7, 0.16, 0.9);
+        for (let k = 0; k < 4; k++) mesh(g, GEO.box, M.glyph, px, 1.4 + k * 0.85, 0.88, 0.2, 0.34, 0.04);
+      }
       mesh(g, GEO.box, M.stoneLt, 23.1, 5.65, 0.45, 2.3, 0.62, 0.9);
+      mesh(g, GEO.box, M.stone, 23.1, 6.1, 0.45, 2.9, 0.36, 1.05);
+      mesh(g, GEO.box, M.stoneDk, 23.1, 5.3, 0.9, 1.3, 0.18, 0.12);
       mesh(g, GEO.box, M.glowGreen, 23.1, 2.35, 0.3, 1.2, 4.4, 0.1);
-      mesh(g, GEO.oct, M.gold, 23.1, 5.65, 0.95, 0.62, 0.62, 0.4);
+      for (let k = 0; k < 4; k++) mesh(g, GEO.sph, M.gold, 23.1 + Math.sin(k * 1.57 + 0.6) * 0.42, 1.2 + (k % 2) * 2.2, 0.2, 0.14, 0.14, 0.08);
+      mesh(g, GEO.oct, M.gold, 23.1, 5.65, 0.95, 0.66, 0.66, 0.42);
+      mesh(g, GEO.ring, M.gold, 23.1, 5.65, 0.92, 1.5, 1.5, 0.7);
+      halo(g, HALO.green, 23.1, 2.4, 0.9, 3.4);
+      halo(g, HALO.gold, 23.1, 5.65, 1.1, 1.6);
+      for (const bx of [22.1, 24.1]) {
+        mesh(g, GEO.box, M.stoneDk, bx, 5.95, 0.7, 0.5, 0.42, 0.5);
+        const gf = mesh(g, GEO.cone, M.flame, bx, 6.42, 0.7, 0.3, 0.78, 0.3);
+        torches.push({ m: gf, ph: bx * 2.1 });
+      }
     }
     /* swaying hemp rope on a canopy branch */
     if (sp.rope) {
@@ -6279,44 +6479,158 @@ function createCanopyVault(THREE, Post) {
       mesh(g, GEO.sph, M.leaf, rp.ax + 1.0, rp.ay + 0.7, 0.9, 2.4, 1.1, 1.7);
       ropes.push({ sp: rp, pivot, room: r, theta: -0.3, omega: 0, held: false });
     }
-    /* shrinking mud pool */
+    /* shrinking mud pool with glossy bubbles */
     for (const m of sp.muds) {
       const mg = new THREE.Group(); mg.position.set(m.x, 0.04, 1.2); g.add(mg);
       mesh(mg, GEO.sph, M.mud, 0, 0, 0, 1, 0.24, 1.5);
       mesh(mg, GEO.sph, M.mud, 0.35, 0.06, 0.2, 0.34, 0.2, 0.5);
-      muds.push({ sp: m, g: mg, room: r });
+      mesh(mg, GEO.sph, M.mudLt, -0.2, 0.09, 0.1, 0.44, 0.16, 0.62);
+      const bub = [];
+      for (let k = 0; k < 4; k++) { const b = mesh(mg, GEO.sph, M.mudLt, (k - 1.5) * 0.3, 0.1, (k % 2 ? 0.22 : -0.18), 0.14, 0.14, 0.14); bub.push(b); }
+      muds.push({ sp: m, g: mg, bub, room: r });
     }
-    /* rolling stone drum */
+    /* rolling carved stone drum */
     for (const d of sp.drums) {
       const dg = new THREE.Group(); dg.position.set(22.8, 0.72, 1.15); g.add(dg);
       const w = mesh(dg, GEO.cyl, M.drum, 0, 0, 0, 1.4, 1.5, 1.4); w.rotation.x = Math.PI / 2;
-      const b = mesh(dg, GEO.cyl, M.stoneDk, 0, 0, 0, 1.46, 0.26, 1.46); b.rotation.x = Math.PI / 2;
+      const b = mesh(dg, GEO.cyl, M.drumDk, 0, 0, 0, 1.46, 0.26, 1.46); b.rotation.x = Math.PI / 2;
       const hub = mesh(dg, GEO.cyl, M.stoneLt, 0, 0, 0, 0.5, 1.54, 0.5); hub.rotation.x = Math.PI / 2;
+      mesh(dg, GEO.ring, M.stoneDk, 0, 0, 0.75, 1.42, 1.42, 1.42);
+      mesh(dg, GEO.ring, M.stoneDk, 0, 0, -0.75, 1.42, 1.42, 1.42);
+      for (let k = 0; k < 6; k++) meshR(dg, GEO.box, M.stoneLt, 0, 0, 0.78, 1.28, 0.14, 0.07, 0, 0, k * Math.PI / 6 + 0.3);
+      meshR(dg, GEO.cyl, M.stoneDk, 0, 0, 0, 0.84, 1.58, 0.84, Math.PI / 2, 0, 0);
+      mesh(dg, GEO.sph, M.mossDk, 0.34, -0.5, 0.78, 0.42, 0.26, 0.12);
+      meshR(dg, GEO.box, M.glyph, -0.28, 0.36, 0.8, 0.24, 0.24, 0.04, 0, 0, 0.3);
       drums.push({ sp: d, g: dg, room: r });
     }
-    /* snapping river turtle */
+    /* snapping river turtle: domed scutes, spiked tail, paddles, hinged jaws with teeth */
     for (const t of sp.turtles) {
       const tg = new THREE.Group(); tg.position.set(t.x, LOWER, 0.7); g.add(tg);
       mesh(tg, GEO.sph, M.turtle, 0, 0.26, 0, 1.25, 0.6, 1.0);
+      mesh(tg, GEO.sph, M.turtleDk, 0.0, 0.4, 0, 0.86, 0.42, 0.68);
       mesh(tg, GEO.sph, M.turtleBelly, 0.02, 0.14, 0.14, 1.1, 0.4, 0.92);
+      const trim = mesh(tg, GEO.ring, M.turtleDk, 0, 0.1, 0, 1.28, 1.02, 1.2); trim.rotation.x = Math.PI / 2;
+      for (let k = 0; k < 5; k++) { const sx = -0.46 + k * 0.23; meshR(tg, GEO.cone, M.turtleDk, sx, 0.5 + Math.sin(k / 4 * Math.PI) * 0.14, 0, 0.2, 0.26, 0.2, 0, 0, -sx * 0.5); }
+      for (const [fx, fz, fr] of [[0.42, 0.42, 0.5], [0.42, -0.42, 0.5], [-0.4, 0.42, -0.5], [-0.4, -0.42, -0.5]]) meshR(tg, GEO.sph, M.turtleDk, fx, 0.06, fz, 0.5, 0.14, 0.34, 0, fr, 0);
+      meshR(tg, GEO.cone, M.turtleDk, -0.74, 0.18, 0, 0.2, 0.62, 0.2, 0, 0, Math.PI / 2 + 0.25);
       const hg = new THREE.Group(); hg.position.set(0.42, -0.4, 0.06); tg.add(hg);
-      mesh(hg, GEO.box, M.turtle, 0.1, 0, 0, 0.5, 0.42, 0.44);
-      const ju = mesh(hg, GEO.box, M.turtleBelly, 0.26, 0.12, 0, 0.46, 0.12, 0.4);
-      const jl = mesh(hg, GEO.box, M.turtleBelly, 0.26, -0.12, 0, 0.46, 0.12, 0.4);
-      mesh(hg, GEO.sph, M.bark, 0.16, 0.14, 0.2, 0.09, 0.09, 0.09);
-      turtles.push({ sp: t, head: hg, jawU: ju, jawL: jl, room: r });
+      mesh(hg, GEO.sph, M.turtle, 0.08, 0.0, 0, 0.54, 0.44, 0.46);
+      mesh(hg, GEO.box, M.turtle, 0.14, 0.02, 0, 0.42, 0.36, 0.4);
+      mesh(hg, GEO.sph, M.turtleDk, 0.12, 0.23, 0.0, 0.4, 0.12, 0.44);
+      const ju = new THREE.Group(); ju.position.set(0.26, 0.12, 0); hg.add(ju);
+      mesh(ju, GEO.box, M.turtleBelly, 0.06, 0, 0, 0.46, 0.12, 0.4);
+      for (const tz2 of [-0.13, 0, 0.13]) meshR(ju, GEO.cone, M.tooth, 0.2, -0.05, tz2, 0.08, 0.14, 0.07, 0, 0, Math.PI);
+      const jl = new THREE.Group(); jl.position.set(0.26, -0.12, 0); hg.add(jl);
+      mesh(jl, GEO.box, M.turtleBelly, 0.06, 0, 0, 0.44, 0.12, 0.4);
+      for (const tz2 of [-0.13, 0, 0.13]) mesh(jl, GEO.cone, M.tooth, 0.18, 0.05, tz2, 0.08, 0.14, 0.07);
+      mesh(hg, GEO.sph, M.turtleEye, 0.2, 0.11, 0.2, 0.11, 0.11, 0.07);
+      mesh(hg, GEO.sph, M.turtleEye, 0.2, 0.11, -0.2, 0.11, 0.11, 0.07);
+      mesh(hg, GEO.sph, M.bark, 0.235, 0.12, 0.232, 0.05, 0.055, 0.03);
+      mesh(hg, GEO.sph, M.bark, 0.235, 0.12, -0.232, 0.05, 0.055, 0.03);
+      mesh(hg, GEO.sph, M.turtleDk, 0.31, 0.02, 0.1, 0.05, 0.04, 0.05);
+      const ring = mesh(tg, GEO.ring, M.water, 0, 0.03, 0, 1.6, 1.2, 1.6); ring.rotation.x = Math.PI / 2; ring.visible = false;
+      turtles.push({ sp: t, head: hg, jawU: ju, jawL: jl, ring, room: r });
     }
-    /* glowing relics */
+    /* glowing golden relics: gem in twin rings with a soft halo */
     for (const rl of sp.relics) {
-      const mm = mesh(g, GEO.oct, M.gold, rl.x, rl.y, 1.2, 0.62, 0.82, 0.62);
+      const mm = new THREE.Group(); mm.position.set(rl.x, rl.y, 1.2); g.add(mm);
+      mesh(mm, GEO.oct, M.gold, 0, 0, 0, 0.46, 0.64, 0.46);
+      mesh(mm, GEO.ring, M.gold, 0, 0, 0, 0.86, 0.86, 0.5);
+      const r2 = mesh(mm, GEO.ring, M.gold, 0, 0, 0, 0.76, 0.76, 0.45); r2.rotation.y = Math.PI / 2;
+      mesh(mm, GEO.sph, M.flameCore, 0, 0, 0, 0.14, 0.2, 0.14);
+      halo(mm, HALO.gold, 0, 0, 0, 1.15);
       mm.visible = !rl.hidden || save.lantern > 0;
       relics.push({ sp: rl, wx: base + rl.x, mesh: mm });
+    }
+    /* layered ruin dressing: dentils, rubble, ferns, flowers, glyphs, vines, water glints */
+    {
+      const dr = mulberry32((0xDEC0 + r * 977) >>> 0);
+      const dent = [];
+      for (const [a, b] of solids) for (let x = a + 0.4; x < b - 0.2; x += 0.62) dent.push({ x, y: -0.715, z: 0.72, sx: 0.3, sy: 0.19, sz: 0.12, c: [0xb9a078, 0xa89068, 0xcbb488][dent.length % 3] });
+      if (dent.length) instanced(g, GEO.box, decoMat, dent, true);
+      const rocks = [], moss = [], ferns = [], flowers = [];
+      for (const [a, b] of solids) {
+        const len2 = b - a;
+        if (len2 < 2.2) continue;
+        const nRock = Math.min(7, Math.round(len2 / 2.6));
+        for (let k = 0; k < nRock; k++) {
+          const rx = a + 0.6 + dr() * (len2 - 1.2), rz = dr() < 0.5 ? 0.2 + dr() * 0.4 : -2.6 + dr() * 1.2, rs = 0.12 + dr() * 0.2;
+          rocks.push({ x: rx, y: 0.04 + rs * 0.3, z: rz, sx: rs * 1.6, sy: rs, sz: rs * 1.3, rx: dr() * 2, ry: dr() * 3, rz: dr() * 2, c: [0x8f8168, 0x6f6450, 0xa39478, 0x5c6b4a][k % 4] });
+        }
+        const nMoss = Math.min(5, Math.max(2, Math.round(len2 / 3.4)));
+        for (let k = 0; k < nMoss; k++) {
+          const mx = a + 0.5 + dr() * (len2 - 1), mz = dr() < 0.45 ? -2.55 + dr() * 0.5 : 0.35 + dr() * 0.25, ms = 0.45 + dr() * 0.55;
+          moss.push({ x: mx, y: 0.04, z: mz, sx: ms * 1.5, sy: 0.12, sz: ms * 0.8, c: [0x4c7a34, 0x3a6429, 0x5c8a3c][(k + r) % 3] });
+        }
+        const nFern = Math.min(4, Math.max(1, Math.round(len2 / 4.5)));
+        for (let k = 0; k < nFern; k++) {
+          const fx = a + 1 + dr() * (len2 - 2), fz = dr() < 0.5 ? -2.45 + dr() * 0.4 : 0.3 + dr() * 0.2, fs = 0.7 + dr() * 0.5;
+          for (let q = 0; q < 5; q++) {
+            const ang = -1.05 + q * 0.52, col2 = [0x2f7c3e, 0x3f9148, 0x56a552, 0x1f5c33][(q + k) % 4];
+            ferns.push({ x: fx + Math.sin(ang) * fs * 0.34, y: 0.12 + fs * 0.2, z: fz + (q % 2 ? 0.12 : -0.08), sx: 0.2, sy: fs * 0.95, sz: 0.5, rz: -ang * 0.9, ry: q % 2 ? 0.6 : -0.4, c: col2 });
+            if (dr() < 0.34) flowers.push({ x: fx + Math.sin(ang) * fs * 0.62, y: 0.3 + fs * 0.32, z: fz + 0.22, sx: 0.1, sy: 0.1, sz: 0.1, c: [0xffd35a, 0xff7a52, 0xf4f0da, 0xe86a8a][(q + k + r) % 4] });
+          }
+        }
+      }
+      if (rocks.length) instanced(g, GEO.ico, decoMat, rocks, true);
+      if (moss.length) instanced(g, GEO.sph, decoMat, moss, true);
+      if (ferns.length) instanced(g, GEO.cone, decoMat, ferns, true);
+      if (flowers.length) instanced(g, GEO.sph, decoMat, flowers, true);
+      /* root fingers spilling over the aqueduct wall top */
+      const roots = [];
+      for (let k = 0; k < 7; k++) {
+        const rx = 1 + dr() * 22, rl2 = 0.9 + dr() * 2.4;
+        roots.push({ x: rx, y: LOWER + 5.3 - rl2 / 2, z: -3.24, sx: 0.14 + dr() * 0.1, sy: rl2, sz: 0.16, rz: (dr() - 0.5) * 0.4, c: [0x3a2a1a, 0x4d3524, 0x3f5a30][k % 3] });
+        if (k % 2 === 0) roots.push({ x: rx + 0.25, y: LOWER + 5.25 - rl2 * 0.5, z: -3.18, sx: 0.42, sy: 0.3, sz: 0.3, rz: dr() * 0.8, c: 0x3f7a3a });
+      }
+      instanced(g, GEO.box, decoMat, roots, true);
+      /* carved glyph frieze along the aqueduct back wall */
+      mesh(g, GEO.box, M.stone, 12, LOWER + 4.28, -3.27, ROOM_W, 0.62, 0.12);
+      mesh(g, GEO.box, M.stoneDk, 12, LOWER + 4.62, -3.26, ROOM_W, 0.08, 0.16);
+      mesh(g, GEO.box, M.stoneDk, 12, LOWER + 3.94, -3.26, ROOM_W, 0.08, 0.16);
+      const glyphs = [];
+      for (let k = 0; k < 11; k++) {
+        const gx = 1.4 + k * 2.05, gy = LOWER + 4.28;
+        glyphs.push({ x: gx, y: gy, z: -3.19, sx: 0.34, sy: 0.34, sz: 0.06, c: [0x4a4232, 0x6b5c40, 0x39332a][(k + r) % 3] });
+        glyphs.push({ x: gx + 0.1, y: gy + (k % 2 ? 0.08 : -0.06), z: -3.16, sx: 0.16, sy: 0.16, sz: 0.05, rz: 0.78, c: 0x6b5c40 });
+      }
+      instanced(g, GEO.box, decoMat, glyphs, true);
+      /* weathered column stub and a clay urn on the walkway back */
+      const cx = 3 + dr() * 18;
+      mesh(g, GEO.cyl, M.stone, cx, 0.8, -2.15, 0.92, 1.6, 0.92);
+      mesh(g, GEO.cyl, M.stoneDk, cx, 0.12, -2.15, 1.12, 0.24, 1.12);
+      mesh(g, GEO.cyl, M.stoneLt, cx, 1.62, -2.15, 1.02, 0.18, 1.02);
+      meshR(g, GEO.cyl, M.stoneLt, cx + 0.16, 1.82, -2.15, 0.8, 0.26, 0.8, 0, 0, 0.28);
+      mesh(g, GEO.sph, M.mossDk, cx - 0.2, 1.66, -2.05, 0.7, 0.22, 0.6);
+      const ux = 4 + dr() * 16, us = 0.8 + dr() * 0.35;
+      mesh(g, GEO.sph, M.clay, ux, 0.34 * us, -2.25, 0.56 * us, 0.72 * us, 0.56 * us);
+      mesh(g, GEO.cyl, M.clayDk, ux, 0.68 * us, -2.25, 0.26 * us, 0.2 * us, 0.26 * us);
+      const urim = mesh(g, GEO.ring, M.clayDk, ux, 0.76 * us, -2.25, 0.34 * us, 0.34 * us, 0.34 * us); urim.rotation.x = Math.PI / 2;
+      mesh(g, GEO.torus, M.clayDk, ux, 0.4 * us, -2.25, 0.6 * us, 0.5 * us, 0.3 * us);
+      /* hanging vines from the canopy above the track */
+      for (let k = 0; k < 2; k++) {
+        const vx = 3 + k * 9 + dr() * 5, vz = -1.4 - dr() * 1.2, vl = 2.8 + dr() * 1.4;
+        const vp = new THREE.Group(); vp.position.set(vx, 7.6, vz); g.add(vp);
+        for (let q = 0; q < 4; q++) {
+          const yy = -0.55 - q * (vl / 4), sway = Math.sin(q * 1.3 + k) * 0.22;
+          mesh(vp, GEO.cyl, M.leafDk, sway, yy, 0, 0.07, vl / 4 + 0.1, 0.07);
+          meshR(vp, GEO.sph, q % 2 ? M.leafLt : M.leaf, sway + (q % 2 ? 0.2 : -0.18), yy - 0.1, 0.06, 0.5, 0.2, 0.34, 0, 0, q % 2 ? 0.5 : -0.5);
+        }
+        vines.push({ g: vp, ph: dr() * 6, amp: 0.04 + dr() * 0.05, room: r });
+      }
+      halo(g, HALO.mist, 4 + dr() * 16, 5.4, -2.4, 8.5);
+      /* shimmering glints drifting on the canal */
+      for (let k = 0; k < 3; k++) {
+        const gw = 3.2 + dr() * 2;
+        const gm = meshR(g, GEO.plane, M.glint, 3 + k * 8 + dr() * 3, LOWER - 0.16, -1.9, gw, 0.9, 1, -Math.PI / 2, 0, 0);
+        glints.push({ m: gm, x0: gm.position.x, w: gw, sp: 0.3 + dr() * 0.5, ph: dr() * 6, room: r });
+      }
     }
     /* solids cast and catch sun shadows; beams, glows and water stay light */
     g.traverse((o) => {
       if (!o.isMesh || o.material === beamBack || o.material === beamFront) return;
       const m = o.material;
-      o.castShadow = m !== M.flame && m !== M.glowGreen && m !== M.water && m !== M.gold;
+      o.castShadow = !o.userData.noShadow && m !== M.flame && m !== M.flameCore && m !== M.glowGreen && m !== M.water && m !== M.gold && m !== M.glint;
       o.receiveShadow = true;
     });
   }
@@ -6332,6 +6646,22 @@ function createCanopyVault(THREE, Post) {
       far.push({ x: x + w * 0.32, y: -8 + 5 + rng() * 3, z: z + 2, sx: 1.8, sy: 10 + rng() * 4, sz: 1.8, c: 0x778f85 });
     }
     instanced(g, GEO.box, layerMat, far);
+    /* stepped temple towers in the haze */
+    const temples = [];
+    for (let i = 0; i < 5; i++) {
+      const x = 6 + i * 34 + rng() * 10, z = -34 + rng() * 4, baseW = 13 + rng() * 5;
+      let w = baseW, y0 = -8;
+      for (let s = 0; s < 5; s++) {
+        const h = 2.6 + rng() * 0.7;
+        temples.push({ x, y: y0 + h / 2, z, sx: w, sy: h, sz: 3.2, c: [0x6b8781, 0x5d7a78, 0x76908a][s % 3] });
+        y0 += h; w *= 0.74;
+      }
+      temples.push({ x, y: y0 + 1.3, z, sx: 2.4, sy: 2.6, sz: 2.6, c: 0x567270 });
+      temples.push({ x, y: y0 + 3.2, z, sx: 0.9, sy: 1.6, sz: 0.9, c: 0x4e6a6a });
+    }
+    instanced(g, GEO.box, layerMat, temples);
+    /* low mist banks between the layers */
+    for (let i = 0; i < 4; i++) { const sp = halo(g, HALO.mist, 12 + i * 42 + rng() * 10, -1.5 + rng() * 2, -22 - rng() * 5, 30 + rng() * 14); sp.userData.x0 = sp.position.x; mists.push(sp); }
     /* mid canopy trees (Z -24 .. -14) */
     const trunks = [], canopies = [];
     for (let i = 0; i < 34; i++) {
@@ -6359,7 +6689,7 @@ function createCanopyVault(THREE, Post) {
   function buildSector(s) {
     if (sectorGroup) scene.remove(sectorGroup);
     sectorGroup = new THREE.Group(); scene.add(sectorGroup);
-    rooms = []; roomGroups = []; ropes = []; drums = []; turtles = []; muds = []; relics = []; torches = []; beams = [];
+    rooms = []; roomGroups = []; ropes = []; drums = []; turtles = []; muds = []; relics = []; torches = []; beams = []; vines = []; glints = []; mists = [];
     const rng = mulberry32((0xCA90 + s * 7919) >>> 0);
     for (let r = 0; r < SECTOR_ROOMS; r++) {
       const sp = makeRoomSpec(s, r, rng); rooms.push(sp);
@@ -6407,7 +6737,7 @@ function createCanopyVault(THREE, Post) {
       '<div class="ov-card">' +
       '<span class="ov-kicker">Canopy Vault · Original demo</span>' +
       '<h2 class="ov-title big cv">CANOPY VAULT</h2>' +
-      '<p class="ov-text">A lantern courier crosses sunlit limestone ruins. Run the upper path, swing on ropes over wide pits, drop by ladder into the aqueduct, and reach the vault gate before the relic clock runs out.</p>' +
+      '<p class="ov-text">A lantern-bearing jungle explorer crosses sunlit limestone ruins. Run the upper path, swing on ropes over wide pits, drop by ladder into the aqueduct, and reach the vault gate before the relic clock runs out.</p>' +
       '<ul class="ov-list">' +
       '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with A and D or the arrow keys. On a touch screen, hold the on-screen arrows</li>' +
       '<li><svg class="ic c-ice" aria-hidden="true"><use href="#i-vault"/></svg>Jump with Space, W, or Up. On a touch screen, tap Jump and hold Down by a ladder</li>' +
@@ -6757,16 +7087,36 @@ function createCanopyVault(THREE, Post) {
     }
     flyGeo.attributes.position.needsUpdate = true;
     for (let r = 0; r < roomGroups.length; r++) roomGroups[r].visible = Math.abs((r + 0.5) * ROOM_W - camX) < 64;
-    /* courier */
-    const bob = player.grounded && Math.abs(player.vx) > 0.5 ? Math.abs(Math.sin(clockT * 11)) * 0.05 : 0;
+    /* explorer: run cycle, climb, jump tuck, rope swing, blinking face, fluttering scarf */
+    const runSpd = Math.abs(player.vx), moving = player.grounded && runSpd > 0.5;
+    const runPh = clockT * (8 + Math.min(runSpd, 7) * 1.15);
+    const bob = moving ? Math.abs(Math.sin(runPh)) * 0.05 : Math.sin(clockT * 2.2) * 0.012;
     courier.position.set(player.x, player.y + bob, 1.2);
     courier.scale.x = player.facing;
     courier.rotation.z = player.onLadder ? 0 : clamp(-player.vx * 0.013, -0.13, 0.13);
     courier.visible = !(player.invuln > 0 && Math.floor(clockT * 16) % 2 === 0);
-    const armWant = player.rope >= 0 ? 1.15 : player.onLadder ? 0.55 : 0;
+    const air = !player.grounded && player.rope < 0 && !player.onLadder, k15 = Math.min(1, dt * 15);
+    let legA = 0, legB = 0, armSw = 0;
+    if (player.onLadder) { legA = Math.sin(clockT * 9) * 0.5; legB = -legA; armSw = -0.45; }
+    else if (moving) { legA = Math.sin(runPh) * 0.85; legB = -legA; armSw = Math.sin(runPh) * 0.6; }
+    else if (air) { legA = player.vy > 0 ? 0.55 : 0.25; legB = player.vy > 0 ? -0.35 : -0.1; armSw = -0.4; }
+    pc.legN.rotation.z += (legA - pc.legN.rotation.z) * k15;
+    pc.legF.rotation.z += (legB - pc.legF.rotation.z) * k15;
+    pc.armB.rotation.z += (armSw - pc.armB.rotation.z) * Math.min(1, dt * 12);
+    const armWant = player.rope >= 0 ? 1.15 : player.onLadder ? 0.55 : 0.2 + Math.sin(runPh) * (moving ? 0.16 : 0.03) + (air ? 0.45 : 0);
     armG.rotation.z += (armWant - armG.rotation.z) * Math.min(1, dt * 10);
+    lanternG.rotation.z = -armG.rotation.z * 0.85 + Math.sin(clockT * 5.5) * 0.06;
+    const blink = (clockT % 3.4) < 0.13 || player.invuln > 0.9, eyeS = blink ? 0.12 : 1, ke = Math.min(1, dt * 30);
+    pc.eyeL.scale.y += (eyeS - pc.eyeL.scale.y) * ke; pc.eyeR.scale.y += (eyeS - pc.eyeR.scale.y) * ke;
+    pc.brows.position.y += ((air ? 0.035 : moving ? Math.sin(runPh * 2) * 0.008 : 0) - pc.brows.position.y) * Math.min(1, dt * 12);
+    pc.mouth.scale.y += (((air && player.vy < -2) ? 1.8 : 1) - pc.mouth.scale.y) * Math.min(1, dt * 10);
+    pc.headG.rotation.z = clamp(-player.vx * 0.01, -0.1, 0.1) + Math.sin(runPh) * 0.015;
+    pc.hat.rotation.z = 0.11 + clamp(player.vy * 0.006, -0.05, 0.06);
+    pc.scarfA.rotation.z = 0.1 - clamp(runSpd * 0.06, 0, 0.45) + Math.sin(clockT * 9.5) * 0.18 - (air ? 0.3 : 0);
+    pc.scarfB.rotation.z = 0.05 - clamp(runSpd * 0.05, 0, 0.4) + Math.sin(clockT * 11 + 1) * 0.22 - (air ? 0.22 : 0);
+    pc.bag.rotation.x = Math.sin(runPh * 2) * (moving ? 0.07 : 0.015);
     lamp.distance = lanternDist();
-    lamp.intensity = 7 + Math.sin(clockT * 7.3) * 0.8 + save.lantern * 2.5;
+    lamp.intensity = 5.2 + Math.sin(clockT * 7.3) * 0.6 + save.lantern * 2.5;
     /* ropes, drums, turtles, mud, relics, torches, beams */
     for (const rp of ropes) rp.pivot.rotation.z = rp.theta;
     for (const d of drums) {
@@ -6779,18 +7129,31 @@ function createCanopyVault(THREE, Post) {
       if (up) hy = 0.34 + Math.sin(simT * 7 + t.sp.phase) * 0.04;
       else if (rise > 0) hy = lerp(-0.42, 0.34, rise * rise);
       else hy = -0.42;
-      t.head.position.y = hy;
       const open = up ? 0.35 + 0.45 * Math.abs(Math.sin(simT * 9 + t.sp.phase)) : 0.06;
+      t.head.position.y = hy; t.head.position.x = 0.42 + open * 0.1;
       t.jawU.position.y = 0.12 + open * 0.14; t.jawL.position.y = -0.12 - open * 0.14;
+      const ripple = ph > 2.7 || ph < 0.16;
+      t.ring.visible = ripple;
+      if (ripple) { const rk = ph > 2.7 ? (ph - 2.7) / 0.3 : 1 - ph / 0.16; t.ring.scale.set(1.2 + rk * 1.7, 1 + rk * 1.3, 1.2); }
     }
     for (const m of muds) {
       const hw = mudHalf(m.sp);
       m.g.scale.x = hw * 2;
       m.g.position.y = 0.04 + Math.sin(simT * 3 + m.sp.phase) * 0.02;
+      for (let k = 0; k < m.bub.length; k++) { const b = m.bub[k], bt = (simT * 1.3 + k * 0.37 + m.sp.phase) % 1; b.position.y = 0.08 + bt * 0.26; b.scale.setScalar(0.05 + Math.sin(bt * Math.PI) * 0.12); }
     }
     for (const rl of relics) if (rl.mesh.visible) { rl.mesh.rotation.y = clockT * 2.2; rl.mesh.position.y = rl.sp.y + Math.sin(clockT * 2.6 + rl.wx) * 0.09; }
-    for (const t of torches) t.m.scale.y = 0.78 * (1 + Math.sin(clockT * 11 + t.ph) * 0.18);
+    for (const t of torches) { const fl = 1 + Math.sin(clockT * 11 + t.ph) * 0.18; t.m.scale.y = 0.78 * fl; if (t.m2) t.m2.scale.y = 0.5 * (1 + Math.sin(clockT * 14 + t.ph * 1.7) * 0.24); }
     for (const b of beams) b.m.rotation.z = b.rz + Math.sin(clockT * 0.6 + b.ph) * 0.025;
+    for (const v of vines) v.g.rotation.z = Math.sin(clockT * 0.9 + v.ph) * v.amp;
+    for (const gl of glints) { gl.m.position.x = gl.x0 + Math.sin(clockT * gl.sp + gl.ph) * 1.4; gl.m.scale.x = gl.w * (0.75 + 0.25 * Math.sin(clockT * 1.6 + gl.ph)); }
+    for (const ms of mists) ms.position.x = ms.userData.x0 + Math.sin(clockT * 0.1 + ms.userData.x0 * 0.05) * 5;
+    for (const bd of birds) {
+      bd.x += bd.dir * bd.sp * dt; if (bd.x > 17) bd.x = -17; else if (bd.x < -17) bd.x = 17;
+      const fl = Math.sin(clockT * 7.5 + bd.ph) * 0.55;
+      bd.wl.rotation.z = 0.25 + fl; bd.wr.rotation.z = -0.25 - fl;
+      bd.g.position.set(bd.x, bd.y + Math.sin(clockT * 1.2 + bd.ph) * 0.35, bd.z); bd.g.scale.setScalar(bd.s);
+    }
     refreshHud();
   }
   function frame(ts) {
@@ -6963,9 +7326,9 @@ function createVoltHopper(THREE, Post) {
   const overheatLock = () => 1.5 - save.cooler * 0.3;
   const magnetR = () => 1.15 + save.magnet * 0.9;
   const PLANETS = [
-    { name: 'Copper Dunes', fog: 0xd99a62, fogD: 0.0062, sun: 0xffd9a0, hemi: 0xffe8c8, hemiG: 0x4a2a1a, crust: 0xefb673, wall: 0x6b4226, rib: 0x35565a, crystal: [0x5fe0d0, 0xffb36a, 0xf2e2c4], sky: [0.06, 0.18, 0.32, 0.24, 0.42, 0.48, 0.9, 0.5, 0.22], water: 0x7fe6ff },
-    { name: 'Glass Fern', fog: 0x4c8f8a, fogD: 0.0066, sun: 0xd8fff0, hemi: 0xcff5ea, hemiG: 0x1e3a36, crust: 0x6fc7b4, wall: 0x24504c, rib: 0x1c4f5c, crystal: [0x8ff5e0, 0xffd08a, 0xa8b6ff], sky: [0.03, 0.16, 0.22, 0.16, 0.46, 0.46, 0.78, 0.94, 0.82], water: 0x9ff2e8 },
-    { name: 'Ember Rail', fog: 0x4b3f74, fogD: 0.0062, sun: 0xffb98a, hemi: 0xd8c4ff, hemiG: 0x2a1a30, crust: 0xb384b8, wall: 0x3e2f58, rib: 0x2a2850, crystal: [0xff8a5c, 0xffd166, 0x8fa8ff], sky: [0.05, 0.05, 0.18, 0.28, 0.18, 0.42, 0.98, 0.56, 0.32], water: 0xffc48a }
+    { name: 'Copper Dunes', fog: 0xd99a62, fogD: 0.0062, sun: 0xffd9a0, hemi: 0xffe8c8, hemiG: 0x4a2a1a, crust: 0xefb673, wall: 0x6b4226, rib: 0x35565a, crystal: [0x5fe0d0, 0xffb36a, 0xf2e2c4], sky: [0.06, 0.18, 0.32, 0.24, 0.42, 0.48, 0.9, 0.5, 0.22], water: 0x7fe6ff, plant: [0x3f7a5a, 0x5f9a5c, 0x9ab85e], bloom: 0xffc45a, mote: 0xffdca8, cloud: 0xffcf96 },
+    { name: 'Glass Fern', fog: 0x3f7f7a, fogD: 0.0052, sun: 0xd8fff0, hemi: 0xcff5ea, hemiG: 0x1e3a36, crust: 0x54b5a1, wall: 0x24504c, rib: 0x1c4f5c, crystal: [0x8ff5e0, 0xffd08a, 0xa8b6ff], sky: [0.03, 0.16, 0.22, 0.16, 0.46, 0.46, 0.78, 0.94, 0.82], water: 0x9ff2e8, plant: [0x2f8a7a, 0x4fc0a0, 0xa8e8bc], bloom: 0xffe08a, mote: 0xc8fff2, cloud: 0xc8f4e8 },
+    { name: 'Ember Rail', fog: 0x4b3f74, fogD: 0.0062, sun: 0xffb98a, hemi: 0xd8c4ff, hemiG: 0x2a1a30, crust: 0xb384b8, wall: 0x3e2f58, rib: 0x2a2850, crystal: [0xff8a5c, 0xffd166, 0x8fa8ff], sky: [0.05, 0.05, 0.18, 0.28, 0.18, 0.42, 0.98, 0.56, 0.32], water: 0xffc48a, plant: [0x5a4a9a, 0x8a6ac0, 0xd08ac0], bloom: 0xffb05c, mote: 0xffb8e0, cloud: 0xd8a8e0 }
   ];
 
   /* ---------- elements, audio ---------- */
@@ -7059,7 +7422,7 @@ function createVoltHopper(THREE, Post) {
       '<div class="ov-card">' +
       '<span class="ov-kicker">Volt Hopper · Original demo</span>' +
       '<h2 class="ov-title big vh">VOLT HOPPER</h2>' +
-      '<p class="ov-text">A spring-legged cyber-jerboa blasts through sun-baked terraforming domes. Ride rolling hills for speed, kick off ramps, light dome vents with flares, and bust the clockwork beetle at the end of each planet.</p>' +
+      '<p class="ov-text">A spring-legged cybernetic bunny blasts through sun-baked terraforming domes. Ride rolling hills for speed, kick off ramps, light dome vents with flares, and bust the clockwork beetle at the end of each planet.</p>' +
       '<ul class="ov-list">' +
       '<li><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Move with A and D or the arrow keys. On a touch screen, hold the arrows; tap Jump, hold Fire, and tap Ammo to switch ammo</li>' +
       '<li><svg class="ic c-amber" aria-hidden="true"><use href="#i-bolt"/></svg>Jump with Space or W; hold it to spring higher. Spring pads launch you to high ledges</li>' +
@@ -7089,7 +7452,7 @@ function createVoltHopper(THREE, Post) {
     const L = state.last || { score: state.score, level: state.level, reason: 'hit' };
     const p = Math.floor(L.level / 3), k = L.level % 3;
     const where = PLANETS[p].name + ' · ' + (k === 2 ? 'boss arena' : 'stage ' + (k + 1));
-    const reason = L.reason === 'time' ? 'The stage clock ran out on ' + where + '.' : 'The jerboa ran out of spring hearts on ' + where + '.';
+    const reason = L.reason === 'time' ? 'The stage clock ran out on ' + where + '.' : 'The bunny ran out of spring hearts on ' + where + '.';
     showOverlay(
       '<div class="ov-card"><span class="ov-kicker">Run over · ' + levelLabel(L.level) + '</span><h2 class="ov-title">Run over</h2>' +
       '<p class="ov-text">' + reason + ' Volt cells stay with you: spend them on gear, then try the stage again.</p>' +
@@ -7109,7 +7472,7 @@ function createVoltHopper(THREE, Post) {
     const boss = k === 2;
     const title = win ? 'All domes cleared' : boss ? 'Beetle busted' : 'Stage cleared';
     const kick = win ? 'Run complete' : boss ? PLANETS[p].name + ' · Boss arena cleared' : PLANETS[p].name + ' · Stage ' + (k + 1) + ' cleared';
-    const text = win ? 'All three planets are done. The last clockwork beetle is scrap, and the jerboa springs off into the sun.' :
+    const text = win ? 'All three planets are done. The last clockwork beetle is scrap, and the bunny springs off into the sun.' :
       boss ? 'The clockwork beetle breaks apart into gears. ' + (nextP !== p ? 'A new planet opens: ' + PLANETS[nextP].name + '.' : 'The next stage is ready.') :
         'The dome gate opens. The clock resets to 90 seconds and spring hearts refill for the next stage.';
     showOverlay(
@@ -7269,7 +7632,7 @@ function createVoltHopper(THREE, Post) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.98;
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xd99a62, 0.0062);
   const camera = new THREE.PerspectiveCamera(62, 1.6, 0.3, 200);
@@ -7280,8 +7643,17 @@ function createVoltHopper(THREE, Post) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(880, 560), lowPower ? 0.42 : 0.6, 0.55, 0.86);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  const hemi = new THREE.HemisphereLight(0xffe8c8, 0x4a2a1a, 1.0); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffd9a0, 2.25); sun.position.set(-10, 24, 16); scene.add(sun);
+  const hemi = new THREE.HemisphereLight(0xffe8c8, 0x4a2a1a, 0.88); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffd9a0, 2.0); sun.position.set(-10, 24, 16); scene.add(sun);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048);
+  sun.shadow.camera.left = -22; sun.shadow.camera.right = 22; sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -12;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 72;
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+  scene.add(sun.target);
+  const rimLight = new THREE.DirectionalLight(0x9ad8ff, 0.4); rimLight.position.set(10, 8, -14); scene.add(rimLight); scene.add(rimLight.target);
   const flashLight = new THREE.PointLight(0xffc46a, 0, 10, 2); scene.add(flashLight);
   const skyMat = new THREE.ShaderMaterial({
     depthWrite: false, fog: false,
@@ -7295,6 +7667,9 @@ function createVoltHopper(THREE, Post) {
       '  c = mix(c, uTop, smoothstep(0.6, 0.92, y));',
       '  float haze = sin(y * 46.0 + sin(vUv.x * 9.0) * 1.4) * 0.5 + 0.5;',
       '  c += uMid * smoothstep(0.62, 0.96, haze) * (1.0 - smoothstep(0.46, 0.6, y)) * smoothstep(0.28, 0.4, y) * 0.16;',
+      '  float wisp = sin(vUv.x * 11.0 + sin(vUv.y * 17.0) * 1.8) * sin(vUv.y * 8.0 - vUv.x * 3.0 + 1.2);',
+      '  wisp = smoothstep(0.3, 0.92, wisp) * smoothstep(0.5, 0.62, y) * (1.0 - smoothstep(0.68, 0.86, y));',
+      '  c = mix(c, mix(uHor, vec3(1.0), 0.35), wisp * 0.42);',
       '  vec2 sp = (vUv - vec2(0.7, 0.57)) * vec2(1.6, 1.0);',
       '  float r = length(sp);',
       '  c += vec3(1.0, 0.86, 0.62) * (smoothstep(0.05, 0.0, r) * 1.05 + smoothstep(0.2, 0.0, r) * 0.3);',
@@ -7313,10 +7688,25 @@ function createVoltHopper(THREE, Post) {
   /* ---------- shared geometry, materials, instanced pools ---------- */
   const GEO = {
     box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), cone: new THREE.ConeGeometry(0.5, 1, 8),
-    sph: new THREE.SphereGeometry(0.5, 12, 9), oct: new THREE.OctahedronGeometry(0.5, 0), torus: new THREE.TorusGeometry(0.5, 0.16, 6, 14)
+    sph: new THREE.SphereGeometry(0.5, 12, 9), oct: new THREE.OctahedronGeometry(0.5, 0), torus: new THREE.TorusGeometry(0.5, 0.16, 6, 14),
+    cap: new THREE.CapsuleGeometry(0.5, 0.6, 4, 10), disc: new THREE.CylinderGeometry(0.5, 0.5, 1, 20), ring: new THREE.TorusGeometry(0.5, 0.07, 6, 20),
+    ico: new THREE.IcosahedronGeometry(0.5, 0), dodec: new THREE.DodecahedronGeometry(0.5, 0), leaf: new THREE.ConeGeometry(0.5, 1, 5),
+    sphHi: new THREE.SphereGeometry(0.5, 16, 12)
   };
   const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.9, metalness: 0 }, o || {}));
   const hdrMat = (r, g, b, o) => new THREE.MeshBasicMaterial(Object.assign({ color: new THREE.Color(r, g, b), toneMapped: false }, o || {}));
+  /* soft radial glow texture for halos, clouds and light pools */
+  function glowTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const glowTex = glowTexture();
+  const haloMat = (color, op) => new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const HALO = { warm: haloMat(0xffb060, 0.5), cyan: haloMat(0x58e0e8, 0.42), gold: haloMat(0xffd070, 0.5), cloud: haloMat(0xffffff, 0.13), red: haloMat(0xff7a6a, 0.45) };
+  function halo(parent, mat, x, y, z, s) { const sp = new THREE.Sprite(mat); sp.position.set(x, y, z); sp.scale.set(s, s, 1); parent.add(sp); return sp; }
   /* banded rock texture for the cliff slab: extrude UVs are world x/y, so the bands follow the strata */
   function strataTex() {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128;
@@ -7344,14 +7734,26 @@ function createVoltHopper(THREE, Post) {
     gear: std(0xd9a054, { metalness: 0.8, roughness: 0.3 }), horn: std(0x3a2a22, { metalness: 0.4, roughness: 0.5 }),
     padTop: std(0x2fb3a6, { metalness: 0.5, roughness: 0.4 }), padBase: std(0x3a2a22, { metalness: 0.5, roughness: 0.6 }),
     rail: std(0x4a3a34, { metalness: 0.6, roughness: 0.5 }), loopM: std(0x24444a, { metalness: 0.5, roughness: 0.55 }),
-    ventOff: std(0x1f4a50, { roughness: 0.5, metalness: 0.3 }), ventOn: hdrMat(2.8, 1.5, 0.4),
-    portal: hdrMat(0.45, 1.9, 1.8), portalIn: new THREE.MeshBasicMaterial({ color: 0x0e3a44, transparent: true, opacity: 0.82, toneMapped: false }),
+    ventOff: std(0x1f4a50, { roughness: 0.5, metalness: 0.3 }), ventOn: hdrMat(1.9, 1.05, 0.3),
+    portal: hdrMat(0.28, 1.25, 1.2), portalIn: new THREE.MeshBasicMaterial({ color: 0x0e3a44, transparent: true, opacity: 0.82, toneMapped: false }),
     terrain: std(0x6b4226, { roughness: 0.96, map: strataTex() }), crust: std(0xefb673, { roughness: 0.92 }),
     crystal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.15 }),
     rib: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }),
     casing: new THREE.MeshStandardMaterial({ color: 0xd9a054, metalness: 0.65, roughness: 0.4 }),
     shell: [std(0x9a5a36, { metalness: 0.65, roughness: 0.4 }), std(0x2f7a74, { metalness: 0.65, roughness: 0.4 }), std(0x6a4a8a, { metalness: 0.65, roughness: 0.4 })],
-    core: hdrMat(2.9, 0.65, 0.3), muzzle: hdrMat(2.6, 1.5, 0.4), boost: hdrMat(0.45, 2.2, 2.4)
+    shellDk: [std(0x6a3c22, { metalness: 0.6, roughness: 0.45 }), std(0x1d504c, { metalness: 0.6, roughness: 0.45 }), std(0x46305e, { metalness: 0.6, roughness: 0.45 })],
+    core: hdrMat(2.0, 0.48, 0.24), muzzle: hdrMat(1.9, 1.1, 0.32), boost: hdrMat(0.2, 1.05, 1.2),
+    /* bunny materials */
+    armor: std(0xb4c1ca, { metalness: 0.55, roughness: 0.4 }), armorDk: std(0x28323a, { metalness: 0.62, roughness: 0.42 }),
+    navy: std(0x1a2630, { metalness: 0.35, roughness: 0.55 }), furW: std(0xd9cfba, { roughness: 0.86 }),
+    nose: std(0xff8fa0, { roughness: 0.42 }), eyeW: std(0xe9e3d3, { roughness: 0.3 }), iris: hdrMat(0.22, 1.25, 1.4),
+    glowC: hdrMat(0.22, 1.4, 1.55), glowO: hdrMat(1.8, 0.9, 0.26),
+    /* environment dressing */
+    env: std(0xffffff, { roughness: 0.92 }), plant: std(0xffffff, { roughness: 0.88, side: THREE.DoubleSide }),
+    ruin: std(0xffffff, { roughness: 0.95 }), ruinLt: std(0xffffff, { roughness: 0.9 }), ruinDk: std(0xffffff, { roughness: 0.95 }),
+    tech: std(0x8a98a0, { metalness: 0.6, roughness: 0.42 }), techDk: std(0x2e3a42, { metalness: 0.55, roughness: 0.5 }),
+    panel: std(0x1b2c4a, { metalness: 0.5, roughness: 0.28 }), foliage: std(0xffffff, { roughness: 0.88, side: THREE.DoubleSide }),
+    barrier: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 1.6, 1.5), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })
   };
   function mesh(parent, geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
     const m = new THREE.Mesh(geo, mat);
@@ -7370,79 +7772,226 @@ function createVoltHopper(THREE, Post) {
   const dummy = new THREE.Object3D(), dummyC = new THREE.Color();
   const SHOT_CAP = 72, SPARK_CAP = lowPower ? 70 : 140, CASING_CAP = lowPower ? 14 : 24, PICK_CAP = 96;
   const boltIM = hdrIM(GEO.box, SHOT_CAP), discIM = hdrIM(GEO.torus, SHOT_CAP), orbIM = hdrIM(GEO.sph, SHOT_CAP);
-  const sparkIM = hdrIM(GEO.box, SPARK_CAP), pickupIM = hdrIM(GEO.oct, PICK_CAP);
+  const sparkIM = hdrIM(GEO.box, SPARK_CAP), pickupIM = hdrIM(new THREE.CapsuleGeometry(0.28, 0.34, 3, 10), PICK_CAP);
+  const cellRingIM = hdrIM(GEO.ring, PICK_CAP), glowCrystalIM = hdrIM(GEO.oct, 28);
   const casingIM = new THREE.InstancedMesh(GEO.cyl, M.casing, CASING_CAP); casingIM.frustumCulled = false; casingIM.count = CASING_CAP; scene.add(casingIM);
   sparkIM.count = SPARK_CAP;
 
-  /* ---------- the spring-legged cyber-jerboa ---------- */
+  /* ---------- Volt: an original cybernetic bunny ---------- */
   const courier = new THREE.Group(); scene.add(courier);
-  const coilL = mesh(courier, GEO.cyl, M.spring, -0.22, 0.44, 0, 0.14, 0.56, 0.14);
-  const coilR = mesh(courier, GEO.cyl, M.spring, 0.22, 0.44, 0, 0.14, 0.56, 0.14);
-  mesh(courier, GEO.torus, M.spring, -0.22, 0.32, 0, 0.42, 0.3, 0.42); mesh(courier, GEO.torus, M.spring, -0.22, 0.54, 0, 0.42, 0.3, 0.42);
-  mesh(courier, GEO.torus, M.spring, 0.22, 0.32, 0, 0.42, 0.3, 0.42); mesh(courier, GEO.torus, M.spring, 0.22, 0.54, 0, 0.42, 0.3, 0.42);
-  mesh(courier, GEO.box, M.boot, -0.24, 0.18, 0.1, 0.48, 0.3, 0.68); mesh(courier, GEO.box, M.boot, 0.24, 0.18, 0.1, 0.48, 0.3, 0.68);
-  mesh(courier, GEO.box, M.sole, -0.24, 0.035, 0.12, 0.54, 0.08, 0.74); mesh(courier, GEO.box, M.sole, 0.24, 0.035, 0.12, 0.54, 0.08, 0.74);
-  mesh(courier, GEO.box, M.teal, -0.24, 0.26, 0.34, 0.42, 0.1, 0.22); mesh(courier, GEO.box, M.teal, 0.24, 0.26, 0.34, 0.42, 0.1, 0.22);
-  const bodyG = new THREE.Group(); bodyG.position.y = 0.82; courier.add(bodyG);
-  mesh(bodyG, GEO.sph, M.copper, 0, 0.42, 0, 0.84, 0.9, 0.7);
-  mesh(bodyG, GEO.sph, M.belly, 0.06, 0.36, 0.2, 0.6, 0.62, 0.48);
-  mesh(bodyG, GEO.sph, M.fur, 0.07, 0.98, 0.04, 0.62, 0.6, 0.58);
-  mesh(bodyG, GEO.cone, M.fur, 0.44, 0.9, 0.06, 0.34, 0.4, 0.3, 0, 0, -Math.PI / 2);
-  mesh(bodyG, GEO.sph, M.eye, 0.29, 1.05, 0.27, 0.14, 0.17, 0.1);
-  mesh(bodyG, GEO.box, M.copperDk, 0.13, 1.16, 0.25, 0.42, 0.09, 0.1);
-  mesh(bodyG, GEO.cone, M.fur, -0.14, 1.36, -0.06, 0.3, 0.9, 0.16, 0, 0, 0.34);
-  mesh(bodyG, GEO.cone, M.fur, 0.1, 1.42, -0.02, 0.28, 0.84, 0.15, 0, 0, 0.08);
-  mesh(bodyG, GEO.cone, M.earIn, -0.13, 1.32, 0.02, 0.15, 0.64, 0.1, 0, 0, 0.34);
-  mesh(bodyG, GEO.cone, M.earIn, 0.1, 1.38, 0.05, 0.14, 0.6, 0.1, 0, 0, 0.08);
-  mesh(bodyG, GEO.cyl, M.teal, -0.52, 0.32, -0.12, 0.12, 0.64, 0.12, 0, 0, 1.0);
-  mesh(bodyG, GEO.cyl, M.teal, -0.92, 0.52, -0.12, 0.1, 0.56, 0.1, 0, 0, 0.5);
-  mesh(bodyG, GEO.sph, M.teal, -1.16, 0.8, -0.12, 0.24, 0.34, 0.24);
-  mesh(bodyG, GEO.box, M.tealDk, -0.34, 0.56, 0.1, 0.34, 0.5, 0.4);
-  mesh(bodyG, GEO.cyl, M.gear, -0.34, 0.84, 0.1, 0.2, 0.1, 0.2);
+  const vb = {};
+  function limb(parent, mat, x, y, z, len, dia, rx, ry, rz) { return mesh(parent, GEO.cap, mat, x, y, z, dia, len / 1.6, dia, rx || 0, ry || 0, rz || 0); }
+  /* powerful hind legs: haunch armor, digitigrade shins, articulated three-toed feet */
+  function buildRabbitLeg(z) {
+    const g = new THREE.Group(); g.position.set(-0.1, 0.72, z); courier.add(g);
+    const side = z > 0 ? 1 : -1;
+    mesh(g, GEO.sph, M.furW, -0.1, -0.08, 0, 0.62, 0.66, 0.4);
+    mesh(g, GEO.sph, M.armor, -0.05, -0.05, side * 0.05, 0.48, 0.5, 0.24);
+    const disc = mesh(g, GEO.ring, M.armorDk, -0.05, -0.05, side * 0.165, 0.52, 0.52, 0.5);
+    const en = mesh(g, GEO.ring, M.glowC, -0.05, -0.05, side * 0.17, 0.32, 0.32, 0.4);
+    mesh(g, GEO.sph, M.armorDk, -0.05, -0.05, side * 0.18, 0.14, 0.14, 0.06);
+    limb(g, M.navy, 0.14, -0.36, 0, 0.34, 0.24, 0, 0, 0.55);
+    mesh(g, GEO.sph, M.armor, 0.16, -0.34, 0, 0.26, 0.24, 0.26);
+    limb(g, M.armorDk, -0.04, -0.56, 0, 0.26, 0.2, 0, 0, -0.25);
+    mesh(g, GEO.sph, M.furW, 0.12, -0.645, 0, 0.6, 0.17, 0.27);
+    mesh(g, GEO.box, M.armorDk, 0.12, -0.695, 0, 0.62, 0.06, 0.29);
+    mesh(g, GEO.box, M.armor, 0.05, -0.6, 0, 0.34, 0.1, 0.24);
+    for (let t = -1; t <= 1; t++) {
+      const tg = new THREE.Group(); tg.position.set(0.36, -0.655, t * 0.085); g.add(tg);
+      mesh(tg, GEO.cap, M.furW, 0.09, 0, 0, 0.085, 0.13, 0.085, 0, 0, -Math.PI / 2);
+      mesh(tg, GEO.sph, M.armorDk, 0.17, 0.005, 0, 0.1, 0.1, 0.09);
+      mesh(tg, GEO.box, M.glowC, 0.04, 0.048, 0, 0.05, 0.03, 0.05);
+      if (t === 1) vb.toeN = tg;
+      if (t === -1) vb.toeF = tg;
+    }
+    mesh(g, GEO.cyl, M.spring, -0.24, -0.56, 0, 0.09, 0.3, 0.09, 0, 0, 0.5);
+    mesh(g, GEO.sph, M.glowC, -0.18, -0.68, 0, 0.08, 0.08, 0.08);
+    return g;
+  }
+  vb.legN = buildRabbitLeg(0.25); vb.legF = buildRabbitLeg(-0.25);
+  const bodyG = new THREE.Group(); bodyG.position.y = 0.76; courier.add(bodyG); vb.bodyG = bodyG;
+  /* pelvis, armored torso, chest core, thruster pack, fluffy tail */
+  mesh(bodyG, GEO.sph, M.navy, 0, 0.06, 0, 0.62, 0.5, 0.58);
+  mesh(bodyG, GEO.box, M.armor, 0.1, 0.08, 0.26, 0.34, 0.2, 0.1);
+  mesh(bodyG, GEO.box, M.armor, 0.1, 0.08, -0.26, 0.34, 0.2, 0.1);
+  const belt = mesh(bodyG, GEO.torus, M.armorDk, 0, 0.16, 0, 0.58, 0.5, 0.6); belt.rotation.x = Math.PI / 2;
+  mesh(bodyG, GEO.box, M.glowC, 0.29, 0.16, 0.05, 0.06, 0.1, 0.12);
+  mesh(bodyG, GEO.sph, M.armor, 0.0, 0.44, 0, 0.74, 0.78, 0.62);
+  mesh(bodyG, GEO.sph, M.furW, 0.2, 0.4, 0, 0.52, 0.6, 0.46);
+  mesh(bodyG, GEO.sph, M.navy, -0.08, 0.36, 0.24, 0.5, 0.56, 0.3);
+  mesh(bodyG, GEO.box, M.glowC, -0.06, 0.44, 0.388, 0.3, 0.035, 0.02);
+  mesh(bodyG, GEO.box, M.glowC, -0.06, 0.34, 0.39, 0.24, 0.03, 0.02);
+  mesh(bodyG, GEO.cyl, M.armorDk, 0.34, 0.48, 0.04, 0.34, 0.08, 0.34, 0, 0, Math.PI / 2);
+  const coreGlow = mesh(bodyG, GEO.cyl, M.glowC, 0.39, 0.48, 0.04, 0.2, 0.06, 0.2, 0, 0, Math.PI / 2);
+  vb.core = coreGlow;
+  mesh(bodyG, GEO.sph, M.armor, 0.1, 0.72, 0.24, 0.38, 0.3, 0.34);
+  mesh(bodyG, GEO.box, M.copper, 0.16, 0.8, 0.26, 0.22, 0.06, 0.3);
+  mesh(bodyG, GEO.box, M.armorDk, -0.36, 0.5, 0, 0.24, 0.44, 0.46);
+  const cellA = mesh(bodyG, GEO.cyl, M.glowO, -0.49, 0.52, 0.14, 0.1, 0.3, 0.1);
+  const cellB = mesh(bodyG, GEO.cyl, M.glowO, -0.49, 0.52, -0.14, 0.1, 0.3, 0.1);
+  vb.cells = [cellA, cellB];
+  mesh(bodyG, GEO.cone, M.armorDk, -0.52, 0.26, 0, 0.22, 0.3, 0.26, 0, 0, -0.5);
+  const tail = new THREE.Group(); tail.position.set(-0.42, 0.12, 0); bodyG.add(tail); vb.tail = tail;
+  mesh(tail, GEO.sph, M.furW, -0.05, 0, 0, 0.36, 0.34, 0.36);
+  mesh(tail, GEO.sph, M.furW, -0.16, 0.08, 0.04, 0.2, 0.2, 0.2);
+  const tring = mesh(tail, GEO.ring, M.glowC, -0.2, 0, 0, 0.3, 0.3, 0.3); tring.rotation.y = Math.PI / 2;
+  /* off arm bent forward */
+  limb(bodyG, M.armor, 0.14, 0.58, -0.28, 0.38, 0.18, 0, 0, -1.15);
+  mesh(bodyG, GEO.sph, M.furW, 0.3, 0.52, -0.3, 0.19, 0.18, 0.19);
+  /* head: rabbit muzzle, big eyes, pink nose, buck teeth, sleek skull cap and cheek guards */
+  const headG = new THREE.Group(); headG.position.set(0.12, 0.95, 0); headG.rotation.y = -0.24; bodyG.add(headG); vb.headG = headG;
+  mesh(headG, GEO.sphHi, M.furW, 0, 0, 0, 0.64, 0.6, 0.62);
+  mesh(headG, GEO.sph, M.furW, 0.16, -0.07, 0.16, 0.36, 0.32, 0.32);
+  mesh(headG, GEO.sph, M.furW, 0.16, -0.07, -0.16, 0.36, 0.32, 0.32);
+  mesh(headG, GEO.sph, M.furW, 0.3, -0.03, 0, 0.3, 0.24, 0.36);
+  mesh(headG, GEO.sph, M.nose, 0.445, 0.02, 0, 0.11, 0.09, 0.13);
+  mesh(headG, GEO.box, M.eye, 0.425, -0.075, 0, 0.035, 0.022, 0.14);
+  mesh(headG, GEO.box, M.eyeW, 0.435, -0.125, 0.03, 0.035, 0.08, 0.045);
+  mesh(headG, GEO.box, M.eyeW, 0.435, -0.125, -0.03, 0.035, 0.08, 0.045);
+  for (const wz of [1, -1]) for (let k = 0; k < 2; k++) mesh(headG, GEO.box, M.armorDk, 0.38, -0.03 - k * 0.05, wz * (0.2 + k * 0.03), 0.02, 0.014, 0.26, 0, wz * (0.25 + k * 0.25), 0);
+  function buildBunnyEye(z) {
+    const g = new THREE.Group(); g.position.set(0.235, 0.09, z); headG.add(g);
+    mesh(g, GEO.sphHi, M.eyeW, 0, 0, 0, 0.17, 0.21, 0.15);
+    mesh(g, GEO.sph, M.iris, 0.06, -0.005, 0, 0.1, 0.13, 0.1);
+    mesh(g, GEO.sph, M.eye, 0.095, -0.005, 0, 0.055, 0.08, 0.06);
+    mesh(g, GEO.sph, M.eyeW, 0.12, 0.03, 0.02, 0.03, 0.035, 0.03);
+    return g;
+  }
+  vb.eyeN = buildBunnyEye(0.15); vb.eyeF = buildBunnyEye(-0.11);
+  vb.browN = mesh(headG, GEO.box, M.armorDk, 0.24, 0.225, 0.15, 0.07, 0.05, 0.21, 0, 0, -0.18);
+  vb.browF = mesh(headG, GEO.box, M.armorDk, 0.24, 0.225, -0.11, 0.07, 0.05, 0.19, 0, 0, -0.18);
+  mesh(headG, GEO.sphHi, M.armor, -0.1, 0.16, 0, 0.6, 0.42, 0.62);
+  mesh(headG, GEO.box, M.copper, -0.14, 0.34, 0, 0.3, 0.07, 0.2);
+  mesh(headG, GEO.sph, M.armor, 0.02, -0.02, 0.3, 0.36, 0.32, 0.1);
+  mesh(headG, GEO.sph, M.armor, 0.02, -0.02, -0.3, 0.36, 0.32, 0.1);
+  mesh(headG, GEO.sph, M.glowC, 0.05, 0.02, 0.335, 0.07, 0.07, 0.04);
+  mesh(headG, GEO.sph, M.glowC, 0.05, 0.02, -0.335, 0.07, 0.07, 0.04);
+  /* long expressive ears: armored base, glowing inner line, articulated tips with antenna nodes */
+  function buildEar(z, splay) {
+    const base = new THREE.Group(); base.position.set(-0.08, 0.26, z); base.rotation.x = splay; headG.add(base);
+    mesh(base, GEO.cyl, M.armorDk, 0, 0.03, 0, 0.26, 0.1, 0.2);
+    limb(base, M.furW, 0, 0.26, 0, 0.46, 0.25, 0, 0, 0);
+    mesh(base, GEO.cap, M.nose, 0.015, 0.26, 0.085, 0.14, 0.24, 0.07);
+    mesh(base, GEO.box, M.armorDk, -0.09, 0.26, 0, 0.06, 0.36, 0.2);
+    mesh(base, GEO.box, M.glowC, 0.07, 0.26, 0.125, 0.03, 0.32, 0.02);
+    const tip = new THREE.Group(); tip.position.set(0, 0.46, 0); base.add(tip);
+    limb(tip, M.furW, 0, 0.14, 0, 0.34, 0.2, 0, 0, 0);
+    mesh(tip, GEO.cap, M.nose, 0.01, 0.13, 0.07, 0.11, 0.17, 0.055);
+    mesh(tip, GEO.box, M.glowC, 0.05, 0.14, 0.1, 0.025, 0.24, 0.02);
+    mesh(tip, GEO.sph, M.glowC, 0, 0.32, 0, 0.1, 0.12, 0.1);
+    mesh(tip, GEO.sph, M.armorDk, 0, 0.3, -0.04, 0.13, 0.16, 0.1);
+    return { base, tip };
+  }
+  const earN = buildEar(0.14, 0.1), earF = buildEar(-0.14, -0.14);
+  vb.earN = earN.base; vb.earF = earF.base; vb.tipN = earN.tip; vb.tipF = earF.tip;
+  /* gun arm and sleek blaster */
   const gunG = new THREE.Group(); gunG.position.set(0.2, 0.5, 0.34); bodyG.add(gunG);
-  mesh(gunG, GEO.box, M.dark, 0.3, 0, 0, 0.7, 0.2, 0.2);
-  mesh(gunG, GEO.box, M.teal, 0.12, 0.02, 0, 0.3, 0.27, 0.27);
-  mesh(gunG, GEO.torus, M.copper, 0.64, 0, 0, 0.5, 0.5, 0.5, 0, Math.PI / 2, 0);
-  const muzzleTip = mesh(gunG, GEO.sph, M.muzzle, 0.72, 0, 0, 0.22, 0.22, 0.22); muzzleTip.visible = false;
+  limb(gunG, M.armor, -0.1, 0.1, 0, 0.4, 0.19, 0, 0, -1.15);
+  mesh(gunG, GEO.cyl, M.glowC, -0.06, 0.08, 0, 0.21, 0.05, 0.21, 0, 0, -1.15);
+  mesh(gunG, GEO.sph, M.furW, 0.06, 0.02, 0.0, 0.2, 0.19, 0.2);
+  mesh(gunG, GEO.box, M.armorDk, 0.32, 0.01, 0, 0.74, 0.24, 0.24);
+  mesh(gunG, GEO.box, M.armor, 0.3, 0.14, 0, 0.5, 0.09, 0.16);
+  mesh(gunG, GEO.box, M.copper, 0.14, 0.02, 0.135, 0.3, 0.14, 0.04);
+  mesh(gunG, GEO.box, M.glowO, 0.14, 0.02, 0.15, 0.2, 0.05, 0.02);
+  mesh(gunG, GEO.cyl, M.copper, 0.6, 0.0, 0, 0.2, 0.36, 0.2, 0, 0, Math.PI / 2);
+  for (let k = 0; k < 3; k++) mesh(gunG, GEO.torus, M.glowC, 0.5 + k * 0.09, 0, 0, 0.3, 0.3, 0.3, 0, Math.PI / 2, 0);
+  mesh(gunG, GEO.cone, M.copperDk, 0.82, 0, 0, 0.24, 0.2, 0.24, 0, 0, -Math.PI / 2);
+  mesh(gunG, GEO.box, M.dark, 0.08, -0.17, 0, 0.16, 0.26, 0.16, 0, 0, 0.25);
+  mesh(gunG, GEO.torus, M.armor, 0.2, -0.13, 0, 0.16, 0.16, 0.25);
+  const muzzleTip = mesh(gunG, GEO.sph, M.muzzle, 0.9, 0, 0, 0.26, 0.26, 0.26); muzzleTip.visible = false;
+  courier.traverse((o) => { if (o.isMesh) o.castShadow = !o.material.transparent; });
 
-  /* ---------- enemy builders ---------- */
-  function beetleMesh(kind, planet) {
-    const g = new THREE.Group(), shell = M.shell[planet];
+  /* ---------- enemy builders: clockwork insects with layered shells, lenses, mandibles and gears ---------- */
+  function beetleMesh(kind, planet, heavy) {
+    const g = new THREE.Group(), shell = M.shell[planet], shellDk = M.shellDk[planet];
+    const antennae = [], jaws = [], eyes = [];
+    function antenna(x, y, z, len, tilt) {
+      const a = new THREE.Group(); a.position.set(x, y, z); g.add(a);
+      mesh(a, GEO.cyl, M.horn, 0, len / 2, 0, 0.08, len, 0.08);
+      mesh(a, GEO.sph, M.core, 0, len + 0.03, 0, 0.13, 0.13, 0.13);
+      a.rotation.z = tilt; a.rotation.x = z > 0 ? 0.25 : -0.25; antennae.push(a); return a;
+    }
     if (kind === 'boss') {
       mesh(g, GEO.sph, shell, 0, 0.6, 0, 1.7, 0.9, 1.2);
+      mesh(g, GEO.sph, shellDk, -0.25, 0.7, 0, 1.3, 0.7, 1.0);
+      for (let k = 0; k < 5; k++) mesh(g, GEO.box, shellDk, -0.7 + k * 0.34, 0.94 - Math.abs(k - 2) * 0.08, 0, 0.12, 0.3, 1.3);
       mesh(g, GEO.box, M.dark, 0, 0.34, 0, 1.5, 0.3, 1.0);
-      mesh(g, GEO.sph, M.dark, 0.86, 0.46, 0, 0.5, 0.46, 0.46);
-      mesh(g, GEO.cone, M.gear, 1.26, 0.52, 0, 0.3, 0.6, 0.3, 0, 0, -Math.PI / 2);
+      mesh(g, GEO.sph, shellDk, 0.78, 0.52, 0, 0.7, 0.6, 0.9);
+      mesh(g, GEO.sph, M.armorDk, 0.92, 0.46, 0, 0.5, 0.46, 0.62);
+      for (const s of [1, -1]) {
+        const jw = new THREE.Group(); jw.position.set(1.05, 0.5, s * 0.28); g.add(jw);
+        mesh(jw, GEO.cone, M.gear, 0.3, 0, 0, 0.26, 0.72, 0.26, 0, 0, -Math.PI / 2);
+        mesh(jw, GEO.box, M.horn, 0.3, 0.12, 0, 0.2, 0.16, 0.3);
+        jaws.push({ g: jw, s });
+      }
       mesh(g, GEO.cone, M.horn, 0.96, 0.98, 0.3, 0.16, 0.66, 0.16, 0, 0, -0.65);
       mesh(g, GEO.cone, M.horn, 0.96, 0.98, -0.3, 0.16, 0.66, 0.16, 0, 0, -0.65);
       mesh(g, GEO.sph, M.core, 0, 0.78, 0.5, 0.4, 0.4, 0.3);
+      halo(g, HALO.red, 0, 0.78, 0.62, 1.4);
+      eyes.push(mesh(g, GEO.sph, M.core, 0.9, 0.64, 0.34, 0.16, 0.16, 0.14), mesh(g, GEO.sph, M.core, 0.9, 0.64, -0.34, 0.16, 0.16, 0.14));
+      antenna(0.9, 0.9, 0.24, 0.5, 0.45); antenna(0.9, 0.9, -0.24, 0.5, 0.45);
     } else if (kind === 'fly') {
       mesh(g, GEO.sph, shell, 0, 0.45, 0, 0.95, 0.62, 0.8);
+      mesh(g, GEO.sph, shellDk, -0.12, 0.5, 0, 0.7, 0.44, 0.62);
+      for (let k = 0; k < 3; k++) mesh(g, GEO.box, shellDk, -0.34 + k * 0.24, 0.68, 0, 0.1, 0.16, 0.66);
       mesh(g, GEO.sph, M.dark, 0.46, 0.42, 0, 0.4, 0.36, 0.36);
-      mesh(g, GEO.box, M.eye, 0.68, 0.5, 0.14, 0.12, 0.1, 0.08); mesh(g, GEO.box, M.eye, 0.68, 0.5, -0.14, 0.12, 0.1, 0.08);
+      mesh(g, GEO.sph, shellDk, 0.56, 0.44, 0, 0.26, 0.24, 0.3);
+      eyes.push(mesh(g, GEO.sph, M.core, 0.66, 0.48, 0.14, 0.15, 0.15, 0.12), mesh(g, GEO.sph, M.core, 0.66, 0.48, -0.14, 0.15, 0.15, 0.12));
+      mesh(g, GEO.sph, M.crystal, 0.7, 0.4, 0.0, 0.16, 0.12, 0.2);
       mesh(g, GEO.box, M.gear, -0.1, 0.8, 0.12, 0.34, 0.1, 0.26);
+      mesh(g, GEO.cone, M.horn, -0.58, 0.34, 0, 0.16, 0.5, 0.16, 0, 0, Math.PI / 2 - 0.2);
+      mesh(g, GEO.sph, M.core, -0.8, 0.3, 0, 0.14, 0.14, 0.14);
+      antenna(0.5, 0.6, 0.12, 0.34, 0.7); antenna(0.5, 0.6, -0.12, 0.34, 0.7);
     } else {
       mesh(g, GEO.sph, shell, 0, 0.56, 0, 1.5, 0.76, 1.05);
+      mesh(g, GEO.sph, shellDk, -0.08, 0.62, 0, 1.1, 0.6, 0.86);
+      for (let k = 0; k < 4; k++) mesh(g, GEO.box, shellDk, -0.42 + k * 0.26, 0.77 + Math.sin(k / 3 * Math.PI) * 0.06, 0, 0.1, 0.26, 1.0);
       mesh(g, GEO.box, M.dark, 0, 0.3, 0, 1.2, 0.24, 0.8);
+      mesh(g, GEO.sph, shellDk, 0.62, 0.46, 0, 0.56, 0.5, 0.76);
       mesh(g, GEO.sph, M.dark, 0.76, 0.44, 0, 0.44, 0.42, 0.42);
       mesh(g, GEO.cone, M.horn, 1.06, 0.5, 0, 0.2, 0.44, 0.2, 0, 0, -Math.PI / 2);
+      mesh(g, GEO.cone, M.horn, 0.9, 0.82, 0.16, 0.12, 0.46, 0.12, 0, 0, -0.55);
+      eyes.push(mesh(g, GEO.sph, M.core, 0.86, 0.6, 0.2, 0.11, 0.11, 0.09), mesh(g, GEO.sph, M.core, 0.86, 0.6, -0.2, 0.11, 0.11, 0.09));
+      antenna(0.72, 0.74, 0.16, 0.34, 0.5); antenna(0.72, 0.74, -0.16, 0.34, 0.5);
+      if (heavy) {
+        mesh(g, GEO.sph, M.armorDk, 0, 0.32, 0, 1.3, 0.3, 0.9);
+        for (const s of [1, -1]) {
+          mesh(g, GEO.box, M.armorDk, -0.1, 0.5, s * 0.47, 0.9, 0.3, 0.1);
+          mesh(g, GEO.sph, M.gear, 0.36, 0.52, s * 0.5, 0.14, 0.14, 0.08);
+          mesh(g, GEO.sph, M.gear, -0.46, 0.52, s * 0.5, 0.14, 0.14, 0.08);
+        }
+        for (const s of [1, -1]) {
+          const jw = new THREE.Group(); jw.position.set(0.9, 0.44, s * 0.22); g.add(jw);
+          mesh(jw, GEO.cone, M.gear, 0.18, 0, 0, 0.18, 0.44, 0.18, 0, 0, -Math.PI / 2);
+          jaws.push({ g: jw, s });
+        }
+        halo(g, HALO.red, 0.4, 0.62, 0.55, 0.9);
+      }
     }
     const sc = kind === 'boss' ? 2.6 : 1;
     const gearG = new THREE.Group(); gearG.position.set(kind === 'boss' ? 0 : (kind === 'fly' ? -0.1 : -0.05), kind === 'fly' ? 0.9 : 0.72, kind === 'fly' ? 0.3 : 0.6); g.add(gearG);
     mesh(gearG, GEO.torus, M.gear, 0, 0, 0, kind === 'fly' ? 0.5 : 0.78, kind === 'fly' ? 0.5 : 0.78, 0.4);
     mesh(gearG, GEO.box, M.gear, 0, 0, 0, 0.72, 0.1, 0.1); mesh(gearG, GEO.box, M.gear, 0, 0, 0, 0.1, 0.72, 0.1);
-    let wingL = null, wingR = null;
+    mesh(gearG, GEO.sph, M.core, 0, 0, 0.16, 0.2, 0.2, 0.12);
+    let wingL = null, wingR = null, wingL2 = null, wingR2 = null;
     if (kind === 'fly') {
       wingL = mesh(g, GEO.box, M.crystal, -0.34, 0.66, 0.1, 0.7, 0.05, 0.5, 0, 0, 0.25);
       wingR = mesh(g, GEO.box, M.crystal, 0.34, 0.66, 0.1, 0.7, 0.05, 0.5, 0, 0, -0.25);
+      wingL2 = mesh(g, GEO.box, M.crystal, -0.44, 0.6, -0.12, 0.5, 0.04, 0.36, 0, 0.3, 0.4);
+      wingR2 = mesh(g, GEO.box, M.crystal, 0.44, 0.6, -0.12, 0.5, 0.04, 0.36, 0, -0.3, -0.4);
     }
     const legs = [];
     if (kind !== 'fly') {
-      const lx = [-0.5, 0, 0.5];
-      for (const x of lx) { legs.push(mesh(g, GEO.box, M.horn, x, 0.16, 0.42, 0.14, 0.34, 0.16, 0, 0, 0.3)); legs.push(mesh(g, GEO.box, M.horn, x, 0.16, -0.42, 0.14, 0.34, 0.16, 0, 0, -0.3)); }
+      const lx = kind === 'boss' ? [-0.7, -0.24, 0.24, 0.7] : [-0.5, 0, 0.5];
+      for (const x of lx) for (const s of [1, -1]) {
+        const lg = new THREE.Group(); lg.position.set(x, 0.34, s * 0.3); g.add(lg);
+        mesh(lg, GEO.box, M.horn, 0, -0.1, s * 0.16, 0.13, 0.38, 0.13);
+        mesh(lg, GEO.sph, M.gear, 0, -0.3, s * 0.28, 0.16, 0.12, 0.2);
+        legs.push(lg);
+      }
     }
     g.scale.setScalar(sc);
-    return { g, gearG, wingL, wingR, legs };
+    return { g, gearG, wingL, wingR, wingL2, wingR2, legs, antennae, jaws, eyes, heavy: !!heavy };
   }
 
   /* ---------- stage runtime, pools ---------- */
@@ -7450,7 +7999,7 @@ function createVoltHopper(THREE, Post) {
   const player = { x: 3, y: 0, vx: 0, vy: 0, grounded: true, facing: 1, coyote: 0, jumpBuf: 0, padCool: 0, invuln: 0, prevSlope: 0, heat: 0, overT: 0, fireCd: 0, recoil: 0, stepT: 0, landSquash: 0, boostT: 0 };
   const input = { left: false, right: false, jump: false, fire: false };
   let jumpQueued = false, simT = 0, clockT = 0, acc = 0, lastTs = 0, raf = 0, stageW = 0, stageH = 0, shake = 0, flashT = 0, hitstop = 0, camX = 12, camY = 3, overlayKind = '';
-  let sd = null, stageGroup = null, bgNear = null, bgFar = null, disposables = [], waterMat = null;
+  let sd = null, stageGroup = null, bgNear = null, bgFar = null, disposables = [], stageMats = [], waterMat = null;
   const shots = [], sparks = [], casings = [];
   for (let i = 0; i < SPARK_CAP; i++) sparks.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, life: 0, max: 1, size: 0.1, r: 1, g: 1, b: 1 });
   for (let i = 0; i < CASING_CAP; i++) casings.push({ alive: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, rot: 0, rotV: 0, life: 0 });
@@ -7461,9 +8010,13 @@ function createVoltHopper(THREE, Post) {
     const spec = makeStageSpec(level);
     state.level = level;
     sd = Object.assign({}, spec, { portal: { x: spec.portalX, lit: false, used: false } });
+    sd.cells = sd.pickups.filter((p) => p.kind === 0); sd.specials = sd.pickups.filter((p) => p.kind > 0);
+    sd.blinkers = []; sd.clouds = []; sd.tufts = [];
     const curve = sd.curve, len = sd.len, pal = PLANETS[sd.planet];
+    const bloomHalo = haloMat(pal.bloom, 0.5), cloudMat = haloMat(pal.cloud, 0.13);
     for (const g of disposables) g.dispose();
-    disposables = [];
+    for (const m of stageMats) m.dispose();
+    disposables = []; stageMats = [bloomHalo, cloudMat];
     if (stageGroup) scene.remove(stageGroup);
     stageGroup = new THREE.Group(); scene.add(stageGroup);
     if (bgNear) scene.remove(bgNear); if (bgFar) scene.remove(bgFar);
@@ -7475,7 +8028,10 @@ function createVoltHopper(THREE, Post) {
     scene.fog.color.setHex(pal.fog); scene.fog.density = pal.fogD;
     sun.color.setHex(pal.sun); hemi.color.setHex(pal.hemi); hemi.groundColor.setHex(pal.hemiG);
     M.terrain.color.setHex(pal.wall); M.crust.color.setHex(pal.crust);
+    M.ruin.color.setHex(pal.rib); M.ruinLt.color.setHex(pal.crust); M.ruinDk.color.setHex(pal.wall);
+    M.foliage.color.setHex(pal.plant[1]);
     waterMat.uniforms.uCol.value.setHex(pal.water);
+    rimLight.color.setHex(pal.crystal[0]); rimLight.intensity = [0.42, 0.5, 0.46][sd.planet];
     /* extruded terrain slab and crust band: same curve.y as the physics solver */
     const N = Math.max(40, Math.ceil(len / 0.7)), bot = -16;
     const shape = new THREE.Shape();
@@ -7484,7 +8040,7 @@ function createVoltHopper(THREE, Post) {
     shape.lineTo(len, bot); shape.closePath();
     const tGeo = track(new THREE.ExtrudeGeometry(shape, { depth: 12, bevelEnabled: false, steps: 1, curveSegments: 1 }));
     tGeo.translate(0, 0, -9.8);
-    const tm = new THREE.Mesh(tGeo, M.terrain); stageGroup.add(tm);
+    const tm = new THREE.Mesh(tGeo, M.terrain); tm.receiveShadow = true; tm.castShadow = true; stageGroup.add(tm);
     const crust = new THREE.Shape();
     crust.moveTo(0, bot);
     for (let i = 0; i <= N; i++) { const x = len * i / N; crust.lineTo(x, curve.y(x) + 0.06); }
@@ -7492,7 +8048,7 @@ function createVoltHopper(THREE, Post) {
     crust.closePath();
     const cGeo = track(new THREE.ExtrudeGeometry(crust, { depth: 12.8, bevelEnabled: false, steps: 1, curveSegments: 1 }));
     cGeo.translate(0, 0, -10.2);
-    stageGroup.add(new THREE.Mesh(cGeo, M.crust));
+    const cm2 = new THREE.Mesh(cGeo, M.crust); cm2.receiveShadow = true; cm2.castShadow = true; stageGroup.add(cm2);
     /* glowing boost strips (HDR above 1.0) */
     const boostGeo = track(new THREE.BoxGeometry(1, 1, 1));
     for (const st of sd.boosts) {
@@ -7501,13 +8057,20 @@ function createVoltHopper(THREE, Post) {
         m.rotation.z = Math.atan(curve.slope(bx + 0.4));
       }
     }
-    /* spring pads */
+    /* spring pads: bolted base, glowing ring, coil and cap */
     for (const pad of sd.pads) {
-      const g = new THREE.Group(); g.position.set(pad.x, curve.y(pad.x), 1.4); stageGroup.add(g);
-      mesh(g, GEO.cyl, M.padBase, 0, 0.06, 0, 1.5, 0.12, 1.1);
-      const coil = mesh(g, GEO.cyl, M.spring, 0, 0.24, 0, 0.7, 0.3, 0.7);
-      const cap = mesh(g, GEO.cyl, M.padTop, 0, 0.44, 0, 1.3, 0.14, 1.0);
-      pad.g = g; pad.coil = coil; pad.cap = cap;
+      const g = new THREE.Group(); g.position.set(pad.x, curve.y(pad.x), 1.4); g.rotation.z = Math.atan(curve.slope(pad.x)) * 0.45; stageGroup.add(g);
+      mesh(g, GEO.cyl, M.padBase, 0, 0.05, 0, 1.7, 0.12, 1.25);
+      mesh(g, GEO.cyl, M.armorDk, 0, 0.12, 0, 1.45, 0.08, 1.05);
+      for (const [bx, bz] of [[0.62, 0.42], [-0.62, 0.42], [0.62, -0.42], [-0.62, -0.42]]) mesh(g, GEO.sph, M.gear, bx, 0.13, bz, 0.13, 0.08, 0.13);
+      const pRing = mesh(g, GEO.ring, M.glowC, 0, 0.15, 0, 1.32, 0.96, 0.5); pRing.rotation.x = Math.PI / 2;
+      const coil = mesh(g, GEO.cyl, M.spring, 0, 0.26, 0, 0.66, 0.32, 0.66);
+      mesh(g, GEO.cyl, M.copperDk, 0, 0.2, 0, 0.78, 0.06, 0.78);
+      const cap = mesh(g, GEO.cyl, M.padTop, 0, 0.46, 0, 1.32, 0.14, 1.0);
+      mesh(g, GEO.cyl, M.armor, 0, 0.54, 0, 0.5, 0.05, 0.4);
+      halo(g, HALO.cyan, 0, 0.42, 0, 2.2);
+      pad.g = g; pad.coil = coil; pad.cap = cap; pad.ring = pRing;
+      g.traverse((o) => { if (o.isMesh && o.material !== M.glowC) o.castShadow = true; });
     }
     /* dome vent and secret warp portal */
     if (sd.vent) {
@@ -7517,16 +8080,33 @@ function createVoltHopper(THREE, Post) {
       sd.ventMesh = vg;
       const pg = new THREE.Group(); pg.position.set(sd.portal.x, curve.y(sd.portal.x) + 1.3, 1.5); pg.visible = false; stageGroup.add(pg);
       mesh(pg, GEO.torus, M.portal, 0, 0, 0, 2.9, 2.9, 2.2);
+      const pRing2 = mesh(pg, GEO.ring, M.glowC, 0, 0, 0.55, 3.9, 3.9, 0.8);
+      for (let k = 0; k < 4; k++) mesh(pg, GEO.box, M.portal, 0, 0, 0.5, 0.22, 1.35, 0.05, 0, 0, k * Math.PI / 4);
       const inner = mesh(pg, track(new THREE.CircleGeometry(0.82, 20)), M.portalIn, 0, 0, -0.05, 1, 1, 1);
-      pg.userData.inner = inner; sd.portalMesh = pg;
+      halo(pg, HALO.cyan, 0, 0, -0.1, 5.2);
+      pg.userData.inner = inner; pg.userData.ring2 = pRing2; sd.portalMesh = pg;
     }
-    /* gate at the end of a plain stage */
+    /* gate at the end of a plain stage: armored pylons, shimmering barrier, gears */
     if (!sd.boss) {
       const gg = new THREE.Group(); gg.position.set(sd.gate, curve.y(sd.gate), 1.4); stageGroup.add(gg);
-      mesh(gg, GEO.box, M.copperDk, -2.0, 1.6, 0, 0.5, 3.4, 0.7); mesh(gg, GEO.box, M.copperDk, 2.0, 1.6, 0, 0.5, 3.4, 0.7);
-      mesh(gg, GEO.box, M.copper, 0, 3.4, 0, 4.6, 0.35, 0.8);
-      mesh(gg, GEO.box, M.teal, 0, 1.6, 0.1, 3.5, 2.8, 0.2);
-      sd.gateGear = mesh(gg, GEO.torus, M.gear, 0, 3.4, 0.5, 0.9, 0.9, 0.5);
+      for (const px of [-2.0, 2.0]) {
+        mesh(gg, GEO.box, M.copperDk, px, 1.7, 0, 0.56, 3.6, 0.78);
+        mesh(gg, GEO.box, M.armorDk, px, 0.25, 0, 0.92, 0.5, 1.0);
+        mesh(gg, GEO.box, M.armor, px, 1.2, 0.42, 0.18, 1.7, 0.1);
+        mesh(gg, GEO.box, M.glowO, px, 1.2, 0.48, 0.07, 1.25, 0.05);
+        mesh(gg, GEO.sph, M.glowC, px, 3.2, 0.3, 0.16, 0.16, 0.16);
+        halo(gg, HALO.warm, px, 3.2, 0.35, 1.9);
+        for (let k = 0; k < 3; k++) mesh(gg, GEO.box, M.armorDk, px, 0.7 + k * 0.4, -0.4, 0.36, 0.1, 0.05);
+      }
+      mesh(gg, GEO.box, M.copper, 0, 3.55, 0, 4.9, 0.38, 0.84);
+      mesh(gg, GEO.box, M.copperDk, 0, 3.98, 0, 3.3, 0.3, 0.7);
+      mesh(gg, GEO.box, M.teal, 0, 1.7, 0.08, 3.5, 2.9, 0.2);
+      for (let k = 0; k < 5; k++) mesh(gg, GEO.box, M.armorDk, -1.4 + k * 0.7, 1.7, 0.2, 0.09, 2.9, 0.07);
+      sd.barrier = mesh(gg, GEO.plane, M.barrier, 0, 1.7, 0.27, 3.3, 2.8, 1);
+      sd.gateGear = mesh(gg, GEO.torus, M.gear, 0, 3.55, 0.52, 0.95, 0.95, 0.5);
+      mesh(gg, GEO.torus, M.gear, 1.1, 3.55, 0.46, 0.56, 0.56, 0.4);
+      mesh(gg, GEO.sph, M.core, 0, 3.55, 0.62, 0.3, 0.3, 0.2);
+      gg.traverse((o) => { if (o.isMesh && o.material !== M.barrier && o.material !== M.glowC && o.material !== M.glowO) o.castShadow = true; });
     }
     /* background: far crystal clusters, waterfalls */
     const crGeo = track(new THREE.OctahedronGeometry(0.5, 0));
@@ -7543,8 +8123,10 @@ function createVoltHopper(THREE, Post) {
     crIM.instanceMatrix.needsUpdate = true; if (crIM.instanceColor) crIM.instanceColor.needsUpdate = true;
     bgFar.add(crIM);
     for (const wx of [len * 0.22, len * 0.66, len * 0.9]) {
+      const xw = wx + rngB() * 12;
       const wm = new THREE.Mesh(track(new THREE.PlaneGeometry(15, 30)), waterMat);
-      wm.position.set(wx + rngB() * 12, 10, -30); bgFar.add(wm);
+      wm.position.set(xw, 10, -30); bgFar.add(wm);
+      halo(bgFar, cloudMat, xw, 0.5, -29, 22);
     }
     /* background: dome ribs, monorail, sliding pod */
     const ribGeo = track(new THREE.TorusGeometry(1, 0.035, 6, 28, Math.PI));
@@ -7559,6 +8141,24 @@ function createVoltHopper(THREE, Post) {
     }
     ribIM.count = ri; ribIM.instanceMatrix.needsUpdate = true; if (ribIM.instanceColor) ribIM.instanceColor.needsUpdate = true;
     bgFar.add(ribIM);
+    /* distant mesas and spires for horizon depth */
+    const mesaGeo = track(new THREE.CylinderGeometry(0.42, 0.75, 1, 7));
+    const mesaIM = new THREE.InstancedMesh(mesaGeo, M.rib, 26); mesaIM.frustumCulled = false;
+    for (let i = 0; i < 26; i++) {
+      const farM = i % 2 === 0, mx = -110 + i * ((len + 220) / 26) + rngB() * 8;
+      dummy.position.set(mx, farM ? 8 + rngB() * 8 : 3 + rngB() * 5, farM ? -62 - rngB() * 10 : -46 - rngB() * 8);
+      dummy.rotation.set(0, rngB() * 3, 0);
+      const mw = 12 + rngB() * 14, mh = farM ? 28 + rngB() * 16 : 16 + rngB() * 10;
+      dummy.scale.set(mw, mh, mw); dummy.updateMatrix(); mesaIM.setMatrixAt(i, dummy.matrix);
+      mesaIM.setColorAt(i, dummyC.setHex(pal.rib).multiplyScalar(0.5 + rngB() * 0.25));
+    }
+    mesaIM.instanceMatrix.needsUpdate = true; if (mesaIM.instanceColor) mesaIM.instanceColor.needsUpdate = true;
+    bgFar.add(mesaIM);
+    /* slow cloud banks */
+    for (let i = 0; i < 6; i++) {
+      const cl = halo(bgFar, cloudMat, -60 + rngB() * (len + 120), 15 + rngB() * 12, -34 - rngB() * 12, 26 + rngB() * 24);
+      sd.clouds.push({ sp: cl, x0: cl.position.x, v: 0.5 + rngB() * 0.9 });
+    }
     const beamGeo = track(new THREE.BoxGeometry(1, 1, 1));
     mesh(bgNear, beamGeo, M.rail, len / 2, 8.6, -9, len + 100, 0.32, 0.5);
     const postGeo = track(new THREE.CylinderGeometry(0.5, 0.5, 1, 6));
@@ -7578,21 +8178,194 @@ function createVoltHopper(THREE, Post) {
       const lm = mesh(bgNear, loopGeo, M.loopM, len * f, 8.6, -9.4);
       lm.scale.setScalar(0.9);
     }
+    /* ---------- terrain dressing: boulders, crystals, alien flora, ruins, colony tech ---------- */
+    const rngE = mulberry32((0xE0E0 + level * 577) >>> 0);
+    const scenery = new THREE.Group(); stageGroup.add(scenery);
+    {
+      const dc = new THREE.Color();
+      /* boulders hugging both sides of the track */
+      const rocks = [];
+      for (let i = 0; i < 92; i++) {
+        const rx = 2 + rngE() * (len - 6), side = rngE() < 0.58 ? -1 : 1;
+        const rz = side < 0 ? -1.7 - rngE() * 4.2 : 3.3 + rngE() * 2.4;
+        const rs = side < 0 ? 0.28 + rngE() * 0.72 : 0.18 + rngE() * 0.36;
+        rocks.push({ x: rx, y: curve.y(rx) + rs * 0.26, z: rz, sx: rs * 1.7, sy: rs * 1.15, sz: rs * 1.4, rx: rngE() * 2.5, ry: rngE() * 4, rz: rngE() * 2, c: [pal.wall, pal.crust, pal.rib, pal.plant[0]][i % 4] });
+      }
+      const rockIM = new THREE.InstancedMesh(GEO.dodec, M.env, rocks.length);
+      rocks.forEach((it, i) => { dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(it.rx, it.ry, it.rz); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); rockIM.setMatrixAt(i, dummy.matrix); rockIM.setColorAt(i, dc.setHex(it.c)); });
+      rockIM.frustumCulled = false; rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.instanceMatrix.needsUpdate = true; if (rockIM.instanceColor) rockIM.instanceColor.needsUpdate = true;
+      scenery.add(rockIM);
+      /* crystal clusters: matte shards plus glowing tips */
+      const shards = [], glows = [];
+      for (let i = 0; i < 36; i++) {
+        const cx = 3 + rngE() * (len - 6), side = rngE() < 0.6 ? -1 : 1, cz = side < 0 ? -1.5 - rngE() * 3.4 : 3.1 + rngE() * 2.2;
+        const cs = side < 0 ? 0.35 + rngE() * 0.75 : 0.22 + rngE() * 0.36, tint = pal.crystal[Math.floor(rngE() * pal.crystal.length)], cy = curve.y(cx);
+        for (let k = 0; k < 3; k++) {
+          const item = { x: cx + (k - 1) * 0.26 * cs, y: cy + cs * (0.62 + k * 0.1), z: cz + (k % 2 ? 0.14 : -0.1), sx: cs * 0.5, sy: cs * (1.7 - k * 0.25), sz: cs * 0.5, ry: rngE() * 3, rz: (k - 1) * 0.34 + (rngE() - 0.5) * 0.3, c: tint };
+          if (k === 1 && i % 3 === 0) glows.push(item); else shards.push(item);
+        }
+      }
+      const shardIM = new THREE.InstancedMesh(GEO.oct, M.env, shards.length);
+      shards.forEach((it, i) => { dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(0, it.ry, it.rz); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); shardIM.setMatrixAt(i, dummy.matrix); shardIM.setColorAt(i, dc.setHex(it.c)); });
+      shardIM.frustumCulled = false; shardIM.instanceMatrix.needsUpdate = true; if (shardIM.instanceColor) shardIM.instanceColor.needsUpdate = true;
+      scenery.add(shardIM);
+      glows.slice(0, 28).forEach((it, i) => { dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(0, it.ry, it.rz); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); glowCrystalIM.setMatrixAt(i, dummy.matrix); glowCrystalIM.setColorAt(i, dc.setHex(it.c).multiplyScalar(1.9)); });
+      glowCrystalIM.count = Math.min(glows.length, 28); glowCrystalIM.instanceMatrix.needsUpdate = true; if (glowCrystalIM.instanceColor) glowCrystalIM.instanceColor.needsUpdate = true;
+      /* alien flora: fronds, bushes, stems and glowing blooms */
+      const fronds = [], bushes = [], stems = [], blooms = [];
+      for (let i = 0; i < 48; i++) {
+        const fx = 2 + rngE() * (len - 5), side = rngE() < 0.64 ? -1 : 1, fz = side < 0 ? -1.35 - rngE() * 3.8 : 3.2 + rngE() * 2.4;
+        const fy = curve.y(fx), fs = side < 0 ? 0.85 + rngE() * 0.85 : 0.5 + rngE() * 0.35;
+        const nF = 4 + Math.floor(rngE() * 3);
+        for (let k = 0; k < nF; k++) {
+          const a = -1.2 + (k / (nF - 1)) * 2.4, lean = 0.5 + rngE() * 0.35;
+          fronds.push({ x: fx + Math.sin(a) * 0.16, y: fy + fs * 0.62, z: fz + (k % 2 ? 0.14 : -0.1), sx: 0.3 * fs, sy: fs * (1.25 + rngE() * 0.5), sz: 0.12, ry: rngE() * 1.2, rz: -a * lean, c: pal.plant[(k + i) % 3] });
+        }
+        if (rngE() < 0.55) {
+          bushes.push({ x: fx + (rngE() - 0.5) * 0.8, y: fy + fs * 0.24, z: fz - 0.32, sx: fs * 1.25, sy: fs * 0.56, sz: fs * 0.86, c: pal.plant[1] });
+          if (rngE() < 0.8) {
+            const bx2 = fx + (rngE() - 0.5) * 0.7, bz2 = fz + 0.22, bh = fs * (0.8 + rngE() * 0.4);
+            stems.push({ x: bx2, y: fy + bh / 2, z: bz2, sx: 0.06, sy: bh, sz: 0.06, rz: (rngE() - 0.5) * 0.25, c: pal.plant[0] });
+            const bl = { x: bx2, y: fy + bh + 0.06, z: bz2, sx: 0.2, sy: 0.24, sz: 0.2, c: pal.bloom };
+            blooms.push(bl);
+            if (i % 3 === 0) halo(scenery, bloomHalo, bl.x, bl.y, bl.z + 0.1, 1.3);
+          }
+        }
+      }
+      const mkIM = (geo, mat, list, cast) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((it, i) => { dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, dc.setHex(it.c)); }); im.frustumCulled = false; if (cast) im.castShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scenery.add(im); return im; };
+      mkIM(GEO.leaf, M.plant, fronds, true);
+      mkIM(GEO.sph, M.env, bushes, true);
+      mkIM(GEO.cyl, M.env, stems, false);
+      mkIM(GEO.sph, M.env, blooms, false);
+      /* ruins: broken archways, columns and carved sentinel stones */
+      for (let i = 0; i < 9; i++) {
+        const rx = (len < 80 ? 4 : 14) + (len < 80 ? len - 8 : len - 34) * (i + 0.25 + rngE() * 0.5) / 9, side = i % 3 === 2 ? 1 : -1;
+        const rz = side < 0 ? -3.4 - rngE() * 2.6 : 4.4 + rngE() * 1.6, ry = curve.y(rx), kind = i % 3;
+        const rg = new THREE.Group(); rg.position.set(rx, ry, rz); rg.rotation.y = (rngE() - 0.5) * 0.8; if (side > 0) rg.scale.setScalar(0.75); scenery.add(rg);
+        if (kind === 0) {
+          const h = 3.2 + rngE() * 1.1;
+          for (const px of [-1.15, 1.15]) {
+            mesh(rg, GEO.box, M.ruinDk, px, 0.2, 0, 0.9, 0.4, 0.9);
+            mesh(rg, GEO.box, M.ruin, px, 0.4 + h / 2, 0, 0.62, h, 0.62);
+            mesh(rg, GEO.box, M.ruinLt, px, 0.62, 0, 0.82, 0.24, 0.82);
+            mesh(rg, GEO.box, M.ruinDk, px, h + 0.22, 0, 0.82, 0.2, 0.82);
+          }
+          mesh(rg, GEO.box, M.ruin, 0, h + 0.52, 0, 3.1, 0.42, 0.72);
+          mesh(rg, GEO.box, M.ruinLt, 0, h + 0.82, 0, 3.5, 0.2, 0.86);
+          mesh(rg, GEO.box, M.ruinDk, 1.5, h + 0.66, 0.1, 0.8, 0.4, 0.7, 0, 0.2, 0.3);
+          for (let k = 0; k < 4; k++) mesh(rg, GEO.box, M.glowC, -0.9 + k * 0.6, h + 0.52, 0.37, 0.18, 0.16, 0.04);
+          for (let k = 0; k < 3; k++) { const hx = -0.8 + k * 0.8, hl = 1.0 + rngE() * 1.4; mesh(rg, GEO.box, M.foliage, hx, h + 0.4 - hl / 2, 0.3, 0.09, hl, 0.09, 0, 0, (rngE() - 0.5) * 0.3); mesh(rg, GEO.sph, M.foliage, hx, h + 0.38 - hl, 0.32, 0.34, 0.26, 0.3); }
+        } else if (kind === 1) {
+          const h = 2.4 + rngE() * 1.8;
+          mesh(rg, GEO.box, M.ruinDk, 0, 0.18, 0, 1.15, 0.36, 1.15);
+          mesh(rg, GEO.cyl, M.ruin, 0, 0.36 + h / 2, 0, 0.74, h, 0.74);
+          mesh(rg, GEO.cyl, M.ruinLt, 0, 0.5, 0, 0.86, 0.16, 0.86);
+          mesh(rg, GEO.cyl, M.ruinLt, 0, 0.36 + h - 0.12, 0, 0.84, 0.14, 0.84);
+          mesh(rg, GEO.cyl, M.ruin, 0.14, 0.36 + h + 0.14, 0, 0.66, 0.3, 0.66, 0, 0, 0.3);
+          mesh(rg, GEO.box, M.ruinDk, 1.35, 0.28, 0.3, 1.2, 0.5, 0.62, 0, 0.5, 0.12);
+          mesh(rg, GEO.box, M.foliage, -0.3, 0.36 + h * 0.5, 0.3, 0.1, h * 0.7, 0.1, 0, 0, 0.12);
+          mesh(rg, GEO.sph, M.foliage, -0.36, 0.36 + h * 0.32, 0.34, 0.4, 0.26, 0.34);
+          mesh(rg, GEO.sph, M.foliage, -0.28, 0.36 + h * 0.72, 0.34, 0.34, 0.22, 0.3);
+        } else {
+          mesh(rg, GEO.box, M.ruinDk, 0, 0.22, 0, 1.1, 0.44, 0.86);
+          mesh(rg, GEO.box, M.ruin, 0, 1.4, 0, 0.86, 2.0, 0.6);
+          mesh(rg, GEO.box, M.ruinLt, 0, 2.52, 0, 1.06, 0.24, 0.7);
+          mesh(rg, GEO.box, M.ruin, 0, 2.78, 0, 0.6, 0.3, 0.5);
+          mesh(rg, GEO.box, M.ruinDk, 0, 1.86, 0.31, 0.62, 0.14, 0.1);
+          mesh(rg, GEO.box, M.ruinDk, 0.1, 1.56, 0.34, 0.18, 0.42, 0.14);
+          for (const s of [-1, 1]) { mesh(rg, GEO.box, M.glowC, 0.22 * s, 1.72, 0.32, 0.16, 0.1, 0.05); mesh(rg, GEO.box, M.ruinDk, 0.22 * s, 1.9, 0.33, 0.24, 0.07, 0.08); }
+          for (let k = 0; k < 3; k++) mesh(rg, GEO.box, M.ruinDk, 0, 0.9 - k * 0.3, 0.31, 0.44 - k * 0.08, 0.08, 0.05);
+          mesh(rg, GEO.box, M.glowC, 0, 2.94, 0, 0.2, 0.2, 0.2);
+        }
+        rg.traverse((o) => { if (o.isMesh) { o.castShadow = o.material !== M.glowC; o.receiveShadow = true; } });
+      }
+      /* old colony tech: solar arrays, comm masts, tanks and crates */
+      for (let i = 0; i < 6; i++) {
+        const tx = (len < 80 ? 8 : 20) + (len < 80 ? len - 16 : len - 44) * (i + 0.3 + rngE() * 0.4) / 6, tz = i % 2 ? -5.4 - rngE() * 2.2 : -4.2 - rngE() * 1.4, ty = curve.y(tx);
+        const tg = new THREE.Group(); tg.position.set(tx, ty, tz); tg.rotation.y = (rngE() - 0.5) * 0.6; scenery.add(tg);
+        if (i % 2 === 0) {
+          mesh(tg, GEO.box, M.armorDk, 0, 0.18, 0, 0.8, 0.2, 0.8);
+          mesh(tg, GEO.cyl, M.techDk, 0, 0.66, 0, 0.16, 1.2, 0.16);
+          mesh(tg, GEO.box, M.tech, 0, 1.34, 0, 2.9, 0.07, 1.8, 0.55, 0.2, 0);
+          mesh(tg, GEO.box, M.panel, 0, 1.39, 0, 2.72, 0.06, 1.62, 0.55, 0.2, 0);
+          for (let k = -1; k <= 1; k++) mesh(tg, GEO.box, M.tech, 0, 1.44, k * 0.5, 2.6, 0.03, 0.05, 0.55, 0.2, 0);
+          mesh(tg, GEO.sph, M.glowC, 0.6, 1.16, 0.62, 0.12, 0.12, 0.12);
+        } else {
+          const mh = 4.2 + rngE() * 1.6;
+          mesh(tg, GEO.box, M.techDk, 0, 0.2, 0, 0.95, 0.2, 0.95);
+          mesh(tg, GEO.cyl, M.techDk, 0, mh / 2, 0, 0.18, mh, 0.18);
+          for (let k = 0; k < 3; k++) mesh(tg, GEO.box, M.tech, 0, mh * 0.42 + k * mh * 0.2, 0, 0.86 - k * 0.2, 0.07, 0.07, 0, 0.6, 0.5);
+          mesh(tg, GEO.sph, M.tech, 0.26, mh * 0.82, 0.2, 1.1, 0.5, 1.1, 0.3, 0.4, 0.5);
+          const beacon = mesh(tg, GEO.sph, M.glowO, 0, mh + 0.2, 0, 0.22, 0.22, 0.22);
+          sd.blinkers.push(beacon, halo(tg, HALO.warm, 0, mh + 0.2, 0.1, 1.8));
+        }
+        tg.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      }
+      for (let i = 0; i < 7; i++) {
+        const tx = (len < 80 ? 5 : 16) + rngE() * (len < 80 ? len - 10 : len - 34), tz = -2.3 - rngE() * 3.2, ty = curve.y(tx);
+        const tg = new THREE.Group(); tg.position.set(tx, ty, tz); tg.rotation.y = rngE() * 1.5; scenery.add(tg);
+        if (i % 2 === 0) {
+          mesh(tg, GEO.cap, M.tech, 0, 0.62, 0, 0.86, 0.74, 0.86);
+          mesh(tg, GEO.cyl, M.copperDk, 0, 0.62, 0, 0.9, 0.12, 0.9);
+          mesh(tg, GEO.cyl, M.techDk, 0, 1.18, 0, 0.2, 0.22, 0.2);
+          mesh(tg, GEO.sph, M.glowC, 0.42, 0.7, 0.1, 0.12, 0.12, 0.08);
+        } else {
+          mesh(tg, GEO.box, M.techDk, 0, 0.34, 0, 0.9, 0.68, 0.9);
+          mesh(tg, GEO.box, M.copper, 0, 0.7, 0, 0.94, 0.08, 0.94);
+          mesh(tg, GEO.box, M.tech, 0.46, 0.34, 0, 0.05, 0.5, 0.5);
+          mesh(tg, GEO.box, M.techDk, 0.3, 0.86, 0.2, 0.36, 0.3, 0.36);
+        }
+        tg.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      }
+      /* low tufts on the near lip of the track */
+      for (let i = 0; i < 14; i++) {
+        const tx = 5 + rngE() * (len - 10), ty = curve.y(tx) - 0.14, tz = 1.98 + rngE() * 0.18;
+        const tf = new THREE.Group(); tf.position.set(tx, ty, tz); scenery.add(tf);
+        const ts = 0.38 + rngE() * 0.24;
+        for (let k = 0; k < 3; k++) mesh(tf, GEO.leaf, M.foliage, (k - 1) * 0.12 * ts * 2, ts * 0.55, 0, 0.2 * ts * 2, ts * (1.1 + k * 0.2), 0.08, 0, rngE() * 2, (k - 1) * 0.3);
+        sd.tufts.push({ g: tf, ph: rngE() * 6 });
+      }
+    }
     /* enemies */
     for (const e of sd.enemies) {
-      const parts = beetleMesh(e.kind, sd.planet);
+      const parts = beetleMesh(e.kind, sd.planet, e.heavy);
       stageGroup.add(parts.g);
-      e.mesh = parts.g; e.gearG = parts.gearG; e.wingL = parts.wingL; e.wingR = parts.wingR; e.legs = parts.legs;
+      e.mesh = parts.g; e.gearG = parts.gearG; e.wingL = parts.wingL; e.wingR = parts.wingR; e.wingL2 = parts.wingL2; e.wingR2 = parts.wingR2; e.legs = parts.legs; e.antennae = parts.antennae; e.jaws = parts.jaws; e.eyes = parts.eyes;
       if (e.kind === 'fly') { e.y = e.baseY - 0.45; e.mesh.position.set(e.x, e.y, 1.3); }
       else e.mesh.position.set(e.x, e.y, 1.1);
+      parts.g.traverse((o) => { if (o.isMesh && o.material !== M.core && o.material !== M.crystal) o.castShadow = true; });
     }
     if (sd.boss) {
       const b = { id: 1, kind: 'boss', x: 17, y: 1.2, w: 4.4, h: 2.9, hp: sd.bossHp, maxHp: sd.bossHp, heavy: true, alive: true, cool: 1.6, t: 0, dir: 1 };
       const parts = beetleMesh('boss', sd.planet);
       stageGroup.add(parts.g);
-      b.mesh = parts.g; b.gearG = parts.gearG; b.legs = parts.legs;
+      b.mesh = parts.g; b.gearG = parts.gearG; b.legs = parts.legs; b.antennae = parts.antennae; b.jaws = parts.jaws; b.eyes = parts.eyes;
+      parts.g.traverse((o) => { if (o.isMesh && o.material !== M.core) o.castShadow = true; });
       sd.boss = b; sd.enemies = [b];
       el.bossName.textContent = 'Clockwork beetle · ' + PLANETS[sd.planet].name;
+    }
+    /* bespoke special pickups: ricochet disc, arc coil, micro-flare canister */
+    for (const p of sd.specials) {
+      const og = new THREE.Group(); og.position.set(p.x, p.y, 1.5); stageGroup.add(og); p.obj = og;
+      if (p.kind === 1) {
+        mesh(og, GEO.torus, M.copper, 0, 0, 0, 1.15, 1.15, 0.5);
+        mesh(og, GEO.cyl, M.glowC, 0, 0, 0, 0.5, 0.16, 0.5, Math.PI / 2, 0, 0);
+        mesh(og, GEO.ring, M.armor, 0, 0, 0, 1.5, 1.5, 0.4);
+        halo(og, HALO.cyan, 0, 0, 0, 2.4);
+      } else if (p.kind === 2) {
+        mesh(og, GEO.cyl, M.armorDk, 0, 0, 0, 0.42, 0.9, 0.42);
+        for (let k = 0; k < 3; k++) { const rr = mesh(og, GEO.torus, M.glowC, 0, -0.28 + k * 0.28, 0, 0.72, 0.72, 0.5); rr.rotation.x = Math.PI / 2; }
+        mesh(og, GEO.sph, M.glowC, 0, 0.62, 0, 0.34, 0.34, 0.34);
+        mesh(og, GEO.cone, M.copper, 0, 0.5, 0, 0.36, 0.3, 0.36);
+        halo(og, HALO.cyan, 0, 0.1, 0, 2.6);
+      } else {
+        mesh(og, GEO.cap, M.copper, 0, 0, 0, 0.56, 0.5, 0.56);
+        mesh(og, GEO.cyl, M.armorDk, 0, 0.1, 0, 0.6, 0.12, 0.6);
+        mesh(og, GEO.cyl, M.armorDk, 0, -0.1, 0, 0.6, 0.12, 0.6);
+        mesh(og, GEO.cone, M.armorDk, 0, 0.5, 0, 0.3, 0.3, 0.3);
+        mesh(og, GEO.sph, M.glowO, 0, 0.66, 0, 0.26, 0.34, 0.26);
+        halo(og, HALO.warm, 0, 0.2, 0, 2.4);
+      }
     }
     pickupsSetup();
     shots.length = 0;
@@ -7600,11 +8373,12 @@ function createVoltHopper(THREE, Post) {
     for (const c of casings) c.alive = false;
   }
   function pickupsSetup() {
-    const cols = [[2.5, 1.7, 0.45], [0.5, 1.9, 1.7], [0.7, 1.15, 2.6], [2.9, 1.05, 0.4]];
-    sd.pickups.forEach((p, i) => {
-      if (i < PICK_CAP) pickupIM.setColorAt(i, dummyC.setRGB(cols[p.kind][0], cols[p.kind][1], cols[p.kind][2]));
+    const cellCol = [1.55, 0.9, 0.3], ringCol = [0.6, 0.45, 0.2];
+    sd.cells.forEach((p, i) => {
+      if (i < PICK_CAP) { pickupIM.setColorAt(i, dummyC.setRGB(cellCol[0], cellCol[1], cellCol[2])); cellRingIM.setColorAt(i, dummyC.setRGB(ringCol[0], ringCol[1], ringCol[2])); }
     });
     if (pickupIM.instanceColor) pickupIM.instanceColor.needsUpdate = true;
+    if (cellRingIM.instanceColor) cellRingIM.instanceColor.needsUpdate = true;
   }
   function resetPlayer() {
     const curve = sd.curve, P = player;
@@ -7805,7 +8579,7 @@ function createVoltHopper(THREE, Post) {
         }
       }
       const newY = curve.y(P.x), slopeNow = curve.slope(P.x);
-      /* ramp lip: steep climb turning over launches the jerboa on the tangent */
+      /* ramp lip: steep climb turning over launches the bunny on the tangent */
       if (P.prevSlope > 0.28 && slopeNow < P.prevSlope - 0.045 && Math.abs(P.vx) > 3) {
         P.grounded = false; P.y = newY; P.vy = Math.abs(P.vx) * P.prevSlope * 0.9 + 0.6; P.coyote = 0; P.prevSlope = slopeNow;
         sfx.launch(); addSpark(P.x, P.y + 0.1, -P.vx * 0.15, 1.4, 0.25, 0.14, 0.5, 2.0, 2.2);
@@ -7895,7 +8669,9 @@ function createVoltHopper(THREE, Post) {
         e.mesh.position.set(e.x, e.y, 1.1);
         e.mesh.scale.x = e.dir;
         if (e.gearG) e.gearG.rotation.z -= dt * 2.6 * e.dir;
-        if (e.legs) for (let k = 0; k < e.legs.length; k++) e.legs[k].rotation.x = Math.sin(e.t * 9 + k) * 0.25;
+        if (e.legs) for (let k = 0; k < e.legs.length; k++) e.legs[k].rotation.z = Math.sin(e.t * 9 + k) * 0.3;
+        if (e.antennae) for (let k = 0; k < e.antennae.length; k++) e.antennae[k].rotation.x = (k % 2 ? -1 : 1) * (0.26 + Math.sin(e.t * 4.5 + k) * 0.14);
+        if (e.jaws) for (const j of e.jaws) j.g.rotation.y = j.s * (0.2 + Math.abs(Math.sin(e.t * 5.5)) * 0.3);
       } else if (e.kind === 'fly') {
         const dx = P.x - e.x;
         e.dir = dx >= 0 ? 1 : -1;
@@ -7906,6 +8682,8 @@ function createVoltHopper(THREE, Post) {
         e.mesh.scale.x = e.dir;
         if (e.gearG) e.gearG.rotation.z -= dt * 5;
         if (e.wingL) { e.wingL.rotation.x = Math.sin(e.t * 26) * 0.55; e.wingR.rotation.x = -Math.sin(e.t * 26) * 0.55; }
+        if (e.wingL2) { e.wingL2.rotation.x = Math.sin(e.t * 26 - 0.8) * 0.45; e.wingR2.rotation.x = -Math.sin(e.t * 26 - 0.8) * 0.45; }
+        if (e.antennae) for (let k = 0; k < e.antennae.length; k++) e.antennae[k].rotation.x = (k % 2 ? -1 : 1) * (0.28 + Math.sin(e.t * 6 + k) * 0.16);
         e.cool -= dt;
         if (e.cool <= 0 && Math.abs(dx) < 15 && state.clearT <= 0) {
           e.cool = 2.3 + Math.random() * 0.9;
@@ -7918,7 +8696,9 @@ function createVoltHopper(THREE, Post) {
         b.mesh.position.set(b.x, b.y, 1.0);
         b.dir = P.x >= b.x ? 1 : -1; b.mesh.scale.x = b.dir * 2.6;
         if (b.gearG) b.gearG.rotation.z -= dt * 2.2;
-        if (b.legs) for (let k = 0; k < b.legs.length; k++) b.legs[k].rotation.x = Math.sin(b.t * 5 + k) * 0.3;
+        if (b.legs) for (let k = 0; k < b.legs.length; k++) b.legs[k].rotation.z = Math.sin(b.t * 5 + k) * 0.32;
+        if (b.jaws) for (const j of b.jaws) j.g.rotation.y = j.s * (0.25 + Math.abs(Math.sin(b.t * (low ? 6 : 3.6))) * 0.45);
+        if (b.antennae) for (let k = 0; k < b.antennae.length; k++) b.antennae[k].rotation.x = (k % 2 ? -1 : 1) * (0.3 + Math.sin(b.t * 4 + k) * 0.18);
         b.cool -= dt;
         if (b.cool <= 0 && state.clearT <= 0) {
           b.cool = low ? 1.1 : b.hp < b.maxHp * 0.65 ? 1.35 : 1.65;
@@ -8027,14 +8807,39 @@ function createVoltHopper(THREE, Post) {
     camera.lookAt(camX + clamp(P.vx * 0.42, -4.2, 4.2) + sx, camY - 0.35 + sy, 0);
     camera.rotateZ(clamp(-P.vx * 0.0028, -0.045, 0.045));
     bgNear.position.x = camX * 0.25; bgFar.position.x = camX * 0.5;
+    sun.position.set(camX - 10, camY + 24, 16); sun.target.position.set(camX + 1.5, camY - 3.5, 0);
+    rimLight.position.set(camX + 10, camY + 8, -14); rimLight.target.position.set(camX, camY - 1, 0);
     waterMat.uniforms.uT.value = simT;
-    /* jerboa pose: springs stretch in the air and squash on landing */
+    /* cyber-bunny pose: haunches pump, long ears sweep with speed, articulated toes flex, landing squash */
     const ext = P.grounded ? 0 : clamp(0.08 + Math.max(0, P.vy) * 0.02, 0.04, 0.36);
     const runBob = P.grounded && Math.abs(P.vx) > 1 ? Math.abs(Math.sin(clockT * 12)) * 0.05 : 0;
     const squash = P.landSquash * 0.2 + runBob;
-    bodyG.position.y = 0.82 + ext - squash;
-    const legTop = 0.62 + ext - squash * 0.6;
-    coilL.position.y = 0.14 + legTop / 2; coilL.scale.y = legTop; coilR.position.y = coilL.position.y; coilR.scale.y = legTop;
+    bodyG.position.y = 0.76 + ext - squash;
+    const spd = Math.abs(P.vx), hopPh = clockT * (7 + Math.min(spd, 13) * 0.75), kLeg = Math.min(1, dt * 18);
+    let la = 0, lb = 0;
+    if (P.grounded && spd > 0.6 && P.landSquash < 0.6) { la = Math.sin(hopPh) * 0.72; lb = -la; }
+    else if (!P.grounded) { la = P.vy > 0 ? 0.7 : 0.3; lb = P.vy > 0 ? 0.35 : -0.25; }
+    vb.legN.rotation.z += (la - vb.legN.rotation.z) * kLeg;
+    vb.legF.rotation.z += (lb - vb.legF.rotation.z) * kLeg;
+    const earBase = 0.12 + Math.min(spd * 0.05, 0.66) + (P.grounded ? 0 : (P.vy > 0 ? -0.24 : 0.28));
+    const twN = Math.sin(clockT * 2.6) * 0.05 + Math.max(0, Math.sin(clockT * 0.9)) * 0.06;
+    vb.earN.rotation.z += (earBase + twN - vb.earN.rotation.z) * Math.min(1, dt * 9);
+    vb.earF.rotation.z += (earBase - twN * 0.6 + 0.04 - vb.earF.rotation.z) * Math.min(1, dt * 8);
+    vb.tipN.rotation.z += ((earBase * 0.45 + Math.sin(clockT * 6 - 0.6) * 0.12) - vb.tipN.rotation.z) * Math.min(1, dt * 10);
+    vb.tipF.rotation.z += ((earBase * 0.4 + Math.sin(clockT * 6 - 1.3) * 0.12) - vb.tipF.rotation.z) * Math.min(1, dt * 9);
+    vb.earN.rotation.x = 0.1 + Math.sin(clockT * 1.7) * 0.03; vb.earF.rotation.x = -0.14 - Math.sin(clockT * 1.5) * 0.03;
+    const blinkB = (clockT % 3.1) < 0.12 || state.mode === 'clear', eyeSB = blinkB ? 0.12 : 1, keB = Math.min(1, dt * 30);
+    vb.eyeN.scale.y += (eyeSB - vb.eyeN.scale.y) * keB; vb.eyeF.scale.y += (eyeSB - vb.eyeF.scale.y) * keB;
+    const browY = (P.grounded ? (spd > 1 ? Math.sin(hopPh * 2) * 0.008 : 0) + (P.overT > 0 ? 0.03 : 0) : 0.035);
+    vb.browN.position.y += (0.225 + browY - vb.browN.position.y) * Math.min(1, dt * 12);
+    vb.browF.position.y += (0.225 + browY - vb.browF.position.y) * Math.min(1, dt * 12);
+    vb.headG.rotation.z = Math.sin(hopPh) * 0.03 - clamp(P.vx * 0.008, -0.12, 0.12) + (P.vy > 2 ? -0.08 : 0);
+    vb.headG.rotation.y = -0.24 + clamp(P.vx * 0.006, -0.1, 0.1);
+    vb.tail.rotation.z = Math.sin(clockT * 9) * 0.08 + (P.grounded ? 0 : 0.25);
+    vb.toeN.rotation.z = (P.grounded && spd > 0.6 ? Math.sin(hopPh + 1) * 0.25 : 0) + (P.grounded ? 0 : -0.35);
+    vb.toeF.rotation.z = (P.grounded && spd > 0.6 ? -Math.sin(hopPh + 1) * 0.25 : 0) + (P.grounded ? 0 : -0.25);
+    const heatGlow = P.overT > 0 ? 2.6 : 0.8 + P.heat * 0.8 + Math.sin(clockT * 6) * 0.15, cellY = 0.3 * (0.8 + heatGlow * 0.14);
+    vb.cells[0].scale.set(0.1, cellY, 0.1); vb.cells[1].scale.set(0.1, cellY, 0.1);
     courier.position.set(P.x, P.y, 1.4);
     courier.scale.x = P.facing;
     courier.rotation.z = P.grounded ? Math.atan(curve.slope(P.x)) * 0.8 : clamp(P.vy * 0.012, -0.12, 0.12) * P.facing;
@@ -8047,26 +8852,36 @@ function createVoltHopper(THREE, Post) {
     for (const pad of sd.pads) {
       if (pad.t > 0) pad.t = Math.max(0, pad.t - dt * 4.5);
       const c = pad.t;
-      pad.coil.scale.y = 0.3 * (1 - 0.55 * c); pad.coil.position.y = 0.06 + 0.15 * (1 - 0.55 * c);
-      pad.cap.position.y = 0.44 - 0.24 * c;
+      pad.coil.scale.y = 0.32 * (1 - 0.55 * c); pad.coil.position.y = 0.16 + 0.16 * (1 - 0.55 * c);
+      pad.cap.position.y = 0.46 - 0.24 * c;
+      if (pad.ring) pad.ring.scale.set(1.32, 0.96, 0.5 * (0.75 + 0.5 * Math.abs(Math.sin(clockT * 2.4)) + c));
     }
-    if (sd.portalMesh) { sd.portalMesh.rotation.z += dt * 1.4; sd.portalMesh.userData.inner.rotation.z -= dt * 3.2; sd.portalMesh.position.y = curve.y(sd.portal.x) + 1.3 + Math.sin(clockT * 2.5) * 0.12; }
+    if (sd.portalMesh) { sd.portalMesh.rotation.z += dt * 1.4; sd.portalMesh.userData.inner.rotation.z -= dt * 3.2; if (sd.portalMesh.userData.ring2) sd.portalMesh.userData.ring2.rotation.z -= dt * 2.0; sd.portalMesh.position.y = curve.y(sd.portal.x) + 1.3 + Math.sin(clockT * 2.5) * 0.12; }
     if (sd.ventMesh) { sd.ventMesh.rotation.y += dt * (sd.vent.lit ? 2.6 : 0.5); sd.ventMesh.position.y = sd.vent.y + Math.sin(clockT * 1.8) * 0.12; }
     if (sd.gateGear) sd.gateGear.rotation.z += dt * 1.2;
+    if (sd.barrier) sd.barrier.material.opacity = 0.26 + 0.1 * Math.sin(clockT * 3.2);
+    for (const bk of sd.blinkers) bk.visible = Math.sin(clockT * 4.2 + bk.position.x) > -0.2;
+    for (const tc of sd.clouds) tc.sp.position.x = tc.x0 + Math.sin(clockT * 0.05 * tc.v + tc.x0) * 14;
+    for (const tf of sd.tufts) tf.g.rotation.z = Math.sin(clockT * 2.1 + tf.ph) * 0.07;
     if (sd.pod) sd.pod.position.x = ((simT * 5.5 + 25) % (sd.len + 60)) - 30;
-    /* pickups */
-    const np = Math.min(sd.pickups.length, PICK_CAP);
+    /* pickups: glowing volt-cell capsules with spinning rings, plus bespoke special pickups */
+    const cells = sd.cells, np = Math.min(cells.length, PICK_CAP);
     for (let i = 0; i < np; i++) {
-      const p = sd.pickups[i];
-      if (p.got) { dummy.scale.set(0, 0, 0); dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); }
-      else {
-        const s = p.kind === 0 ? 0.4 : 0.56;
-        dummy.position.set(p.x, p.y + Math.sin(clockT * 3 + i) * 0.1, 1.5);
-        dummy.rotation.set(0.35, clockT * 2.2 + i, 0.3); dummy.scale.set(s, s * 1.25, s);
-      }
+      const p = cells[i], bobP = Math.sin(clockT * 3 + i) * 0.1;
+      if (p.got) { dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); dummy.scale.set(0, 0, 0); }
+      else { dummy.position.set(p.x, p.y + bobP, 1.5); dummy.rotation.set(0, clockT * 2.2 + i, 0.2); dummy.scale.set(0.42, 0.5, 0.42); }
       dummy.updateMatrix(); pickupIM.setMatrixAt(i, dummy.matrix);
+      if (!p.got) { dummy.position.set(p.x, p.y + bobP, 1.5); dummy.rotation.set(Math.PI / 2 + Math.sin(clockT * 2 + i) * 0.35, clockT * 1.6 + i, 0.3); dummy.scale.set(0.68, 0.68, 0.68); }
+      dummy.updateMatrix(); cellRingIM.setMatrixAt(i, dummy.matrix);
     }
-    pickupIM.count = np; pickupIM.instanceMatrix.needsUpdate = true;
+    pickupIM.count = np; cellRingIM.count = np; pickupIM.instanceMatrix.needsUpdate = true; cellRingIM.instanceMatrix.needsUpdate = true;
+    for (const p of sd.specials) {
+      if (!p.obj) continue;
+      if (p.got) { p.obj.visible = false; continue; }
+      p.obj.visible = true;
+      p.obj.position.set(p.x, p.y + Math.sin(clockT * 2.6 + p.x) * 0.14, 1.5);
+      p.obj.rotation.y = clockT * 1.6; p.obj.rotation.z = Math.sin(clockT * 1.8 + p.x) * 0.1;
+    }
     /* pooled shots */
     let bc = 0, dc = 0, oc = 0;
     for (const s of shots) {
@@ -8277,7 +9092,7 @@ const GAME_META = {
   },
   canopy: {
     name: 'Canopy Vault', title: 'CANOPY VAULT', kicker: 'Games · Jungle-ruin runner',
-    sub: 'A 2.5D side-on platform runner in sunlit limestone ruins. Steer a lantern courier along the upper jungle path, swing on ropes, drop into the aqueduct, and reach the vault gate before the relic clock runs out.',
+    sub: 'A 2.5D side-on platform runner in sunlit limestone ruins. Steer a lantern-bearing jungle explorer along the upper jungle path, swing on ropes, drop into the aqueduct, and reach the vault gate before the relic clock runs out.',
     tags: ['Three.js', 'WebGL', 'Procedural', 'Platformer'],
     shell: 'cvShell', overlay: 'cvOverlay', loadTitle: 'Loading Canopy Vault', loadText: 'Loading the 3D engine and carving the ruins…',
     make: (THREE, Post) => createCanopyVault(THREE, Post)
