@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrinterTool — Fix one printer. Keep its network address.</title>
-<meta name="description" content="PrinterTool fixes one printer on Windows 10 and 11. It saves settings, installs a recent signed driver, and adds the printer again at the same address. Includes Wake on LAN, an IP scanner, and PDF export.">
+<meta name="description" content="PrinterTool fixes one printer on Windows 10 and 11. It saves settings, installs a recent signed driver, and adds the printer again at the same address. Includes an Add printer tab for network printers, Wake on LAN, an IP scanner, and PDF export.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
 <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
@@ -111,6 +111,11 @@ h1{margin:20px 0 0;font-size:clamp(2.5rem,5.2vw,4rem);line-height:1.03;letter-sp
 .hero-points{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .hero-points li{display:flex;align-items:center;gap:9px;font-size:.9rem;color:var(--muted)}
 .hero-points .ic{width:17px;height:17px;color:var(--green-ink);stroke-width:2.2}
+.new-link{display:inline-block;margin-top:22px;padding:11px 14px;border-radius:13px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-ink);font-size:.88rem;line-height:1.55;text-decoration:none;transition:border-color .16s,transform .16s,box-shadow .16s}
+.new-link:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.new-tag{display:inline-block;vertical-align:2px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--primary);color:var(--primary-fg);white-space:nowrap}
+.new-link .new-tag{vertical-align:1px;margin-right:7px}
+.new-link strong{font-weight:700}
 
 /* App preview */
 .shot-wrap{position:relative;padding-bottom:30px}
@@ -125,6 +130,9 @@ h1{margin:20px 0 0;font-size:clamp(2.5rem,5.2vw,4rem);line-height:1.03;letter-sp
 .shot-brand strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
 .shot-brand span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shot-refresh{font-size:11px;font-weight:650;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:6px 10px;white-space:nowrap;flex:none}
+.shot-tabs{display:flex;width:fit-content;max-width:calc(100% - 32px);margin:0 16px 8px;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:10.5px;font-weight:650;gap:2px}
+.shot-tabs span{padding:4px 8px;border-radius:7px;color:var(--muted);white-space:nowrap}
+.shot-tabs .on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
 .shot-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);border-top:1px solid var(--line);padding-bottom:26px}
 .shot-list{padding:10px 8px 12px 8px;border-right:1px solid var(--line);min-width:0}
 .shot-list-head{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:2px 8px 7px}
@@ -183,6 +191,10 @@ h2{margin:0;font-size:clamp(1.75rem,3.1vw,2.45rem);line-height:1.1;letter-spacin
 .card h3{margin:4px 0 0;font-size:1.08rem;letter-spacing:-.018em;font-weight:700;line-height:1.3}
 .card p{margin:0;font-size:.92rem;line-height:1.6;color:var(--body)}
 .span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+#add-printer{scroll-margin-top:96px}
+.card.card-new{border-color:var(--accent-line);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 170px)}
+.card.card-new:hover{border-color:var(--accent)}
+.card h3 .new-tag{margin-left:6px;vertical-align:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
 .chip{font-size:11.5px;font-weight:650;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .tool-list{display:flex;flex-direction:column;gap:9px;margin-top:8px}
@@ -190,7 +202,7 @@ h2{margin:0;font-size:clamp(1.75rem,3.1vw,2.45rem);line-height:1.1;letter-spacin
 .tool-ic{width:34px;height:34px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-ink)}
 .tool-ic .ic{width:17px;height:17px}
 .tool strong{display:block;font-size:.93rem;font-weight:700;letter-spacing:-.01em;line-height:1.35}
-.tool span{display:block;font-size:.87rem;color:var(--muted);line-height:1.5;margin-top:1px}
+.tool > div > span{display:block;font-size:.87rem;color:var(--muted);line-height:1.5;margin-top:1px}
 
 /* Download */
 .dl-panel{border-radius:24px;border:1px solid var(--accent-line);background:radial-gradient(760px 340px at 100% 0%,var(--accent-soft),transparent 72%),var(--surface);box-shadow:var(--shadow-md);overflow:hidden}
@@ -355,6 +367,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
   .hero-copy > :nth-child(3){animation-delay:.12s}
   .hero-copy > :nth-child(4){animation-delay:.18s}
   .hero-copy > :nth-child(5){animation-delay:.24s}
+  .hero-copy > :nth-child(6){animation-delay:.3s}
   .shot-wrap{animation:rise .7s .1s cubic-bezier(.2,.7,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
@@ -838,6 +851,7 @@ body[data-tab="ai"] #ai{border-top:0}
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed driver list, checked before removal</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Roll back to the saved printer if something is wrong</li>
         </ul>
+        <a class="new-link" href="#add-printer"><span class="new-tag">New in 1.2.0</span><strong>Add printer</strong> tab: find network printers that are not on this PC yet and add the one you pick.</a>
       </div>
 
       <div class="shot-wrap">
@@ -850,6 +864,7 @@ body[data-tab="ai"] #ai{border-top:0}
             </div>
             <span class="shot-refresh">Refresh</span>
           </div>
+          <div class="shot-tabs"><span class="on">Printers</span><span>Add printer</span><span>Tools</span></div>
           <div class="shot-body">
             <div class="shot-list">
               <div class="shot-list-head"><span>Printers</span><span>4 found</span></div>
@@ -872,7 +887,7 @@ body[data-tab="ai"] #ai{border-top:0}
           </div>
           <div class="shot-chip">
             <span class="chip-ic"><svg class="ic"><use href="#i-search"/></svg></span>
-            <div><strong>Tools · Network scan</strong><span>192.168.1.0/24 → 11 devices, 8 printers · Export PDF</span></div>
+            <div><strong>Add printer · Network scan</strong><span>192.168.1.0/24 → 3 new printers, 7 already on this PC</span></div>
           </div>
         </div>
       </div>
@@ -915,9 +930,49 @@ body[data-tab="ai"] #ai{border-top:0}
       <div class="sec-head">
         <span class="kicker">Features</span>
         <h2>Everything it does, in plain words.</h2>
-        <p class="sec-sub">Built for help desks: fix the printer, keep the settings, and give the same window a few network tools.</p>
+        <p class="sec-sub">Built for help desks: fix the printer, keep the settings, add a network printer, and give the same window a few network tools.</p>
       </div>
       <div class="bento">
+        <article class="card span3 card-new" id="add-printer">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg></span>
+          <h3>Add printer tab: find and add network printers <span class="new-tag">New in 1.2.0</span></h3>
+          <p>Finds printers on your local network that are not on this PC yet, and adds the one you pick. Nothing is removed, and no other printer on this PC is changed.</p>
+          <div class="tool-list">
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <div><strong>Find printers</strong><span>Scans an IPv4 range, such as 192.168.1.1-254 or 192.168.1.0/24. New printers show first; printers already on this PC show under <b>Already on this PC</b>.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>
+              <div><strong>Name and model</strong><span>Reads the name and model from each printer that answers IPP, and shows them in plain words.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <div><strong>Pick the driver</strong><span>On the Check page, choose a driver from the signed driver list, the Windows IPP driver (Microsoft IPP Class Driver), or a signed driver folder you choose. Then print a test page.</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span3">
+          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
+          <h3>Tools tab: Wake on LAN, IP scanner, PDF export</h3>
+          <p>A small network toolkit in the same window, on its own tab. It does not touch the fix flow or the Add printer flow.</p>
+          <div class="tool-list">
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
+              <div><strong>Wake on LAN</strong><span>Send a wake packet to a printer. Pick a network printer to fill in its MAC address from Windows, or type the MAC address.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <div><strong>IP scanner</strong><span>Scan up to 1024 IPv4 addresses, such as 192.168.1.1-254 or 192.168.1.0/24. See devices, open printer ports, and matching printer queues.</span></div>
+            </div>
+            <div class="tool">
+              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <div><strong>PDF export</strong><span>Save the scan list as a PDF file. The PDF writer is built in; no third-party package is used.</span></div>
+            </div>
+          </div>
+        </article>
+
         <article class="card span2">
           <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>
           <h3>Plain status</h3>
@@ -936,26 +991,6 @@ body[data-tab="ai"] #ai{border-top:0}
           <div class="chips"><span class="chip">Saved settings</span><span class="chip">Exported driver</span></div>
         </article>
 
-        <article class="card span4">
-          <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
-          <h3>Tools page: Wake on LAN, IP scanner, PDF export</h3>
-          <p>A small network toolkit in the same window, next to Refresh. It does not touch the reinstall flow.</p>
-          <div class="tool-list">
-            <div class="tool">
-              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span>
-              <div><strong>Wake on LAN</strong><span>Send a wake packet to a printer. Pick a network printer to fill in its MAC address from Windows, or type the MAC address.</span></div>
-            </div>
-            <div class="tool">
-              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
-              <div><strong>IP scanner</strong><span>Scan up to 1024 IPv4 addresses, such as 192.168.1.1-254 or 192.168.1.0/24. See devices, open printer ports, and matching printer queues.</span></div>
-            </div>
-            <div class="tool">
-              <span class="tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
-              <div><strong>PDF export</strong><span>Save the scan list as a PDF file. The PDF writer is built in; no third-party package is used.</span></div>
-            </div>
-          </div>
-        </article>
-
         <article class="card span2">
           <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
           <h3>Multifunction printers</h3>
@@ -963,13 +998,13 @@ body[data-tab="ai"] #ai{border-top:0}
           <div class="chips"><span class="chip">Print drivers only</span><span class="chip">HP</span><span class="chip">Canon</span><span class="chip">Kyocera</span><span class="chip">Brother</span></div>
         </article>
 
-        <article class="card span3">
+        <article class="card span2">
           <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg></span>
           <h3>Quiet and clear</h3>
           <p>One WPF window, no browser and no extra runtime. PrinterTool opens no console window and starts its PowerShell helper hidden. Plain words on screen, raw command output behind Details.</p>
           <div class="chips"><span class="chip">Windows 10 / 11</span><span class="chip">.NET 8</span><span class="chip">WPF</span></div>
         </article>
-        <article class="card span3">
+        <article class="card span2">
           <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg></span>
           <h3>Works offline</h3>
           <p>Internet access is needed only when the selected driver must be downloaded. With no network, use the saved driver, a driver folder you choose, or <strong>Remove only</strong>.</p>
@@ -1027,6 +1062,7 @@ body[data-tab="ai"] #ai{border-top:0}
           <pre class="code" tabindex="0"><code>PrinterTool.exe --demo</code></pre>
           <p class="code-label">From a local SDK build, without elevation and with a hidden console:</p>
           <pre class="code" tabindex="0"><code>Start-Process dotnet -ArgumentList 'src/PrinterTool.App/bin/Debug/net8.0-windows/PrinterTool.dll','--demo' -WindowStyle Hidden</code></pre>
+          <p class="fine">The demo also fills the <strong>Add printer</strong> tab with three sample network printers, so you can try it without a real printer.</p>
           <p class="fine"><code>PrinterTool.exe</code> is a Windows app and opens no console window. PrinterTool also starts its <code>powershell.exe</code> helper with a hidden window.</p>
         </div>
         <div class="panel">
