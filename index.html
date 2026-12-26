@@ -328,6 +328,7 @@ pre.code code{font:inherit;background:none;border:0;padding:0;color:inherit;whit
 .notes-bar .btn{flex:none;min-height:40px}
 .notes-bar .btn[hidden]{display:none}
 .notes-bar .btn[disabled]{opacity:.5;cursor:default;transform:none}
+.notes-bar .btn.on{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}
 .notes-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 .notes-sel{flex:1 1 170px;min-width:0;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
 .notes-sel:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
@@ -1190,12 +1191,13 @@ body[data-tab="ai"] #ai{border-top:0}
           </div>
           <textarea class="notes-area" id="notesText" placeholder="Type or dictate a note, or pick an audio file. Save it as a PDF when you are done." aria-label="Notes"></textarea>
           <div class="notes-bar">
+            <button class="btn btn-secondary btn-sm" id="notesRead" type="button" disabled title="Read your notes aloud in English"><svg class="ic" aria-hidden="true"><use id="notesReadIcon" href="#i-sound"/></svg><span id="notesReadLabel">Read aloud</span></button>
             <button class="btn btn-secondary btn-sm" id="notesClear" type="button" hidden>Clear</button>
             <button class="btn btn-primary btn-sm" id="notesPdf" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Save PDF</button>
           </div>
         </div>
       </div>
-      <p class="fine">This tool uses free open-source libraries: WebLLM for the chat helper on a GPU, Transformers.js with Qwen3 0.6B for CPU chat mode (about 600 MB), Transformers.js with Whisper or Moonshine models for voice to text (about 30–75 MB), and jsPDF for the PDF file. Each file downloads once from a public code network and Hugging Face when you first use it. GPU chat needs WebGPU (a recent Chrome or Edge), and the larger GPU models need about 2 GB or more of graphics memory. CPU chat mode needs no WebGPU. Voice to text takes a microphone or an audio file, so it also works on a computer without a microphone, and the PDF export works in any modern browser. Small models can be wrong, so check important facts. <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">About WebLLM</a></p>
+      <p class="fine">This tool uses free open-source libraries: WebLLM for the chat helper on a GPU, Transformers.js with Qwen3 0.6B for CPU chat mode (about 600 MB), Transformers.js with Whisper or Moonshine models for voice to text (about 30–75 MB), mesm-tts for read aloud (English only, about 1 MB), and jsPDF for the PDF file. Each file downloads once from a public code network (Hugging Face or mesmer.tools) when you first use it. GPU chat needs WebGPU (a recent Chrome or Edge), and the larger GPU models need about 2 GB or more of graphics memory. CPU chat mode needs no WebGPU. Voice to text takes a microphone or an audio file, so it also works on a computer without a microphone. Read aloud speaks English only and needs no microphone, and the PDF export works in any modern browser. Small models can be wrong, so check important facts. <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">About WebLLM</a> · <a href="https://huggingface.co/mesmertech/mesm-tts" target="_blank" rel="noopener">About mesm-tts</a></p>
     </div>
   </section>
 </main>
@@ -9872,15 +9874,19 @@ async function bootGame(id) {
   const NOTES_KEY = 'printertool-notes';
   const SPEECH_URL = TF_URL;
   const PDF_URL = 'https://esm.run/jspdf@4.2.1';
+  const READ_URL = 'https://mesmer.tools/paradee/v3/paradee.mjs';
+  const READ_MODEL = 'v3';
   const MAX_REC_SECONDS = 60, MAX_AUDIO_SECONDS = 300;
   const nEl = {
     mic: $('notesMic'), micLabel: $('notesMicLabel'), state: $('notesState'), voice: $('noteVoice'),
     status: $('noteStatus'), dot: $('recDot'), track: $('voiceTrack'), fill: $('voiceFill'),
     area: $('notesText'), clear: $('notesClear'), pdf: $('notesPdf'),
+    read: $('notesRead'), readLabel: $('notesReadLabel'), readIcon: $('notesReadIcon'),
     model: $('voiceModel'), fileBtn: $('notesFile'), fileInput: $('notesFileInput')
   };
   let savingPdf = false, okTimer = 0, recording = false, micBusy = false, recStream = null, recorder = null,
-    chunks = [], recTimer = 0, recStart = 0, transcriber = null, transcriberModel = '', speechPromise = null, speechPromiseModel = '', pdfLib = null;
+    chunks = [], recTimer = 0, recStart = 0, transcriber = null, transcriberModel = '', speechPromise = null, speechPromiseModel = '', pdfLib = null,
+    reader = null, readerPromise = null, readCtx = null, readSources = [], readRun = 0, readMode = 'idle';
   function voiceModelId() { return nEl.model && nEl.model.value ? nEl.model.value : 'onnx-community/whisper-tiny.en'; }
   function voiceModelName() {
     const opt = nEl.model && nEl.model.options ? nEl.model.options[nEl.model.selectedIndex] : null;
@@ -9915,12 +9921,132 @@ async function bootGame(id) {
     nEl.state.textContent = n === 0 ? 'Type or dictate a note.' : n + (n === 1 ? ' word' : ' words') + ' · saved in this browser';
     nEl.clear.hidden = n === 0;
     nEl.pdf.disabled = n === 0 || savingPdf;
+    nEl.read.disabled = n === 0 || readMode === 'loading';
     try { if (nEl.area.value) localStorage.setItem(NOTES_KEY, nEl.area.value); else localStorage.removeItem(NOTES_KEY); } catch (err) { /* storage can be full or blocked */ }
   }
   try { const savedNote = localStorage.getItem(NOTES_KEY); if (savedNote) nEl.area.value = savedNote; } catch (err) { /* ignore */ }
-  nEl.area.addEventListener('input', updateNotes);
+  nEl.area.addEventListener('input', () => { if (readMode !== 'idle') stopReading(); updateNotes(); });
   updateNotes();
-  nEl.clear.addEventListener('click', () => { if (savingPdf || recording || micBusy) return; nEl.area.value = ''; updateNotes(); hideVoice(); try { nEl.area.focus(); } catch (err) { } });
+  nEl.clear.addEventListener('click', () => { if (savingPdf || recording || micBusy) return; if (readMode !== 'idle') stopReading(); nEl.area.value = ''; updateNotes(); hideVoice(); try { nEl.area.focus(); } catch (err) { } });
+
+  /* ---------- read aloud: mesm-tts Heart v3 text to speech, loaded on first use (English only) ---------- */
+  function setReadMode(mode) {
+    readMode = mode;
+    nEl.read.classList.toggle('on', mode === 'speaking');
+    nEl.readLabel.textContent = mode === 'loading' ? 'Loading voice…' : mode === 'speaking' ? 'Stop' : 'Read aloud';
+    nEl.readIcon.setAttribute('href', mode === 'speaking' ? '#i-mute' : '#i-sound');
+    nEl.read.disabled = mode === 'loading' || countWords(nEl.area.value) === 0;
+  }
+  function stopReading() {
+    readRun++;
+    const was = readMode;
+    for (const src of readSources) {
+      try { src.onended = null; src.stop(); } catch (err) { /* ignore */ }
+      try { src.disconnect(); } catch (err) { /* ignore */ }
+    }
+    readSources = [];
+    if (was !== 'idle') { setReadMode('idle'); hideVoice(); }
+  }
+  function loadReader() {
+    if (reader) return Promise.resolve(reader);
+    if (readerPromise) return readerPromise;
+    readerPromise = (async () => {
+      const mod = await import(READ_URL);
+      reader = await mod.loadParadee({ model: READ_MODEL });
+      return reader;
+    })().finally(() => { readerPromise = null; });
+    return readerPromise;
+  }
+  /* The voice speaks US English. Remove accents from Latin letters (café -> cafe) and stop on letters from other alphabets. */
+  function spokenText(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function hasOtherAlphabet(s) {
+    const letters = s.match(/\p{L}/gu);
+    if (!letters) return false;
+    for (const c of letters) if (c.charCodeAt(0) > 0x7f) return true;
+    return false;
+  }
+  function readChunks(engine, text) {
+    const out = []; let cur = '';
+    for (const s of engine.splitSentences(text)) {
+      if (cur && cur.length + s.length + 1 > 300) { out.push(cur); cur = ''; }
+      cur = cur ? cur + ' ' + s : s;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function readingDone() {
+    readRun++;
+    readSources = [];
+    setReadMode('idle');
+    noteMsg('Done reading your notes.', 'ok');
+  }
+  async function toggleReading() {
+    if (readMode === 'speaking') { stopReading(); return; }
+    if (readMode === 'loading' || recording || micBusy || savingPdf) return;
+    const raw = nEl.area.value.trim();
+    if (!raw) return;
+    const text = spokenText(raw);
+    if (hasOtherAlphabet(text)) {
+      noteMsg('Read aloud speaks English only. Remove letters from other languages, then try again.', 'bad');
+      return;
+    }
+    const run = ++readRun;
+    /* Make the audio context in the click itself, so the browser lets it play even when the voice loads slowly. */
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { noteMsg('This browser has no audio support.', 'bad'); return; }
+    if (!readCtx) readCtx = new AC();
+    if (readCtx.state === 'suspended') { try { readCtx.resume().catch(() => { /* checked again below */ }); } catch (err) { /* checked again below */ } }
+    setReadMode('loading');
+    if (!reader) noteMsg('Loading the voice (first time only, about 1 MB)…', '');
+    try {
+      const engine = await loadReader();
+      if (run !== readRun) return;
+      if (readCtx.state === 'suspended') {
+        await Promise.race([readCtx.resume().catch(() => { /* checked below */ }), new Promise((r) => setTimeout(r, 800))]);
+      }
+      if (run !== readRun) return;
+      if (readCtx.state !== 'running') throw new Error('The browser blocked sound. Select Read aloud again.');
+      const parts = readChunks(engine, text);
+      if (!parts.length) { stopReading(); noteMsg('There is no text to read aloud.', 'bad'); return; }
+      setReadMode('speaking');
+      noteMsg('Reading your notes aloud…', '');
+      let nextTime = readCtx.currentTime + 0.05, lastSource = null, loopDone = false;
+      for (const part of parts) {
+        if (run !== readRun) return;
+        const samples = await engine.synth(part);
+        if (run !== readRun) return;
+        if (!samples || !samples.length) continue;
+        /* Keep only a little audio scheduled ahead, so long notes use little memory. */
+        while (run === readRun && nextTime - readCtx.currentTime > 2.5) await new Promise((r) => setTimeout(r, 150));
+        if (run !== readRun) return;
+        const buf = readCtx.createBuffer(1, samples.length, 24000);
+        buf.copyToChannel(samples, 0);
+        const src = readCtx.createBufferSource();
+        src.buffer = buf; src.connect(readCtx.destination);
+        const start = Math.max(nextTime, readCtx.currentTime + 0.02);
+        nextTime = start + buf.duration;
+        src.onended = () => {
+          readSources = readSources.filter((x) => x !== src);
+          try { src.disconnect(); } catch (err) { /* ignore */ }
+          if (run === readRun && loopDone && readSources.length === 0) readingDone();
+        };
+        readSources.push(src);
+        src.start(start);
+        lastSource = src;
+      }
+      loopDone = true;
+      if (!lastSource) { stopReading(); noteMsg('There is no text to read aloud.', 'bad'); }
+      else if (run === readRun && readSources.length === 0) readingDone();
+    } catch (err) {
+      if (run !== readRun) return;
+      stopReading();
+      console.warn('Read aloud failed:', err);
+      noteMsg('Could not read the notes aloud: ' + errText(err) + ' Try again.', 'bad');
+    }
+  }
+  nEl.read.addEventListener('click', toggleReading);
+  /* Leaving the AI tab or the games view stops the voice. */
+  window.addEventListener('hashchange', () => { if (readMode !== 'idle' && location.hash !== '#ai') stopReading(); });
 
   /* ---------- voice to text: Whisper tiny on the CPU through Transformers.js ---------- */
   function loadTranscriber() {
@@ -10102,6 +10228,7 @@ async function bootGame(id) {
   }
   nEl.mic.addEventListener('click', () => {
     if (micBusy) return;
+    if (readMode !== 'idle') stopReading();
     if (recording) { stopRecording(); return; }
     startDictation();
   });
@@ -10212,7 +10339,7 @@ async function bootGame(id) {
     }
     micIdle();
   }
-  nEl.fileBtn.addEventListener('click', () => { if (micBusy || recording) return; nEl.fileInput.click(); });
+  nEl.fileBtn.addEventListener('click', () => { if (micBusy || recording) return; if (readMode !== 'idle') stopReading(); nEl.fileInput.click(); });
   nEl.fileInput.addEventListener('change', () => {
     const f = nEl.fileInput.files && nEl.fileInput.files[0];
     nEl.fileInput.value = '';
