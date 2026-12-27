@@ -742,23 +742,140 @@ dialog.set::backdrop{background:rgba(5,8,12,.6)}
 .set a{color:var(--accent)}
 .set img{max-width:120px;max-height:60px;margin-bottom:6px}
 .fps{position:absolute;right:10px;bottom:10px;z-index:30;padding:3px 8px;background:rgba(0,0,0,.72);color:#fff;font:600 12px var(--mono);border-radius:4px;pointer-events:none}
+/* ===== Paste the error tab ===== */
+.view-error{padding:clamp(22px,4vw,44px) 0 clamp(40px,5vw,64px)}
+.nav a.nav-err{white-space:nowrap}
+.nav a.nav-err[aria-current="page"]{background:var(--primary);color:#fff}
+.nav-err .ne-short{display:none}
+@media (max-width:800px){.nav-err .ne-long{display:none}.nav-err .ne-short{display:inline}}
+.err-head{max-width:780px;margin-bottom:22px}
+.err-head h1{margin:8px 0 0;font-size:clamp(2.2rem,4.8vw,3.5rem);line-height:1;font-weight:800;letter-spacing:-.04em}
+.err-head .sec-sub{margin-top:14px}
+.err-count{font-weight:700;color:var(--ink)}
+
+.err-docs{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,362px);align-items:end}
+.err-doc{grid-column:1;grid-row:1;position:relative;min-width:0;min-height:400px;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;color:var(--muted)}
+.err-doc-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);font:600 11.5px/1.4 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden}
+.err-doc-bar span:last-child{flex:none;padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.err-doc-body{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.err-doc-nav{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);font-size:.82rem;line-height:1.3;color:var(--muted)}
+.err-doc-nav span{padding:6px 9px;border-radius:5px}
+.err-doc-nav .on{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}
+.err-doc-page{padding:18px 46px 24px 22px;min-width:0}
+.err-doc-k{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.err-doc-page h3{margin:4px 0 6px;font-size:1.15rem;letter-spacing:-.02em;color:var(--ink)}
+.err-doc-page p{margin:0 0 14px;font-size:.84rem;line-height:1.6;color:var(--muted);max-width:46ch}
+.err-doc-page h4{margin:0 0 7px;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--body)}
+.err-doc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:.8rem;line-height:1.5}
+.err-doc-list code{display:inline-block;font:600 .73rem/1.4 var(--mono);padding:1px 5px;margin-right:5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--body);white-space:nowrap}
+
+.err-box{grid-column:2;grid-row:1;position:relative;z-index:2;margin:0 14px 16px -30px;min-width:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow-lg);overflow:hidden;text-align:left}
+.err-box-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:radial-gradient(420px 120px at 0 0,var(--accent-soft),transparent 80%)}
+.err-box-ic{width:32px;height:32px;border-radius:7px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;flex:none}
+.err-box-ic .ic{width:17px;height:17px}
+.err-box-top strong{display:block;font-size:.95rem;font-weight:700;letter-spacing:-.015em;line-height:1.3;color:var(--ink)}
+.err-box-top div>span{display:block;font-size:.76rem;line-height:1.35;color:var(--muted)}
+.err-box textarea{display:block;width:100%;min-height:158px;max-height:46vh;padding:12px 14px;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem;line-height:1.55;resize:vertical}
+.err-box textarea::placeholder{color:var(--faint)}
+.err-box textarea:focus-visible{outline:2px solid var(--accent-2);outline-offset:-2px}
+.err-box-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.err-box-hint{flex:1 1 120px;min-width:0;font-size:.76rem;line-height:1.4;color:var(--muted)}
+.err-box-hint.bad{color:var(--red-ink);font-weight:600}
+.err-box-foot .btn{flex:none}
+
+.err-result{margin-top:20px;padding:16px 16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}
+.err-result[hidden]{display:none}
+.err-res-head{min-width:0}
+.err-status{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.err-status i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.err-status.fix{color:var(--green-ink)}
+.err-status.ticket{color:var(--amber-ink)}
+.err-status.none{color:var(--muted)}
+.err-res-head h2{margin:5px 0 0;font-size:clamp(1.3rem,2.4vw,1.65rem);line-height:1.15;letter-spacing:-.025em}
+.err-res-sub{margin:6px 0 0;font-size:.84rem;line-height:1.5;color:var(--muted)}
+
+.err-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.err-card{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:12px 13px 13px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.err-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.err-cat{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.err-card h3{margin:0;font-size:.96rem;line-height:1.3;letter-spacing:-.015em;color:var(--ink)}
+.err-fix{margin:0;font-size:.86rem;line-height:1.55;color:var(--body)}
+.err-hit{margin:0;font:500 .72rem/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.err-hit code{display:inline-block;font:inherit;padding:1px 5px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--ink);margin-left:2px}
+.err-card .btn{align-self:flex-start;margin-top:auto;text-decoration:none}
+.err-more{margin:-4px 0 0;font-size:.8rem;line-height:1.5;color:var(--muted)}
+
+.err-rain{position:relative;border-radius:9px;padding:2px;background:linear-gradient(100deg,#e5484d 0%,#f08c00 14%,#f2c200 28%,#2f9e44 42%,#00a3d9 57%,#0a55d6 71%,#6b4fd8 85%,#d6246e 100%);background-size:300% 100%;animation:errRain 9s linear infinite}
+.err-rain-in{border-radius:7px;background:var(--surface);padding:11px 12px 12px}
+.err-rain-top{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:9px}
+.err-rain-title{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink)}
+.err-rain-title i{width:10px;height:10px;border-radius:50%;flex:none;background:conic-gradient(#e5484d,#f08c00,#f2c200,#2f9e44,#00a3d9,#0a55d6,#6b4fd8,#d6246e,#e5484d)}
+.err-rain-note{font-size:.74rem;line-height:1.4;color:var(--muted)}
+.err-rain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.err-cell{min-width:0;margin:0;padding:7px 8px 8px 10px;border-radius:6px;border:1px solid var(--line);border-left:4px solid var(--rc);background:var(--surface-2)}
+.err-cell dt{margin:0 0 1px;font-size:9.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--rc-ink)}
+.err-cell dd{margin:0;font:600 .78rem/1.42 var(--mono);color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.err-cell.c1{--rc:#d6246e;--rc-ink:#ad1859}
+.err-cell.c2{--rc:#e8590c;--rc-ink:#9e3b05}
+.err-cell.c3{--rc:#1f8a4c;--rc-ink:#17683a}
+.err-cell.c4{--rc:#0a55d6;--rc-ink:#0a47b4}
+@media (prefers-color-scheme:dark){
+  .err-cell.c1{--rc-ink:#ff8fbe}
+  .err-cell.c2{--rc-ink:#ffad6b}
+  .err-cell.c3{--rc-ink:#7bd3a3}
+  .err-cell.c4{--rc-ink:#9dbdff}
+}
+@keyframes errRain{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.err-rain{animation:none}}
+@media (max-width:860px){.err-rain-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:430px){.err-rain-grid{grid-template-columns:minmax(0,1fr)}}
+
+.err-ticket{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);overflow:hidden}
+.err-ticket-top{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 11px;border-bottom:1px solid var(--line)}
+.err-ticket-top strong{font-size:.86rem;font-weight:700;color:var(--ink)}
+.err-ticket-note{font-size:.76rem;line-height:1.4;color:var(--muted)}
+.err-ticket-act{display:flex;align-items:center;gap:8px;margin-left:auto}
+.err-copy-msg{font-size:.78rem;font-weight:600;color:var(--green-ink)}
+.err-copy-msg.bad{color:var(--red-ink)}
+.err-copy-msg:empty{display:none}
+.err-ticket pre{margin:0;padding:12px 13px;max-height:330px;overflow:auto;font:500 .76rem/1.55 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface)}
+.err-ticket pre:focus-visible{outline:2px solid var(--accent-2);outline-offset:-2px}
+.err-alt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.err-alt-note{font-size:.8rem;color:var(--muted)}
+
+@media (max-width:900px){
+  .err-docs{grid-template-columns:minmax(0,1fr);gap:12px}
+  .err-doc{grid-column:1;grid-row:2;min-height:0}
+  .err-box{grid-column:1;grid-row:1;margin:0}
+  .err-doc-body{grid-template-columns:minmax(0,1fr)}
+  .err-doc-nav{display:none}
+  .err-doc-page{padding:14px 16px 16px}
+  .err-doc-page p{margin-bottom:10px}
+}
+@media (max-width:560px){
+  .err-doc-bar span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .err-doc-bar span:last-child{display:none}
+  .err-result{padding:13px 12px 14px}
+  .err-cards{grid-template-columns:minmax(0,1fr)}
+  .err-ticket-act{margin-left:0}
+  .err-box-foot .btn{flex:1 1 auto}
+}
+
 body[data-tab="home"] #ai,body[data-tab="ai"] #top>:not(#ai){display:none}
 body[data-tab="ai"] #ai{border-top:0}
 .nav a.nav-ai{white-space:nowrap}
 .nav a.nav-ai[aria-current="page"]{background:var(--primary);color:#fff}
 /* Header fit: keep every header item inside the window from 320 px up. */
-@media (max-width:1000px){.nav a.nav-sec{display:none}}
-@media (max-width:680px){.nav a.nav-ai{display:none}}
+@media (max-width:1160px){.nav a.nav-sec{display:none}}
+@media (max-width:800px){.nav a.nav-ai{display:none}}
 @media (max-width:560px){.brand span:last-child{display:none}}
+@media (max-width:480px){.top-cta .btn{display:none}}
 @media (max-width:420px){
   .top-in{gap:8px}
   .top-cta{gap:6px}
   .set-btn{padding:6px 9px}
-  .top-cta .btn-sm{padding:0 10px}
-  .top-cta .btn .ic{display:none}
   .nav a.nav-games{padding:7px 10px}
 }
-@media (max-width:380px){.top-cta .btn{display:none}}
 </style>
 </head>
 <body>
@@ -812,6 +929,7 @@ body[data-tab="ai"] #ai{border-top:0}
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7"/><path d="M9 16h5"/></symbol>
   <symbol id="i-cheese" viewBox="0 0 24 24"><path d="M3 17 14 6l7 4v7z"/><path d="M3 17h18"/><circle cx="9" cy="14" r="1.1"/><circle cx="14" cy="12" r="1.3"/><circle cx="17.5" cy="15" r=".9"/></symbol>
   <symbol id="i-vault" viewBox="0 0 24 24"><path d="M5 20V11l7-7 7 7v9"/><path d="M9.5 20v-6.5h5V20"/><path d="M12 4V2M4.4 8.4 2.8 6.8M19.6 8.4l1.6-1.6"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5"/><path d="M9 11h6M9 15h6M9 19h3"/></symbol>
 </svg>
 
 <header class="top">
@@ -826,6 +944,7 @@ body[data-tab="ai"] #ai{border-top:0}
       <a class="nav-sec" href="#demo">Demo</a>
       <a class="nav-sec" href="#docs">Docs</a>
       <a class="nav-ai" href="#ai">AI &amp; Notes</a>
+      <a class="nav-err" href="#error" aria-label="Paste the error"><span class="ne-long">Paste the error</span><span class="ne-short" aria-hidden="true">Errors</span></a>
       <a class="nav-games" href="#games" aria-label="Games: play five browser games"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg>Games</a>
     </nav>
     <div class="top-cta">
@@ -1200,6 +1319,54 @@ body[data-tab="ai"] #ai{border-top:0}
       <p class="fine">This tool uses free open-source libraries: WebLLM for the chat helper on a GPU, Transformers.js with Qwen3 0.6B for CPU chat mode (about 600 MB), Transformers.js with Whisper or Moonshine models for voice to text (about 30–75 MB), mesm-tts for read aloud (English only, about 1 MB), and jsPDF for the PDF file. Each file downloads once from a public code network (Hugging Face or mesmer.tools) when you first use it. GPU chat needs WebGPU (a recent Chrome or Edge), and the larger GPU models need about 2 GB or more of graphics memory. CPU chat mode needs no WebGPU. Voice to text takes a microphone or an audio file, so it also works on a computer without a microphone. Read aloud speaks English only and needs no microphone, and the PDF export works in any modern browser. Small models can be wrong, so check important facts. <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">About WebLLM</a> · <a href="https://huggingface.co/mesmertech/mesm-tts" target="_blank" rel="noopener">About mesm-tts</a></p>
     </div>
   </section>
+</main>
+
+<main id="error" class="view-error" hidden>
+  <section class="err-wrap">
+    <div class="wrap">
+      <div class="err-head">
+        <span class="kicker">Free tool · Runs in your browser</span>
+        <h1>Paste the error.</h1>
+        <p class="sec-sub">Paste a printer error, an event log line, a KB number, or a driver message. The page compares it with <span class="err-count" data-err-count>357</span> known signatures and gives you a fix link, or a ticket body that is ready to send.</p>
+      </div>
+      <div class="err-docs">
+        <div class="err-doc" aria-hidden="true">
+          <div class="err-doc-bar"><span>PrinterTool / Internal docs / Runbooks</span><span>Help desk</span></div>
+          <div class="err-doc-body">
+            <div class="err-doc-nav">
+              <span class="on">Printer errors</span><span>Spooler</span><span>Drivers</span><span>Network</span><span>KB notes</span>
+            </div>
+            <div class="err-doc-page">
+              <span class="err-doc-k">Runbook 04</span>
+              <h3>Before you open a ticket</h3>
+              <p>Read the error and copy the whole line, not only the code. Paste it in the box in the corner, then open the fix link if one shows. If no known signature matches, the box writes the ticket for you: URL, browser, timestamp, and correlation ID are already in it.</p>
+              <h4>What the box knows</h4>
+              <ul class="err-doc-list">
+                <li><code>KB5007253</code> Windows updates that touch printing</li>
+                <li><code>Event ID: 372</code> PrintService, spooler, and Schannel events</li>
+                <li><code>HP LaserJet Pro</code> HP and Canon driver strings and codes</li>
+                <li><code>TLS handshake failed</code> TLS, SSL, and certificate errors</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <form class="err-box" id="errForm" autocomplete="off" novalidate>
+          <div class="err-box-top">
+            <span class="err-box-ic"><svg class="ic" aria-hidden="true"><use href="#i-paste"/></svg></span>
+            <div><strong>Paste the error</strong><span><span data-err-count>357</span> signatures · runs in this browser</span></div>
+          </div>
+          <textarea id="errText" maxlength="8000" spellcheck="false" placeholder="Paste the error text here. For example: Windows cannot connect to the printer (0x0000011b), Event ID 372, or TLS handshake failed." aria-label="Pasted error text"></textarea>
+          <div class="err-box-foot">
+            <span class="err-box-hint" id="errHint" role="status">Paste, then choose Find the fix.</span>
+            <button class="btn btn-primary" id="errGo" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Find the fix</button>
+          </div>
+        </form>
+      </div>
+      <div class="err-result" id="errResult" hidden aria-live="polite"></div>
+      <p class="fine">All checks run in this browser; the pasted text is not sent anywhere. A signature match is a guide, not a guarantee. Fix links open Microsoft, HP, or Canon support pages. Not affiliated with HP or Canon.</p>
+    </div>
+  </section>
+
 </main>
 
 <main id="games" class="view-games" hidden>
@@ -10348,7 +10515,7 @@ async function bootGame(id) {
 })();
 
 (function routeSetup() {
-  const home = $('top'), games = $('games'), navGames = document.querySelector('.nav-games');
+  const home = $('top'), games = $('games'), errView = $('error'), navGames = document.querySelector('.nav-games'), navErr = document.querySelector('.nav-err');
   const picker = document.querySelector('.game-picker');
   if (picker) {
     picker.addEventListener('click', (e) => {
@@ -10380,17 +10547,23 @@ async function bootGame(id) {
   }
   function parse() {
     const h = location.hash;
-    if (h === '#games') return { games: true, game: null };
-    if (h.indexOf('#games/') === 0) { const g = h.slice(7); return { games: true, game: GAME_META[g] ? g : 'vega' }; }
-    return { games: false, game: null };
+    if (h === '#error') return { view: 'error', game: null };
+    if (h === '#games') return { view: 'games', game: null };
+    if (h.indexOf('#games/') === 0) { const g = h.slice(7); return { view: 'games', game: GAME_META[g] ? g : 'vega' }; }
+    return { view: 'home', game: null };
+  }
+  function stopGames() {
+    for (const key of GAME_IDS) { const inst = gameInstances[key]; if (inst) inst.setActive(false); }
   }
   function route() {
     const p = parse();
     const prev = currentView;
-    if (p.games) {
+    if (p.view === 'games') {
       if (prev !== 'games') {
         currentView = 'games';
         home.hidden = true; games.hidden = false;
+        if (errView) errView.hidden = true;
+        if (navErr) navErr.removeAttribute('aria-current');
         if (navGames) navGames.setAttribute('aria-current', 'page');
         setScrollInstant(() => window.scrollTo(0, 0));
         showGame(p.game || activeGame || 'vega');
@@ -10402,11 +10575,27 @@ async function bootGame(id) {
       }
       return;
     }
-    if (prev === 'games') {
+    if (p.view === 'error') {
+      if (navGames) navGames.removeAttribute('aria-current');
+      if (navErr) navErr.setAttribute('aria-current', 'page');
+      if (prev !== 'error') {
+        if (prev === 'games') stopGames();
+        currentView = 'error';
+        home.hidden = true; games.hidden = true;
+        if (errView) errView.hidden = false;
+        setScrollInstant(() => window.scrollTo(0, 0));
+      }
+      return;
+    }
+    if (navErr) navErr.removeAttribute('aria-current');
+    if (prev === 'games' || prev === 'error') {
       currentView = 'home';
       home.hidden = false; games.hidden = true;
-      if (navGames) navGames.removeAttribute('aria-current');
-      for (const key of GAME_IDS) { const inst = gameInstances[key]; if (inst) inst.setActive(false); }
+      if (errView) errView.hidden = true;
+      if (prev === 'games') {
+        if (navGames) navGames.removeAttribute('aria-current');
+        stopGames();
+      }
       const id = location.hash.slice(1); const target = id ? document.getElementById(id) : null;
       if (target) requestAnimationFrame(() => { target.scrollIntoView({ block: 'start' }); });
       return;
@@ -10420,6 +10609,728 @@ async function bootGame(id) {
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+</script>
+<script type="module">
+/* ==ERR-SIGS-START== */
+const ERR_SIGS = [];
+(function () {
+  const MS_PRINT = 'https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/troubleshoot-printer-guidance';
+  const MS_PNP = 'https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/event-ids-associated-point-print-restrictions';
+  const MS_SYS = 'https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes';
+  const MS_TLS = 'https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings';
+  const MS_SCHANNEL = 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn786445(v=ws.11)';
+  const MS_TLS_APPS = 'https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/apps-forcibly-closed-tls-connection-errors';
+  const MS_TLS_KB = 'https://support.microsoft.com/help/3140245';
+  const HP = 'https://support.hp.com/us-en/drivers';
+  const CANON = 'https://global.canon/en/support/';
+  const KB_FIX = 'This is a Windows update. Open the KB page to see what it fixes. If the error started after this update, uninstall it from Update history, then test the printer again.';
+
+  function   sig(cat, re, title, fix, url, opt) {
+    const o = opt || {};
+    ERR_SIGS.push({
+      cat: cat, re: re instanceof RegExp ? re : new RegExp(re, 'i'), title: title, fix: fix || '', url: url || '',
+      dyn: !!o.dyn, ctx: o.ctx ? new RegExp(o.ctx, 'i') : null
+    });
+  }
+  /* "Event ID 372", "EventID: 372", "Event 372", plus an optional source-first form. */
+  function evre(id, extra) {
+    return '(?:\\bEvent\\s*(?:ID)?\\s*[:=#]?\\s*' + id + '\\b' + (extra ? '|' + extra : '') + ')';
+  }
+  function ev(cat, id, title, fix, url, extra, opt) {
+    sig(cat, new RegExp(evre(id, extra), 'i'), title, fix, url, opt);
+  }
+  /* Microsoft-Windows-PrintService events: require print context somewhere in the paste. */
+  const PS_CTX = 'PrintService|Print\\s+Spooler|spooler|printer';
+  function ps(id, title, fix, url) {
+    sig('Event ID', new RegExp(evre(id, 'PrintService(?:\\s*\\/\\s*\\w+)?[^\\n]{0,28}?\\b' + id + '\\b'), 'i'), title, fix, url || MS_PRINT, { ctx: PS_CTX });
+  }
+  /* Service Control Manager events for the Print Spooler service. */
+  function scm(id, title, fix) {
+    sig('Event ID', new RegExp(evre(id, '(?:Print\\s+Spooler|spooler|spoolsv)[^\\n]{0,70}?\\b' + id + '\\b'), 'i'), title, fix, MS_PRINT, { ctx: 'Print\\s+Spooler|spooler|spoolsv|printer' });
+  }
+  function kb(n, title, fix, url) {
+    sig('KB', '\\bKB\\s?' + n + '\\b', 'KB' + n + ': ' + title, fix || KB_FIX, url || 'https://support.microsoft.com/help/' + n);
+  }
+
+  /* ---------- Printer connection codes and Windows printer errors ---------- */
+  sig('Printer error', /0x0*11b\b/i, 'Windows cannot connect to the printer (0x0000011b)', 'This PC and the PC that shares the printer do not agree on the print connection security. Update Windows on both PCs, restart both, and connect again. If it stays, add the printer by its IP address with a Standard TCP/IP port.', MS_PRINT);
+  sig('Printer error', /0x0*709\b/i, 'Operation could not be completed (0x00000709: printer name is invalid)', 'Windows cannot use this printer name, which is common with shared printers. Check the share name and add the printer by IP address. If it happens when you set a default printer, turn off "Let Windows manage my default printer".', MS_PRINT);
+  sig('Printer error', /0x0*bc4\b/i, 'Operation could not be completed (0x00000bc4: no printers were found)', 'This PC could not get the shared printer list from the host (common on Windows 11 22H2 and later). Allow RPC over TCP in the host firewall, or set RPC over named pipes on this PC. For a network printer, add it by IP address.', MS_PRINT);
+  sig('Printer error', /0x0*bbb\b/i, 'Operation could not be completed (0x00000bbb: unable to create a print job)', 'The spooler could not open the print job. Stop the Print Spooler, delete the files in C:\\Windows\\System32\\spool\\PRINTERS, start the spooler, then print again. If only one printer fails, remove and reinstall its driver.', MS_PRINT);
+  sig('Printer error', /0x0*bcb\b/i, 'Printer driver needs to be downloaded (0x00000bcb)', 'The shared printer needs a driver that is not on this PC. Install the printer driver as an administrator first, or let an administrator connect to the share.', MS_PRINT);
+  sig('Printer error', /0x0*6e4\b/i, 'RPC_S_CANNOT_SUPPORT (0x000006e4)', 'A print client and a print server could not agree on the connection (seen after KB5006670 and KB5006674). Install the latest cumulative update on both, or add the printer by IP address.', 'https://support.microsoft.com/help/5007253');
+  sig('Printer error', /0x0*7c\b/i, 'ERROR_INVALID_LEVEL (0x0000007c)', 'A print client sent a request the print server did not accept (seen after KB5006670 and KB5006674). Install the latest cumulative update on both, or add the printer by IP address.', 'https://support.microsoft.com/help/5007253');
+  sig('Printer error', /0x0*6ba\b/i, 'The RPC server is unavailable (0x000006ba)', 'The PC that shares the printer, or its Print Spooler, is off, asleep, or blocked by a firewall. Check the host, start the Print Spooler on it, and allow File and Printer Sharing in the firewall.', MS_PRINT);
+  sig('Printer error', /0x0*5\b|0x80070005\b/i, 'Access is denied (0x00000005 / 0x80070005)', 'The account has no permission for the printer, or the spool folder is locked. Check the printer Security tab, and run the driver installer as administrator.', MS_SYS);
+  sig('Printer error', /0x0*2\b|0x80070002\b/i, 'The system cannot find the file specified (0x00000002)', 'A driver file or the print port points to something missing. Remove the queue, then add the printer again with a current driver.', MS_SYS);
+  sig('Printer error', /0x0*6\b/i, 'The handle is invalid (0x00000006)', 'The print job or port is no longer valid. Clear the print queue, restart the Print Spooler, and check the printer port (Standard TCP/IP).', MS_SYS);
+  sig('Printer error', /0x0*7a\b|0x8007007a\b/i, 'The data area passed to a system call is too small (0x0000007a)', 'Windows returned a buffer error while reading printer settings, often from a damaged print processor or driver. Restart the spooler and reinstall the printer driver.', MS_SYS);
+  sig('Printer error', /0x0*7b\b|0x8007007b\b/i, 'The filename, directory name, or volume label syntax is incorrect (0x0000007b)', 'The printer name, port, or share path has a bad character. Check the UNC path (\\\\server\\printer) and rename the queue if needed.', MS_SYS);
+  sig('Printer error', /0x8007007e\b/i, 'The specified module could not be found (0x8007007e)', 'A print driver or monitor DLL is missing. Reinstall the printer driver, and use a signed driver package.', MS_PRINT);
+  sig('Printer error', /0x80040154\b/i, 'Class not registered (0x80040154)', 'A print processor or COM component is not installed. Reinstall the printer driver; if it is a Type 4 class driver, try the vendor PCL 6 or UFR II driver.', MS_PRINT);
+  sig('Printer error', /0x800706(?:be|ba)\b/i, 'RPC call failed (0x800706be / 0x800706ba)', 'The Print Spooler or the print server stopped answering. Restart the Print Spooler on this PC; for a shared printer, check the host PC and its firewall.', MS_PRINT);
+  sig('Printer error', /0x80070643\b/i, 'Fatal error during installation (0x80070643)', 'Windows Update could not install an update. This often comes from KB5034441 when the recovery partition is too small. Follow KB5028997 to enlarge the recovery partition, then install the update again.', 'https://support.microsoft.com/help/5028997');
+  sig('Printer error', /Windows\s+couldn['’]?t\s+connect\s+to\s+the\s+printer|Windows\s+cannot\s+connect\s+to\s+the\s+printer/i, 'Windows cannot connect to the printer', 'Check that the printer is on and on the network, then add it by IP address with a Standard TCP/IP port. For a shared printer, update both PCs and allow File and Printer Sharing in the firewall.', MS_PRINT);
+  sig('Printer error', /printer\s+driver\s+is\s+(?:unavailable|not\s+installed)|driver\s+is\s+unavailable|no\s+driver\s+is\s+available\s+for\s+this\s+(?:printer|device)/i, 'Printer driver is unavailable', 'Windows has the queue but not its driver (often after a Windows update or a Type 3/Type 4 driver change). Install the current HP or Canon driver for your Windows version, or pick a compatible PCL 6 or UFR II driver, then print a test page.', MS_PRINT);
+  sig('Printer error', /no\s+printers\s+(?:are\s+)?installed|there\s+are\s+no\s+printers\s+configured\s+yet|no\s+printers\s+were\s+found/i, 'No printers are installed', 'Start the Print Spooler service (services.msc), then add the printer again from Settings, Printers & scanners, Add device. If no printer shows, add it by IP address.', MS_PRINT);
+  sig('Printer error', /the\s+RPC\s+server\s+is\s+unavailable/i, 'The RPC server is unavailable', 'The print server or its Print Spooler is off, asleep, or blocked by a firewall. Start the Print Spooler on the host PC, wake it, and allow File and Printer Sharing in the firewall.', MS_PRINT);
+  sig('Printer error', /print\s+spooler\s+(?:service\s+)?(?:is\s+)?(?:not\s+running|stopped)/i, 'Print Spooler service is not running', 'Press Win+R, run services.msc, open Print Spooler, choose Start, and set Startup type to Automatic. If it stops again, check the System event log for a spoolsv.exe crash.', MS_PRINT);
+  sig('Printer error', /print\s+spooler\s+(?:service\s+)?is\s+disabled/i, 'Print Spooler service is disabled', 'Set the Print Spooler service back to Automatic and start it (services.msc). Some hardening guides disable it; printing does not work while it is off.', MS_PRINT);
+  sig('Printer error', /spoolsv\.exe/i, 'Print Spooler (spoolsv.exe) crashed', 'A bad job or driver is crashing the spooler. Stop the Print Spooler, delete the files in C:\\Windows\\System32\\spool\\PRINTERS, start the spooler, then update or remove the printer driver you added last.', MS_PRINT);
+  sig('Printer error', /PrintNightmare|CVE-2021-34527/i, 'PrintNightmare (CVE-2021-34527)', 'Install the latest Windows update and install printer drivers as an administrator. The Print Spooler security changes limit non-admin driver installs.', 'https://support.microsoft.com/help/5004945');
+  sig('Printer error', /CVE-2021-34481/i, 'Point and Print privilege escalation (CVE-2021-34481)', 'Install the latest Windows update. Since August 2021, installing or updating a shared printer driver needs administrator rights unless Point and Print is configured on purpose.', 'https://support.microsoft.com/help/5005652');
+  sig('Printer error', /CVE-2021-1675/i, 'Windows Print Spooler RCE (CVE-2021-1675)', 'Install the latest Windows update. If you cannot update, disable the Print Spooler on servers that do not print.', 'https://support.microsoft.com/help/5004945');
+  sig('Printer error', /CVE-2021-1678/i, 'Print Spooler RPC authentication (CVE-2021-1678)', 'This change made shared printing stricter and is linked to error 0x0000011b on older PCs. Update both PCs to the same level, or add the printer by IP address.', 'https://support.microsoft.com/help/5007253');
+  sig('Printer error', /Point\s+and\s+Print/i, 'Point and Print restriction', 'Windows asks for administrator rights to install or update a shared printer driver (KB5005652). Install the driver as administrator, use the same driver version on the PC and the print server, or change the Point and Print policy on purpose.', 'https://support.microsoft.com/help/5005652');
+  sig('Printer error', /Let\s+Windows\s+manage\s+my\s+default\s+printer/i, 'Windows is managing the default printer', 'Turn this off in Settings, Bluetooth & devices, Printers & scanners, so Windows stops switching your default printer.', MS_PRINT);
+  sig('Printer error', /deleting\s*[-–—]\s*printing|stuck\s+in\s+(?:the\s+)?(?:print\s+)?queue|print\s+queue\s+(?:is\s+)?stuck|queue\s+will\s+not\s+clear/i, 'Print job stuck in the queue', 'Cancel the job. If it stays on "Deleting", stop the Print Spooler, delete the files in C:\\Windows\\System32\\spool\\PRINTERS, then start the spooler.', MS_PRINT);
+  sig('Printer error', /printer\s+is\s+offline|printer\s+offline|status\s*[:=]\s*offline/i, 'Printer is offline', 'Wake the printer and check its cable or Wi-Fi. Print its network report for the IP address. If the address changed, update the printer port (Printer properties, Ports, Configure Port) or add a new Standard TCP/IP port with the new address.', MS_PRINT);
+  sig('Printer error', /specified\s+print\s+monitor\s+is\s+unknown/i, 'The specified print monitor is unknown', 'The driver refers to a print monitor that is not installed. Remove the queue, then install the full driver package from HP or Canon again (run it as administrator).', MS_PRINT);
+  sig('Printer error', /printer\s+name\s+is\s+invalid/i, 'The printer name is invalid', 'Check the share or queue name, then add the printer by IP address or with the exact share name. If it happens when you set a default printer, turn off "Let Windows manage my default printer".', MS_PRINT);
+  sig('Printer error', /print\s+processor\s+.{0,40}(?:not\s+found|could\s+not\s+be\s+found)|print\s+processor\s+.{0,20}could\s+not\s+be\s+loaded/i, 'Print processor not found', 'The driver points to a print processor that is missing. Reinstall the current driver from the vendor and use a driver that matches the printer type (PCL 6, PS, or UFR II).', MS_PRINT);
+
+  /* ---------- Network and scan-to-email ---------- */
+  sig('Network', /ERR_TUNNEL_CONNECTION_FAILED|ERR_PROXY_CONNECTION_FAILED|Proxy\s+Authentication\s+Required|proxy\s+connect(?:ion)?\s+failed|CONNECT\s+.{0,20}failed/i, 'Proxy blocked the HTTPS connection', 'The proxy refused the HTTPS tunnel. Check the proxy address and port, sign in to the proxy if needed, or add the site to the proxy allow list.', '');
+  sig('Network', /getaddrinfo\s+ENOTFOUND|ERR_NAME_NOT_RESOLVED|could\s+not\s+be\s+resolved|No\s+such\s+host\s+is\s+known|name\s+or\s+service\s+not\s+known|DNS\s+lookup\s+failed|server\s+not\s+found/i, 'DNS lookup failed (name not found)', 'The name could not be resolved. Check the address spelling, the DNS server settings, and the network connection. For a printer, use its IP address or fix the DNS entry.', '');
+  sig('Network', /ERR_CONNECTION_REFUSED|ECONNREFUSED|connection\s+refused|actively\s+refused\s+it/i, 'Connection refused', 'The device answered, but nothing is listening on that port. Check the service or printer port (9100 RAW, 631 IPP, 515 LPR, 443 HTTPS) and the firewall.', '');
+  sig('Network', /ERR_CONNECTION_TIMED_OUT|ETIMEDOUT|connection\s+timed\s+out|timed\s+out\s+waiting\s+for/i, 'Connection timed out', 'No answer from the device. Check that it is on, on the same network, and not blocked by a firewall. For a network printer, print its network report and ping its IP address.', '');
+  sig('Network', /ERR_INTERNET_DISCONNECTED|no\s+internet\s+connection|not\s+connected\s+to\s+the\s+internet/i, 'No internet connection', 'Check the network cable or Wi-Fi, the default gateway, and the proxy. Then try again.', '');
+  sig('Network', /169\.254\.\d{1,3}\.\d{1,3}|\bAPIPA\b/i, 'APIPA address (169.254.x.x)', 'The PC or printer did not get an address from DHCP. Check the cable or Wi-Fi and the DHCP server or router, then renew the address. A printer stuck on 169.254.x.x is not reachable from the network.', '');
+  sig('Network', /duplicate\s+IP|IP\s+address\s+conflict|another\s+device\s+is\s+using\s+the\s+same\s+IP/i, 'Duplicate IP address on the network', 'Two devices use the same IP address, so printing is unreliable. Give the printer a free static address outside the DHCP pool, or fix the reservation on the DHCP server.', '');
+  sig('Network', /0x80070035\b|The\s+network\s+path\s+was\s+not\s+found/i, 'The network path was not found (0x80070035)', 'The shared PC or printer cannot be reached. Check the name resolves, File and Printer Sharing is on, SMB is allowed in the firewall, and Network discovery is on.', '');
+  sig('Network', /The\s+specified\s+network\s+name\s+is\s+no\s+longer\s+available/i, 'The specified network name is no longer available', 'The connection to the shared PC dropped (sleep, Wi-Fi, or the host restarted). Wake the host, check the network, and reconnect the printer share.', '');
+  sig('Network', /The\s+remote\s+name\s+could\s+not\s+be\s+resolved|Unable\s+to\s+connect\s+to\s+the\s+remote\s+server/i, 'Could not reach the remote server', 'The address did not resolve or the server did not answer. Check the URL or printer address, DNS, the proxy, and the firewall.', '');
+
+  /* ---------- Printer status, paper, and supplies ---------- */
+  sig('Printer status', /paper\s+jam|jam(?:med)?\s+in\s+(?:tray|feeder|duplexer|adf)|adf\s+jam|document\s+feeder\s+jam/i, 'Paper jam', 'Open the tray, duplexer, and rear door and remove all paper pieces. Check the ADF if the jam is there, then close every cover. A torn piece left inside keeps the jam error on.', '');
+  sig('Printer status', /out\s+of\s+paper|load\s+paper|no\s+paper|paper\s+empty|paper\s+out/i, 'Out of paper', 'Load paper in the tray shown on the printer display, adjust the guides, and press OK or Resume. Check that the paper size setting matches the tray.', '');
+  sig('Printer status', /paper\s+mismatch|paper\s+size\s+(?:mismatch|does\s+not\s+match)|load\s+(?:letter|a4)\b/i, 'Paper size or type mismatch', 'Match the document size and type in the print dialog with the paper in the tray, or pick the correct tray on the printer.', '');
+  sig('Printer status', /toner\s+(?:is\s+)?low|low\s+toner|replace\s+toner|toner\s+cartridge/i, 'Toner low or replace toner', 'Open the front cover, remove the toner cartridge, rock it gently, and put it back. If the message stays, install a new toner cartridge for the correct model.', '');
+  sig('Printer status', /drum\s+(?:unit|cartridge)|replace\s+drum|drum\s+unit\s+end/i, 'Replace drum unit', 'Replace the drum unit or drum cartridge (often a separate part from the toner). Reset the drum counter from the printer menu after replacement.', '');
+  sig('Printer status', /waste\s+toner|waste\s+ink\s+absorber|ink\s+absorber/i, 'Waste toner or ink absorber full', 'On a laser printer, replace or empty the waste toner container. On a Canon inkjet (5B00), the absorber needs service from Canon.', '');
+  sig('Printer status', /ink\s+cartridge|ink\s+low|replace\s+ink|out\s+of\s+ink|check\s+ink/i, 'Ink cartridge low or empty', 'Replace the empty cartridge, or refill the ink tank on a tank printer. Make sure the cartridge is seated and the protective tape is off a new one.', '');
+  sig('Printer status', /cover\s+(?:is\s+)?open|door\s+(?:is\s+)?open|front\s+door\s+open|close\s+the\s+cover/i, 'Cover or door open', 'Close the front cover or door firmly. If the message stays, check that the cover switch is not blocked and that a jammed sheet is not holding the door open.', '');
+  sig('Printer status', /fuser\s+(?:error|unit|needs)|replace\s+fuser/i, 'Fuser error', 'Turn the printer off, unplug it, wait 20 minutes for the fuser to cool, then turn it on. If the fuser error returns, the fuser unit needs service or replacement.', '');
+  sig('Printer status', /carriage\s+jam|printhead\s+error|print\s+head\s+(?:error|problem)|carriage\s+error/i, 'Carriage or print head error', 'With the printer on, open the cover, remove anything blocking the print head carriage, reseat the ink cartridges, and close the cover. Power-cycle and run a head cleaning.', '');
+  sig('Printer status', /maintenance\s+(?:box|cartridge)|maintenance\s+required|service\s+call/i, 'Maintenance or service required', 'Replace the maintenance box or cartridge if the printer has one. If it still asks for service, the printer needs a service call; note the exact code on the display.', '');
+  sig('Printer status', /scan\s+to\s+(?:email|folder|network)|smb\s+scan/i, 'Scan to email or folder failed', 'Check the printer network and DNS, the SMTP or SMB server address and port, the login, and the TLS mode. Print the printer network report to see what failed.', '');
+
+  /* ---------- KB numbers tied to printing ---------- */
+  kb(5007253, 'Windows 10 network printing fix (Nov 2021)', 'This update fixes network printing errors 0x000006e4, 0x0000007c, and 0x00000709 when you connect to a shared printer. Install it, or a newer cumulative update, on this PC and on the print server.');
+  kb(5006670, 'Windows 10 update linked to shared printer errors', 'After this October 2021 update, some PCs could not connect to shared printers (0x000006e4, 0x0000007c, 0x00000709). Install KB5007253 or a newer cumulative update on the PC and the print server.');
+  kb(5006674, 'Windows 11 update linked to shared printer errors', 'After this October 2021 update, some Windows 11 PCs could not connect to shared printers (0x000006e4, 0x0000007c, 0x00000709). Install the latest cumulative update on the PC and the print server, or add the printer by IP address.');
+  kb(5005565, 'September 2021 Windows 10 update (IPP and shared printing issues)', 'This update broke IPP printer installs and some shared printer connections. KB5006738 fixes the IPP issue. Install the latest cumulative update, and add the printer by IP address if it stays.');
+  kb(5006738, 'fix for IPP printer installs after KB5005565', 'Install this update to fix IPP printer installs that failed after KB5005565.');
+  kb(5006746, 'fix for printer driver downloads over HTTP', 'Install this update to fix network printer driver downloads that failed after the September 2021 updates.');
+  kb(5004945, 'PrintNightmare out-of-band fix', 'This update fixes CVE-2021-34527. After it, non-admin users can only install signed print drivers. If a USB receipt or label printer stopped printing, install KB5004237 or later.');
+  kb(5004237, 'July 2021 update that fixes USB printing after KB5004945', 'Install this update if some USB printers stopped printing after KB5004945.');
+  kb(5003690, 'June 2021 preview update (USB printing issue)', 'Some receipt and label printers on USB stopped printing after this update. Install KB5004237 or a later cumulative update.');
+  kb(5004760, 'June 2021 out-of-band update (USB printing issue)', 'This update has the same USB printing issue as KB5003690. Install KB5004237 or a later cumulative update.');
+  kb(5005652, 'Point and Print driver install needs admin rights', 'After the August 2021 updates, standard users need admin rights to install or update a shared printer driver. Install the driver once as administrator, or set the Point and Print policy on purpose.');
+  kb(5005010, 'non-admins can only install signed printer drivers', 'This explains the tighter driver rule from the July 2021 updates. Standard users can install only signed drivers; administrators can still install unsigned drivers on a print server.');
+  kb(5005033, 'August 2021 update (Point and Print admin prompts)', 'After this update, some shared printers ask for admin credentials on every print or connect. Use the same driver version on the client and the print server.');
+  kb(5005408, 'smart card (PIV) authentication can break print and scan', 'Some printers and scanners fail with smart card authentication after the May 2021 updates. Install the printer firmware or driver update from the vendor, or see the KB for the workaround.');
+  kb(5008212, 'Windows 10 December 2021 cumulative update');
+  kb(5034441, 'Windows 10 update with the 0x80070643 recovery partition error (now replaced by KB5042320)', 'KB5034441 is retired. If it or a later WinRE update fails with 0x80070643, the recovery partition is too small. Follow KB5028997 to enlarge WinRE, then install the update again.', 'https://support.microsoft.com/help/5028997');
+
+  /* ---------- Other Windows 10 cumulative updates ---------- */
+  kb(5021233, 'Windows 10 cumulative update');
+  kb(5022282, 'Windows 10 cumulative update');
+  kb(5023696, 'Windows 10 cumulative update');
+  kb(5025221, 'Windows 10 cumulative update');
+  kb(5027215, 'Windows 10 cumulative update');
+  kb(5028166, 'Windows 10 cumulative update');
+  kb(5029244, 'Windows 10 cumulative update');
+  kb(5031356, 'Windows 10 cumulative update');
+  kb(5032189, 'Windows 10 cumulative update');
+  kb(5033372, 'Windows 10 cumulative update');
+  kb(5034763, 'Windows 10 cumulative update');
+  kb(5035845, 'Windows 10 cumulative update');
+  kb(5036892, 'Windows 10 cumulative update');
+  kb(5037768, 'Windows 10 cumulative update');
+  kb(5039211, 'Windows 10 cumulative update');
+  kb(5040427, 'Windows 10 cumulative update');
+  kb(5041580, 'Windows 10 cumulative update');
+  kb(5043076, 'Windows cumulative update');
+  kb(5044273, 'Windows 10 cumulative update');
+  kb(5046613, 'Windows 10 cumulative update');
+  kb(5048652, 'Windows 10 cumulative update');
+  kb(5049981, 'Windows 10 cumulative update');
+  kb(5051974, 'Windows 10 cumulative update');
+  kb(5053606, 'Windows 10 cumulative update');
+  kb(5055518, 'Windows 10 cumulative update');
+  kb(5058379, 'Windows 10 cumulative update');
+  kb(5060533, 'Windows 10 cumulative update');
+  kb(5062554, 'Windows 10 cumulative update');
+  kb(5063709, 'Windows 10 cumulative update');
+  kb(5066791, 'Windows 10 cumulative update');
+  kb(5068781, 'Windows 10 cumulative update');
+  kb(5071546, 'Windows 10 cumulative update');
+
+  /* ---------- Windows 11 cumulative updates ---------- */
+  kb(5041585, 'Windows 11 cumulative update');
+  kb(5046633, 'Windows 11 cumulative update');
+  kb(5050021, 'Windows 11 cumulative update');
+  kb(5062552, 'Windows 11 cumulative update');
+  kb(5063875, 'Windows 11 cumulative update');
+  kb(5068865, 'Windows 11 cumulative update');
+  kb(5048667, 'Windows 11 24H2 cumulative update');
+  kb(5050009, 'Windows 11 24H2 cumulative update');
+  kb(5051987, 'Windows 11 24H2 cumulative update');
+  kb(5053598, 'Windows 11 24H2 cumulative update');
+  kb(5055523, 'Windows 11 24H2 cumulative update');
+  kb(5058411, 'Windows 11 24H2 cumulative update');
+  kb(5060842, 'Windows 11 24H2 cumulative update');
+  kb(5062553, 'Windows 11 24H2 cumulative update');
+  kb(5063878, 'Windows 11 24H2 cumulative update');
+  kb(5065426, 'Windows 11 24H2 cumulative update');
+  kb(5066835, 'Windows 11 24H2 cumulative update');
+  kb(5068861, 'Windows 11 24H2 cumulative update');
+  kb(5072033, 'Windows 11 cumulative update');
+
+  /* Any other KB number: link to its Microsoft support page. */
+  sig('KB', /\bKB\s?\d{6,7}\b/i, 'KB{n}: Windows update', KB_FIX, '', { dyn: true });
+
+  /* ---------- HP driver and product strings ---------- */
+  const HP_DRV = 'Remove the queue, run the HP installer (or add the HP Universal Print Driver that matches PCL 6 or PostScript), then add the printer again and print a test page.';
+  const HP_INK = 'Install the full HP driver or HP Smart from HP support, reconnect the printer (USB or Wi-Fi), then print a test page.';
+  sig('HP driver', /HP\s+Universal\s+Print(?:ing)?\s+Driver|\bHP\s*UPD\b/i, 'HP Universal Print Driver (UPD)', 'The HP UPD is in use. Use the x64 build and match PCL 6 or PostScript with the queue. Update the UPD if jobs stall or print garbled pages, or use the model-specific driver.', HP);
+  sig('HP driver', /HP\s+Universal\s+Printing\s+PCL\s*6/i, 'HP Universal Printing PCL 6', 'This is the HP UPD PCL 6 driver. Make sure the x64 version is installed on the print server and clients, and update it if jobs stall or print garbled pages.', HP);
+  sig('HP driver', /HP\s+Universal\s+Printing\s+(?:PCL\s*5|PS|PostScript)/i, 'HP Universal Printing PCL 5 or PostScript', 'This is an HP UPD PCL 5 or PostScript driver. Use the same driver type on the PC and the print server, and make sure the printer supports that language.', HP);
+  sig('HP driver', /HP\s+Smart\s+Universal\s+Print|HPONEDRIVER|SUPD\.GPD/i, 'HP Smart Universal Printing (Type 4)', 'This is HP\'s Type 4 universal driver. It needs the printer to support IPP or Mopria. If jobs fail or features are missing, use the model-specific PCL 6 driver or HP UPD instead.', HP);
+  sig('HP driver', /HP\s+Smart\s+Install/i, 'HP Smart Install', 'HP Smart Install can show the printer as a CD drive or block the port. Turn Smart Install off in the printer menu (or with HP\'s utility), restart the printer, then install the driver.', HP);
+  sig('HP driver', /HP\s+ePrint/i, 'HP ePrint', 'HP ePrint needs the printer online, with the right date and time, and able to reach HP servers. Print the network report, check DNS and proxy, then re-enable Web Services in the printer web page.', HP);
+  sig('HP driver', /HP\s+Web\s+Services/i, 'HP Web Services', 'HP Web Services need the printer online with a correct date and time, and HP\'s servers reachable. Print the network report, check DNS and proxy, then re-enable Web Services in the Embedded Web Server.', HP);
+  sig('HP driver', /HP\s+Print\s+and\s+Scan\s+Doctor/i, 'HP Print and Scan Doctor', 'HP\'s repair tool can reinstall the driver and fix the port. Download it from HP support, run it as administrator, and pick the printer.', HP);
+  sig('HP driver', /HP\s+Smart\s+Tank/i, 'HP Smart Tank', HP_INK, HP);
+  sig('HP driver', /HP\s+Smart(?!\s+(?:Tank|Universal))|\bHPSmart\b/i, 'HP Smart app', 'HP Smart needs the printer on the same network and Windows discovery allowed. If it cannot find the printer, add it by IP address with a Standard TCP/IP port, then use the full HP driver.', HP);
+  sig('HP driver', /HP\s+Easy\s+Start/i, 'HP Easy Start', 'HP Easy Start installs the full driver. Close other HP installers, run Easy Start as administrator, and reconnect the printer when it asks.', HP);
+  sig('HP driver', /HP\s+(?:Solution\s+Center|Device\s+Toolbox|Printer\s+Assistant|Scan\b)/i, 'HP printer software (Solution Center, Toolbox, or Scan)', 'Remove the old HP software, install the current full driver package for your Windows version, then reconnect the printer. For scanning, also install the HP Scan software.', HP);
+  sig('HP driver', /HP\+|\bHP\s+Plus\s+printer/i, 'HP+ printer setup', 'HP+ printers need an HP account and HP Smart, plus an internet connection. Claim the printer in HP Smart, or finish setup without HP+ if the model supports it.', HP);
+  sig('HP driver', /HP\s+(?:Embedded\s+Web\s+Server|\bEWS\b)/i, 'HP Embedded Web Server (EWS)', 'The printer web page uses HTTPS. Open https://<printer-ip> (not http), accept the local certificate warning, and sign in. The PIN is on the printer label or in the EWS network settings.', '');
+  sig('HP driver', /HP\s+(?:Standard\s+TCP\/IP\s+Port|Network\s+Port)/i, 'HP Standard TCP/IP port', 'HP\'s own port monitor is not needed for most network printers. Create a Standard TCP/IP port from Microsoft with the printer IP (RAW, port 9100) and assign it to the queue.', MS_PRINT);
+  sig('HP driver', /HP\s+LaserJet\s+Tank/i, 'HP LaserJet Tank', HP_DRV, HP);
+  sig('HP driver', /HP\s+Color\s+LaserJet/i, 'HP Color LaserJet', HP_DRV, HP);
+  sig('HP driver', /HP\s+LaserJet\s+Pro/i, 'HP LaserJet Pro', HP_DRV, HP);
+  sig('HP driver', /HP\s+LaserJet\s+Enterprise/i, 'HP LaserJet Enterprise', HP_DRV, HP);
+  sig('HP driver', /HP\s+LaserJet\s+MFP/i, 'HP LaserJet MFP', HP_DRV, HP);
+  sig('HP driver', /HP\s+LaserJet\s+(?:1018|1020|1022)\b/i, 'HP LaserJet 1018, 1020, or 1022', 'These are old host-based models. Windows may not have a driver for them. Try the HP Universal Print Driver (PCL 5 or PCL 6), or use a newer printer if the driver will not install on Windows 11.', HP);
+  sig('HP driver', /HP\s+LaserJet\s+P1(?:102|308)\b|LaserJet\s+Professional\s+P1102/i, 'HP LaserJet P1102 or P1102w', 'This is a host-based model. Install the full HP driver (not only the basic driver) as administrator, and connect it by USB or Wi-Fi as the installer asks.', HP);
+  sig('HP driver', /HP\s+LaserJet\s+(?:M1005|M1132|M1212)/i, 'HP LaserJet M1005, M1132, or M1212 MFP', 'This is an older host-based MFP. Install the full HP solution (driver, scan, and fax) as administrator. If it will not install, try the HP Universal Print Driver for printing only.', HP);
+  sig('HP driver', /HP\s+LaserJet\b/i, 'HP LaserJet', HP_DRV, HP);
+  sig('HP driver', /HP\s+OfficeJet\s+Enterprise/i, 'HP OfficeJet Enterprise', HP_DRV, HP);
+  sig('HP driver', /HP\s+OfficeJet\s+Pro/i, 'HP OfficeJet Pro', HP_DRV, HP);
+  sig('HP driver', /HP\s+OfficeJet\s+(?:4500|6500|7500|8600|8610|8620)\b/i, 'HP OfficeJet 4500, 6500, 7500, or 8600 series', 'These are older inkjet models. Install the full HP driver for your Windows version, or use HP Smart. If the installer fails, uninstall the old HP software first.', HP);
+  sig('HP driver', /HP\s+OfficeJet\b/i, 'HP OfficeJet', HP_INK, HP);
+  sig('HP driver', /HP\s+DeskJet\s+(?:2[0-9]{3}|3[0-9]{3}|Plus)/i, 'HP DeskJet 2000 or 3000 series', HP_INK, HP);
+  sig('HP driver', /HP\s+DeskJet\s+(?:F2\d{3}|2050|1050|1510)\b/i, 'HP DeskJet F-series or older model', 'This is an older DeskJet. Uninstall old HP software, install the full driver from HP support as administrator, and connect by USB or Wi-Fi as the installer asks.', HP);
+  sig('HP driver', /HP\s+DeskJet\b/i, 'HP DeskJet', HP_INK, HP);
+  sig('HP driver', /HP\s+ENVY\b/i, 'HP ENVY', HP_INK, HP);
+  sig('HP driver', /HP\s+Neverstop/i, 'HP Neverstop', HP_DRV, HP);
+  sig('HP driver', /HP\s+PageWide/i, 'HP PageWide', HP_DRV, HP);
+  sig('HP driver', /HP\s+DesignJet/i, 'HP DesignJet', HP_DRV, HP);
+  sig('HP driver', /HP\s+ScanJet/i, 'HP ScanJet', 'Install the current HP ScanJet driver and scan software for your Windows version, then reconnect the scanner. For network models, check the IP address and port 9100 or 443.', HP);
+  sig('HP driver', /HP\s+Fax\b|HP\s+Digital\s+Send/i, 'HP Fax or Digital Send', 'Install the full HP software so the fax driver is added, check the phone line or fax service, and set the fax header. For Digital Send, check the SMTP or folder settings in EWS.', HP);
+  sig('HP driver', /HP\s+(?:PCL\s*[56]|PostScript)\s+driver|HP\s+(?:PCL\s*6|PCL\s*5)\b/i, 'HP PCL 6, PCL 5, or PostScript driver', 'Match the driver type with the printer: PCL 6 for most office LaserJets, PostScript for Mac and graphics, PCL 5 for older models. Use the same type on the PC and print server.', HP);
+
+  /* ---------- Canon driver and product strings ---------- */
+  const CN_DRV = 'Remove the queue, install the Canon driver for that model (Generic Plus UFR II or PCL 6 for office models) as administrator, then add the printer again and print a test page.';
+  const CN_INK = 'Install the full Canon driver or the Canon PRINT app, reconnect the printer (USB or Wi-Fi), then print a test page.';
+  sig('Canon driver', /Canon\s+iR-ADV|imageRUNNER\s+ADVANCE/i, 'Canon imageRUNNER ADVANCE (iR-ADV)', 'Install the Canon UFR II (or PCL 6) driver for iR-ADV, x64, on the print server and clients, or use Generic Plus UFR II with the right port.', CANON);
+  sig('Canon driver', /Canon\s+imageRUNNER(?!\s+ADVANCE)/i, 'Canon imageRUNNER', 'Install the Canon UFR II or PCL 6 driver for the exact imageRUNNER model, x64, and match the driver on the print server and clients.', CANON);
+  sig('Canon driver', /Canon\s+imageCLASS/i, 'Canon imageCLASS', CN_DRV, CANON);
+  sig('Canon driver', /Canon\s+i-SENSYS/i, 'Canon i-SENSYS', CN_DRV, CANON);
+  sig('Canon driver', /Canon\s+MAXIFY/i, 'Canon MAXIFY', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+MG/i, 'Canon PIXMA MG series', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+TS/i, 'Canon PIXMA TS series', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+MX/i, 'Canon PIXMA MX series', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+TR/i, 'Canon PIXMA TR series', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+G/i, 'Canon PIXMA G series (ink tank)', 'Install the full Canon driver, and check the ink tanks and print head. For network use, connect the printer to Wi-Fi with the Canon IJ Network Device Setup Utility.', CANON);
+  sig('Canon driver', /Canon\s+PIXMA\s+PRO/i, 'Canon PIXMA PRO', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+PIXMA\b/i, 'Canon PIXMA', CN_INK, CANON);
+  sig('Canon driver', /Canon\s+SELPHY/i, 'Canon SELPHY', 'Install the current SELPHY driver and software, then connect by USB or Wi-Fi as the installer asks.', CANON);
+  sig('Canon driver', /Canon\s+LBP\s*2900\b/i, 'Canon LBP2900', 'The LBP2900 is an old host-based (CAPT) model and Canon does not list a Windows 11 driver. Try Canon\'s CAPT driver for older Windows in compatibility mode, or use a newer printer.', CANON);
+  sig('Canon driver', /Canon\s+LBP\s*(?:6030|6040|6230|612|613|664|674)\w*/i, 'Canon LBP6000 or LBP610 series', 'Install Generic Plus UFR II or Generic Plus PCL 6 for Windows x64. Remove the old queue first, and run the installer as administrator.', CANON);
+  sig('Canon driver', /Canon\s+LBP\w*/i, 'Canon LBP laser printer', CN_DRV, CANON);
+  sig('Canon driver', /Canon\s+MF\s*(?:3010|4320|4330|4350|4450|4550|4570|4820|4870)\b/i, 'Canon MF3010 or older MF series', 'Install the Canon MF driver package for the exact model (driver, scan, and fax) as administrator. If it will not install on Windows 11, check Canon support for a newer driver.', CANON);
+  sig('Canon driver', /Canon\s+MF\s*(?:441|443|445|449|542|543|545|631|632|633|641|642|643|644|645|735|743|751|753)\w*/i, 'Canon MF440, MF540, MF640, or MF740 series', 'Install Generic Plus UFR II or Generic Plus PCL 6 for Windows x64, or the model\'s MF driver package (with ScanGear for scanning). Run the installer as administrator.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+Plus\s+UFR\s*II/i, 'Canon Generic Plus UFR II driver', 'This is Canon\'s universal office driver. Install the x64 version on the print server and clients, use the same driver version everywhere, and set the correct port.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+UFR\s*II/i, 'Canon Generic UFR II driver', 'This is an older Canon generic driver. Use Generic Plus UFR II for current models, and make sure the x64 version matches the print server and clients.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+Plus\s+PCL\s*6/i, 'Canon Generic Plus PCL 6 driver', 'Install the x64 Generic Plus PCL 6 driver on the print server and clients, use the same version everywhere, and match the printer port.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+PCL\s*6/i, 'Canon Generic PCL 6 driver', 'This is an older Canon generic driver. Use Generic Plus PCL 6 for current models, x64 on the print server and clients.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+Plus\s+PS\s*3?|Canon\s+Generic\s+PS3/i, 'Canon Generic Plus PS3 driver', 'Install the x64 Generic Plus PS3 driver when the printer has PostScript, and use the same driver version on the print server and clients.', CANON);
+  sig('Canon driver', /Canon\s+Generic\s+FAX|Canon\s+FAX\s+Driver/i, 'Canon Generic FAX driver', 'Install the Canon FAX driver from the model\'s driver package as administrator. The generic fax driver is not available in some languages.', CANON);
+  sig('Canon driver', /Canon\s+LIPSLX/i, 'Canon LIPSLX driver', 'LIPSLX is Canon\'s XPS driver for select office models. If jobs fail, use Generic Plus PCL 6 or UFR II instead, x64.', CANON);
+  sig('Canon driver', /Canon\s+PCL\s*6\b/i, 'Canon PCL 6 driver', 'Install the x64 Canon PCL 6 driver for the model, and use the same driver type on the PC and the print server.', CANON);
+  sig('Canon driver', /Canon\s+PS3\b|Canon\s+PostScript/i, 'Canon PS3 or PostScript driver', 'Install the x64 PS3 driver for the model. Use it when the printer has PostScript and you print from Mac or graphics apps.', CANON);
+  sig('Canon driver', /Canon\s+JBIG\s+Filter/i, 'Canon JBIG Filter', 'The JBIG filter is part of the Canon driver. Reinstall the full driver package as administrator; do not copy single driver files by hand.', CANON);
+  sig('Canon driver', /Canon\s+Driver\s+Information\s+Assist|Canon\s+MF\s+Driver\s+Information\s+Assist/i, 'Canon Driver Information Assist Service', 'This service sends printer model and option data to the driver. Set it to Automatic in services.msc, or reinstall the driver package to repair it.', CANON);
+  sig('Canon driver', /Canon\s+Quick\s+Utility\s+Toolbox/i, 'Canon Quick Utility Toolbox', 'Open Quick Utility Toolbox, select the printer, and check that it shows the right model and IP address. If it cannot find the printer, register it again by IP address.', CANON);
+  sig('Canon driver', /Canon\s+IJ\s+Network\s+Device\s+Setup\s+Utility/i, 'Canon IJ Network Device Setup Utility', 'Use this tool to reconnect the printer to Wi-Fi. Check that the PC is on the same network (2.4 GHz for many PIXMA models) and that the router allows client devices to talk to each other.', CANON);
+  sig('Canon driver', /Canon\s+IJ\s+Printer\s+Assistant\s+Tool/i, 'Canon IJ Printer Assistant Tool', 'Open the IJ Printer Assistant Tool, pick the printer, and run maintenance (nozzle check, cleaning) or check the connection. For a network printer, make sure its IP address did not change.', CANON);
+  sig('Canon driver', /Canon\s+My\s+Printer\b/i, 'Canon My Printer', 'My Printer is for older models. Install the current driver and software for your Windows version from Canon support, then reconnect the printer.', CANON);
+  sig('Canon driver', /Canon\s+Print\s+Business/i, 'Canon Print Business', 'Check that the mobile device and the printer are on the same network, and that the printer has AirPrint or Mopria or the Canon app support enabled. Add the printer again by IP address if needed.', CANON);
+  sig('Canon driver', /Canon\s+PRINT\s+Inkjet|SELPHY\s+Photo\s+Print/i, 'Canon PRINT Inkjet/SELPHY app', 'Check that the PC and printer are on the same network and that the printer is registered in the app. If discovery fails, add the printer by IP address.', CANON);
+  sig('Canon driver', /Canon\s+MF\s+Scan\s+Utility|Canon\s+MF\s+Toolbox|Canon\s+ScanGear|Canon\s+MFScan/i, 'Canon scan software (MF Scan Utility, MF Toolbox, or ScanGear)', 'Install the full driver package for the model so the scan software and the WIA or TWAIN driver are both installed. For network scanning, register the printer in MF Scan Utility by IP address.', CANON);
+  sig('Canon driver', /Canon\s+imageWARE|Canon\s+uniFLOW|Canon\s+Therefore/i, 'Canon imageWARE or uniFLOW (office print management)', 'Check that the printer is registered in imageWARE or uniFLOW with the right IP address and driver, and that the server can reach the printer. A stuck job in the print management server may need to be released or deleted there.', CANON);
+  sig('Canon driver', /\bCNMDRV\b|\bCNM[A-Z0-9_]{2,}\b|\bCanonIJ\w*\b|\bBJPrinter\b|\bcnp60\d*\b|\bGPlus_(?:UFRII|PCL6|PS3)\w*\b/i, 'Canon driver files (CNM, CanonIJ, BJPrinter, GPlus)', 'These are Canon driver files. Remove the printer and driver, then install the full Canon package again as administrator. Do not delete or copy single Canon files by hand.', CANON);
+
+  /* ---------- Canon inkjet support codes ---------- */
+  sig('Canon code', /\b5B00\b|\b5B01\b/i, 'Canon 5B00/5B01: ink absorber full', 'The waste ink absorber is full and the printer stops. Canon says this needs service (absorber replacement or a service exchange). Back up settings and contact Canon service.', CANON);
+  sig('Canon code', /\bB20[0-4]\b/i, 'Canon B200: print head or voltage error', 'Turn the printer off, unplug it for 10 minutes, then turn it on. If B200 returns, the print head or logic board needs service from Canon.', CANON);
+  sig('Canon code', /support\s*code\s*[:=#]?\s*(?:1700|1701|171[2-5])\b|\b(?:1700|1701|171[2-5])\b.{0,40}(?:absorber|Canon|PIXMA)/i, 'Canon 1700 to 1715: ink absorber almost full', 'Press OK on the printer to keep printing, and plan for service soon. The absorber cannot be replaced by the user on most models.', CANON);
+  sig('Canon code', /\bC000\b.{0,30}(?:Canon|PIXMA)|Canon\s+.{0,30}\bC000\b/i, 'Canon C000: carriage or valve error', 'Turn the printer off and on. If C000 returns, remove anything blocking the carriage and contact Canon service.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*(?:5100|5011|5012)\b|Canon\s+.{0,30}\b(?:5100)\b/i, 'Canon 5100: carriage blocked', 'Open the printer, remove any paper or object blocking the print head carriage, reseat the cartridges, and restart the printer.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*5200\b|Canon\s+.{0,30}\b5200\b/i, 'Canon 5200: print head overheating', 'Turn the printer off for at least 10 minutes, check the ink levels, then turn it on. If 5200 returns, contact Canon service.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*6000\b|Canon\s+.{0,30}\b6000\b/i, 'Canon 6000: paper feed or mechanical error', 'Clear any jammed paper, open and close the output tray, turn the printer off and on. If 6000 returns, contact Canon service.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*(?:1300|1200|1203)\b|Canon\s+.{0,30}\b(?:1300|1200|1203)\b/i, 'Canon 1300 or 1200: paper jam or cover open', 'Remove the jammed paper (rear tray, cassette, or inside cover), close all covers, then press OK or Black/Color to continue.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*100[03]\b|Canon\s+.{0,30}\b100[03]\b/i, 'Canon 1000 or 1003: out of paper', 'Load paper in the tray shown on the display or app, adjust the guides, then press OK or the Start button.', CANON);
+  sig('Canon code', /(?:support|error)\s*code\s*[:=#]?\s*(?:1401|1403|168[68A])\b|Canon\s+.{0,30}\b(?:1401|1403|1688)\b/i, 'Canon 1401, 1403, or 1688: cartridge or ink problem', 'Reseat the FINE cartridge and remove any protective tape. If the code stays, replace the cartridge or the print head.', CANON);
+  sig('Canon code', /Canon\s+.{0,30}\b(?:E02|E03|E04|E05|E08)\b|\bE0[2-5]\b.{0,40}(?:Canon|PIXMA)/i, 'Canon E02 to E08: out of paper, jam, cartridge, or absorber', 'E02: load paper. E03: clear the jam or close the cover. E04: reseat the FINE cartridge. E05: the cartridge is not recognized. E08: the ink absorber is almost full and needs service.', CANON);
+
+  /* ---------- TLS and SSL error families ---------- */
+  sig('TLS', /TLS\s+handshake\s+failed|SSL\s+handshake\s+failed|TLS\s+handshake\s+(?:error|failure)|handshake\s+failure\b|handshake_failure|\bSSLHandshakeException\b/i, 'TLS/SSL handshake failed', 'The PC and the server could not set up a secure connection. Check the date and time, allow TLS 1.2 on both sides, update Windows and the app, and check the proxy or firewall. For scan-to-email or a printer web page, use a certificate the printer trusts.', MS_TLS_KB);
+  sig('TLS', /ERR_SSL_VERSION_OR_CIPHER_MISMATCH|NO_CYPHER_OVERLAP|no\s+supported\s+cipher\s+suites|cipher\s+suites?\s+(?:are\s+)?(?:inappropriate|not\s+supported)|no\s+(?:common\s+)?(?:cipher|cypher|protocols?)\b/i, 'No common TLS version or cipher', 'The two sides share no TLS version or cipher suite. Turn on TLS 1.2 and 1.3 in Windows and in the app, update the server or printer firmware, and remove old cipher restrictions that block modern clients.', MS_TLS);
+  sig('TLS', /ERR_SSL_PROTOCOL_ERROR|protocol\s+version\s+alert|PROTOCOL_VERSION_ALERT|tlsv1\s+alert\s+protocol\s+version|UNSUPPORTED_PROTOCOL|UNSUPPORTED_VERSION|wrong\s+version\s+number|RX_RECORD_TOO_LONG|ERR_SSL_WRONG_VERSION_NUMBER/i, 'TLS protocol version or record mismatch', 'One side speaks TLS 1.0 or 1.1, or plain HTTP is sent to an HTTPS port. Turn on TLS 1.2 in Windows (WinHTTP and Schannel) and in the app, and check the URL and port.', MS_TLS_KB);
+  sig('TLS', /CERTIFICATE_VERIFY_FAILED|SSL_ERROR_BAD_CERT|self[- ]signed\s+certificate|SELF_SIGNED_CERT_IN_CHAIN|DEPTH_ZERO_SELF_SIGNED_CERT|MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT|certificate\s+verify\s+failed/i, 'Certificate could not be verified (self-signed or untrusted)', 'The app does not trust the certificate. Use a certificate from a trusted authority, import the internal CA root certificate on the PC or printer, or install the full certificate chain.', MS_TLS_KB);
+  sig('TLS', /ERR_CERT_AUTHORITY_INVALID|SEC_ERROR_UNKNOWN_ISSUER|unable\s+to\s+get\s+local\s+issuer\s+certificate|unable\s+to\s+verify\s+the\s+first\s+certificate|UNABLE_TO_VERIFY_LEAF_SIGNATURE|untrusted\s+root|UNTRUSTED_ROOT|0x80090325|unknown\s+issuer/i, 'Certificate from an untrusted authority', 'The certificate chain is incomplete or comes from a CA this PC does not trust. Install the root and intermediate certificates on the PC or printer, or use a certificate from a public CA.', MS_TLS_KB);
+  sig('TLS', /ERR_CERT_DATE_INVALID|SEC_ERROR_EXPIRED_CERTIFICATE|SEC_ERROR_EXPIRED_ISSUER_CERTIFICATE|CERT_HAS_EXPIRED|certificate\s+has\s+expired|expired\s+certificate|certificate.{0,30}(?:expired|not\s+yet\s+valid)|0x80090328|CERT_EXPIRED/i, 'Certificate expired or not yet valid', 'Check the date, time, and time zone on the PC or printer first. If the clock is right, the certificate has expired: renew it on the server or printer and install the new chain.', MS_TLS_KB);
+  sig('TLS', /ERR_CERT_COMMON_NAME_INVALID|ERR_TLS_CERT_ALTNAME_INVALID|SSL_ERROR_BAD_CERT_DOMAIN|SEC_ERROR_BAD_DOMAIN|hostname\s+mismatch|does\s+not\s+match\s+(?:the\s+)?certificate|certificate.{0,40}does\s+not\s+match|0x80090322|WRONG_PRINCIPAL/i, 'Certificate name does not match the address', 'Open the site or printer with the exact name in its certificate (not a different alias or IP address), or issue a certificate that lists that name as a subject alternative name (SAN).', MS_TLS_KB);
+  sig('TLS', /ERR_CERT_REVOKED|SEC_ERROR_REVOKED_CERTIFICATE|certificate\s+has\s+been\s+revoked/i, 'Certificate revoked', 'The certificate authority revoked this certificate. Replace it with a new certificate on the server or printer, and check that the CRL or OCSP address is reachable.', MS_TLS_KB);
+  sig('TLS', /ERR_SSL_BAD_RECORD_MAC_ALERT|bad\s+record\s+mac|SSL_ERROR_BAD_MAC|DECRYPT_ERROR_ALERT|decrypt\s+error/i, 'TLS record or decrypt error', 'Traffic is being altered, or the TLS settings do not match (TLS inspection proxy, VPN, or the wrong port). Test without the proxy or VPN, and check Schannel event 36888 on Windows.', MS_TLS_APPS);
+  sig('TLS', /ERR_CONNECTION_RESET|ECONNRESET|connection\s+reset\s+by\s+peer|SSL_read:\s*Connection\s+reset|The\s+underlying\s+connection\s+was\s+closed|closed\s+the\s+transport\s+stream/i, 'Connection closed during the TLS handshake', 'The other side closed the connection during the secure handshake. Allow TLS 1.2 on this PC, update the app and Windows, and check the proxy or firewall.', MS_TLS_KB);
+  sig('TLS', /Could\s+not\s+establish\s+trust\s+relationship\s+for\s+the\s+SSL\/TLS\s+secure\s+channel/i, 'No trust relationship for the SSL/TLS channel (.NET)', 'The app does not trust the server certificate. Check the PC date and time, install the missing root or intermediate certificate, and make sure the name in the URL matches the certificate.', MS_TLS_KB);
+  sig('TLS', /Could\s+not\s+create\s+SSL\/TLS\s+secure\s+channel|SSL\/TLS\s+secure\s+channel\s+could\s+not\s+be\s+established|The\s+SSL\s+connection\s+could\s+not\s+be\s+established|A\s+call\s+to\s+SSPI\s+failed/i, 'Could not create the SSL/TLS secure channel (.NET)', 'An older app or .NET version is using TLS 1.0. Enable TLS 1.2 for WinHTTP and .NET (KB3140245), update the app and Windows, and check that the certificate is trusted.', MS_TLS_KB);
+  sig('TLS', /do\s+not\s+possess\s+a\s+common\s+algorithm/i, 'No common encryption algorithm', 'The client and server share no TLS algorithm. Allow TLS 1.2 and modern cipher suites on both sides, and update Windows and the app.', MS_TLS);
+  sig('TLS', /The\s+remote\s+certificate\s+is\s+invalid|RemoteCertificateChainErrors|RemoteCertificateNameMismatch|RemoteCertificateNotAvailable/i, 'The remote certificate is invalid (.NET)', 'Check the PC date and time, install the root or intermediate certificate, and make sure the name in the URL matches the certificate.', MS_TLS_KB);
+  sig('TLS', /PKIX\s+path\s+building\s+failed|unable\s+to\s+find\s+valid\s+certification\s+path|No\s+appropriate\s+protocol|Received\s+fatal\s+alert|Remote\s+host\s+terminated\s+the\s+handshake|javax\.net\.ssl/i, 'Java TLS handshake failure', 'The Java app has no trust path or no TLS version in common. Import the CA certificate into the Java truststore (keytool), allow TLS 1.2 and 1.3, and update the JDK.', MS_TLS);
+  sig('TLS', /SSL_ERROR_SYSCALL|SSL_ERROR_SSL|SSLError\b|EOF\s+occurred\s+in\s+violation\s+of\s+protocol|ssl3_get_record|OpenSSL\s+SSL_connect/i, 'OpenSSL SSL error', 'Check the TLS version, the CA bundle, and any proxy. Update OpenSSL, the app, and its CA certificates, and make sure the server sends the full certificate chain.', MS_TLS_KB);
+  sig('TLS', /schannel:\s*failed\s+to\s+receive\s+handshake|schannel:\s*next\s+InitializeSecurityContext\s+failed|schannel:\s*unknown\s+error|SEC_E_ILLEGAL_MESSAGE|SEC_E_INVALID_TOKEN|SEC_E_UNSUPPORTED_FUNCTION|SEC_E_ALGORITHM_MISMATCH|0x80090326|0x80090331|0x80090308|0x80090302/i, 'Windows Schannel or SSPI TLS error', 'Schannel rejected the handshake (illegal message, invalid token, or algorithm mismatch). Enable TLS 1.2 and 1.3, update Windows, and check TLS inspection proxies.', MS_TLS);
+  sig('TLS', /SEC_E_INTERNAL_ERROR|0x80090304|SEC_E_NO_CREDENTIALS|0x8009030e|SEC_E_UNKNOWN_CREDENTIALS|0x8009030d/i, 'Schannel internal or credential error (0x80090304)', 'Check the certificate and its private key permissions, enable TLS 1.2, and update Windows. If this is a server, bind the certificate to the port again.', MS_SCHANNEL);
+  sig('TLS', /0x80072f8f|ERROR_INTERNET_SECURITY_CHANNEL_ERROR|0x80072f7d|ERROR_INTERNET_SECURE_FAILURE/i, 'Windows security channel error (0x80072F8F)', 'This usually means the date and time are wrong, or TLS 1.2 is off. Set the clock automatically, enable TLS 1.2 (KB3140245), and update Windows.', MS_TLS_KB);
+  sig('TLS', /CURLE_PEER_FAILED_VERIFICATION|SSL\s+certificate\s+problem|curl:\s*\(60\)/i, 'curl: SSL certificate problem (60)', 'curl does not trust the certificate. Pass the correct CA bundle with --cacert, or fix the server certificate chain. Do not use --insecure as a long-term fix.', MS_TLS_KB);
+  sig('TLS', /curl:\s*\(35\)|OpenSSL\s+SSL_connect:\s*SSL_ERROR_SYSCALL/i, 'curl: SSL connect error (35)', 'The TLS handshake failed at the transport level. Check the TLS version and cipher on both sides, and any proxy or firewall between them.', MS_TLS_KB);
+  sig('TLS', /MOZILLA_PKIX_ERROR_MITM_DETECTED/i, 'HTTPS is being intercepted on this PC (MITM)', 'Antivirus HTTPS scanning, a proxy, or a network filter is replacing the site certificate. Check the security software and proxy settings, and turn off HTTPS scanning if it is not required.', MS_TLS_KB);
+  sig('TLS', /TLS\s*1\.[01]\b|TLSv1\.[01]\b|SSLv3\b|SSL\s*3\.0\b/i, 'Old TLS or SSL version in use', 'Windows 11 and current servers disable TLS 1.0, 1.1, and SSL 3.0. Turn on TLS 1.2 and 1.3 in the app, in Windows (WinHTTP and Schannel), and on the printer or server.', MS_TLS_KB);
+  sig('TLS', /TLS\s+handshake\s+(?:timed\s+out|timeout)|handshake\s+timeout|SSL\s+handshake\s+timed\s+out/i, 'TLS handshake timed out', 'The secure handshake started but the other side did not answer. Check the firewall or proxy (ports 443, 587, 993), the server load, and the network path.', MS_TLS_KB);
+  sig('TLS', /unable\s+to\s+get\s+(?:issuer|CRL)|unable\s+to\s+get\s+certificate\s+CRL|self\s+signed\s+certificate\s+in\s+certificate\s+chain/i, 'OpenSSL: issuer or CRL not available', 'The certificate chain is incomplete or the revocation list is unreachable. Install the missing intermediate certificate and allow access to the CRL or OCSP address.', MS_TLS_KB);
+  sig('TLS', /Must\s+issue\s+a\s+STARTTLS\s+command|STARTTLS/i, 'STARTTLS required (scan to email)', 'The mail server needs STARTTLS on port 587, or SSL/TLS on port 465. Set the printer SMTP port and SSL/TLS mode to match the mail server.', '');
+  sig('TLS', /535\s+5\.7\.8|authentication\s+credentials\s+invalid|SMTP\s+authentication\s+(?:failed|required)|5\.7\.0\s+Authentication\s+Required/i, 'SMTP authentication failed (scan to email)', 'The mail server rejected the printer login. Use an app password or a dedicated SMTP login, check the user name and password, and allow SMTP AUTH for that account.', '');
+  sig('TLS', /550\s+5\.7\.1|relay\s+access\s+denied|sender\s+address\s+rejected/i, 'Mail server rejected the sender or relay (550 5.7.1)', 'The mail server does not allow this printer to send as that address. Use an address on the mail domain, and add the printer IP to the relay allow list.', '');
+  sig('TLS', /The\s+request\s+was\s+aborted:\s*Could\s+not\s+create\s+SSL\/TLS\s+secure\s+channel/i, 'Request aborted: no SSL/TLS secure channel (Windows PowerShell)', 'PowerShell 5.1 and older .NET default to TLS 1.0. Enable TLS 1.2 for .NET (KB3140245) and update PowerShell or the script to use TLS 1.2.', MS_TLS_KB);
+
+  /* ---------- Schannel events (System log) ---------- */
+  function sch(id, title, fix, url) {
+    sig('Event ID', new RegExp(evre(id, 'Schannel\\s*(?:event\\s*(?:ID)?\\s*[:=#]?\\s*)?' + id + '\\b'), 'i'), title, fix, url || MS_SCHANNEL);
+  }
+  sch(36865, 'Schannel event 36865: cannot open the cryptographic module', 'Operations that need SSL or TLS will not work. Run sfc /scannow, check FIPS and cipher settings, and install the latest Windows update.');
+  sch(36869, 'Schannel event 36869: certificate has no private key', 'The certificate is missing its private key. Re-import the certificate with its private key, or bind another certificate to the service or port.');
+  sch(36870, 'Schannel event 36870: cannot access the TLS private key', 'The service cannot read the certificate private key. Re-import the certificate with "exportable" or give the service account read access, and check the MachineKeys folder permissions.');
+  sch(36871, 'Schannel event 36871: fatal error creating a TLS credential', 'Check the TLS protocol and cipher settings, the certificate and its private key, and install the latest Windows update. On a server, rebind the certificate.');
+  sch(36872, 'Schannel event 36872: certificate chain could not be retrieved', 'The certificate chain is incomplete or its root is not trusted. Install the missing intermediate and root certificates on this PC.');
+  sch(36873, 'Schannel event 36873: no supported cipher suites (client)', 'Turn on TLS 1.2 and 1.3 and modern cipher suites in Windows, and remove policy that restricts ciphers too much.', MS_TLS);
+  sch(36874, 'Schannel event 36874: no cipher suite in common with the client', 'The client and server share no cipher suite or TLS version. Enable TLS 1.2 and 1.3 and matching cipher suites on the server, or update the client that is connecting.', MS_TLS);
+  sch(36875, 'Schannel event 36875: no suitable client certificate', 'The server asked for TLS client authentication and no matching certificate was found. Install a client certificate that the server trusts, or turn off client certificate requirement.');
+  sch(36876, 'Schannel event 36876: remote server certificate did not validate', 'The server certificate is expired, revoked, from an untrusted CA, or has the wrong name. Check the chain, date, and name on the server.');
+  sch(36877, 'Schannel event 36877: remote client certificate did not validate', 'The client certificate is expired, revoked, from an untrusted CA, or has the wrong name. Check the client certificate and its chain.');
+  sch(36881, 'Schannel event 36881: server certificate expired or not yet valid', 'Check the PC date and time. If the clock is right, renew the certificate on the server or printer.');
+  sch(36882, 'Schannel event 36882: server certificate from an untrusted CA', 'Install the issuing CA root certificate on this PC, or install a certificate from a trusted public CA on the server.');
+  sch(36883, 'Schannel event 36883: server certificate was revoked', 'The server certificate was revoked. Replace it on the server, and check the CRL or OCSP address is reachable.');
+  sch(36884, 'Schannel event 36884: server certificate has the wrong name', 'Connect with the exact host name in the certificate, or reissue the certificate with the name you use as a SAN.');
+  sch(36886, 'Schannel event 36886: no suitable default server credential', 'No server certificate is bound to the port or service. Bind a valid certificate (with private key) to the port or service in Windows.');
+  sch(36887, 'Schannel event 36887: fatal TLS alert received (alert shown in the event)', 'The other side sent a TLS alert. Alert 40 (handshake_failure) means no common cipher or TLS version; alert 70 means protocol version; alert 48 means unknown CA. Fix the TLS settings or certificate on the side named in the event.', MS_TLS_APPS);
+  sch(36888, 'Schannel event 36888: fatal TLS alert generated (alert shown in the event)', 'This PC rejected the TLS handshake. Common codes: 20 (bad record MAC), 40 (handshake_failure), 48 (unknown_ca), 70 (protocol_version). Enable TLS 1.2, update the certificate, and check intermediate proxies.', MS_TLS_APPS);
+  sch(36889, 'Schannel event 36889: certificate chain is incomplete', 'Install the missing intermediate certificate on this PC or on the device that sends the chain.');
+  sch(36928, 'Schannel event 36928: could not retrieve an OCSP response', 'OCSP revocation checking could not reach the OCSP URL. Allow access to that URL, or fix the certificate\'s OCSP address. If the network blocks it, that can delay or break TLS connections.');
+
+  /* ---------- PrintService events: spooler and jobs ---------- */
+  ps(99, 'PrintService event 99: spooler fatal error, service must stop', 'The spooler hit a fatal error. Restart the Print Spooler (net start spooler), clear C:\\Windows\\System32\\spool\\PRINTERS, then check the last printer driver you added.');
+  ps(101, 'PrintService event 101: failed to add printer', 'Check the port and the driver, then add the printer again as administrator. If the port is missing, create a Standard TCP/IP port with the printer IP.');
+  ps(105, 'PrintService event 105: deleting printer failed', 'Stop the Print Spooler, remove the queue in Print Management (printmanagement.msc), start the spooler, then delete the printer again.');
+  ps(107, 'PrintService event 107: starting document job failed', 'The spooler could not start the job. Restart the Print Spooler, clear stuck jobs, and reinstall the driver if it repeats.');
+  ps(111, 'PrintService event 111: ending document job failed', 'The job could not finish. Check the printer port and network, then restart the Print Spooler and print again.');
+  ps(115, 'PrintService event 115: adding printer driver failed', 'Remove the queue, run the vendor driver installer as administrator, or pick a signed driver from the Windows driver list.');
+  ps(119, 'PrintService event 119: opening printer failed', 'The queue or port is not reachable. Check that the printer is on and the port points to the correct IP address.');
+  ps(123, 'PrintService event 123: starting page failed', 'The print processor failed to start the page. Reinstall the printer driver and check the port.');
+  ps(125, 'PrintService event 125: ending page job failed', 'A page failed to finish. Clear the queue, restart the Print Spooler, and check the network connection to the printer.');
+  ps(131, 'PrintService event 131: setting printer failed', 'A printer change (driver, port, or settings) failed. Check the driver and port, then apply the change again as administrator.');
+  ps(201, 'PrintService event 201: adding printer connection failed', 'Check the share path, the host PC, and the driver. If the share keeps failing, add the printer by IP address.');
+  ps(213, 'PrintService event 213: parsing the driver INF file failed', 'The driver package is damaged or does not match the CPU architecture. Download the x64 driver again, or use another driver from the vendor.');
+  ps(215, 'PrintService event 215: installing printer driver failed', 'This is the Point and Print driver install error. Install the driver locally as administrator, update drivers on the PC and the server to the same version, or check the Point and Print policy.', MS_PNP);
+  ps(217, 'PrintService event 217: printer setup failed during driver install', 'Reinstall the driver as administrator. If it fails again, remove the old driver package in Print Management, then install the current one.');
+  ps(219, 'PrintService event 219: copying the driver package failed', 'Check free disk space and permissions on C:\\Windows\\System32\\spool\\drivers, then run the driver installer again as administrator.');
+
+  ps(221, 'PrintService event 221: retrieving printer cache information failed', 'Clear the printer cache: stop the spooler, delete the files in C:\\Windows\\System32\\spool\\PRINTERS, start the spooler, and reconnect the printer.');
+  ps(224, 'PrintService event 224: remote print driver package operation failed', 'A remote driver download failed. Install the driver locally as administrator, or check the network and credentials to the print server.');
+  ps(225, 'PrintService event 225: error installing printer driver (vendor error code)', 'Install a current driver from the manufacturer, or choose a compatible PCL 6 or UFR II driver. Run the installer as administrator.', MS_PNP);
+  ps(226, 'PrintService event 226: printer driver incompatible with this version of Windows', 'Get the driver made for this Windows version and CPU architecture (x64). Old host-based drivers often do not install on Windows 11.', MS_PNP);
+  ps(227, 'PrintService event 227: driver needs a class driver that is missing', 'The driver depends on a class driver from Windows Update. Turn on "Receive updates for other Microsoft products" in Windows Update, install updates, then install the driver again.');
+  ps(228, 'PrintService event 228: driver class driver failed to install', 'The class driver did not install. Install all Windows updates, then install the model driver again from the vendor.');
+  ps(229, 'PrintService event 229: driver has no pipelineconfig.xml', 'The driver package is incomplete. Download it again from the vendor (x64 version) and reinstall.');
+  ps(230, 'PrintService event 230: printer extension failed to register', 'Printing still works, but the extra printer extension does not. Reinstall the driver package, or get the current printer extension from the vendor.');
+  ps(231, 'PrintService event 231: blocked upgrade of a class driver to a non-class driver', 'The class driver was kept on purpose. Use a current class or Type 4 driver, or remove the old class driver first if you really need the other driver.');
+  ps(232, 'PrintService event 232: blocked downgrade of the printer driver', 'Windows will not replace the driver with an older version. Delete the current driver in Print Management, then install the version you need.');
+  ps(233, 'PrintService event 233: driver does not support printer sharing', 'The new driver cannot be shared. Turn off sharing for queues that use it, or use a driver that supports sharing (PCL 6 or UFR II).');
+  ps(235, 'PrintService event 235: driver file referenced by the INF is missing', 'The driver package is incomplete. Extract the full package again, then install it as administrator.');
+  ps(242, 'PrintService event 242: driver cannot be used with a non-inbox port monitor', 'Use a Standard TCP/IP port with this driver, or install the vendor port monitor that the driver expects.');
+  ps(314, 'PrintService event 314: document timed out while printing', 'The printer did not accept the job in time. Check that it is on and reachable, raise the port timeout, or recreate the port as a Standard TCP/IP port.');
+  ps(315, 'PrintService event 315: failed to share the printer', 'Check the share name (no bad characters), printer permissions, and that the Server service is running.');
+  ps(318, 'PrintService event 318: failed to upgrade printer settings', 'Delete the queue and add the printer again with the current driver, then set the device options again.');
+  ps(319, 'PrintService event 319: printer failed to initialize, driver not found', 'Install or reinstall the printer driver, or get an updated x64 driver from the vendor. Then add the printer again.', MS_PNP);
+  ps(320, 'PrintService event 320: printer failed to initialize, ports not found', 'The port was deleted or is invalid. Create a new Standard TCP/IP port with the printer IP address and assign it to the printer.');
+  ps(348, 'PrintService event 348: driver incompatible with this version of Windows', 'Get the current driver for this Windows version and CPU architecture (x64), or choose a compatible PCL 6 or UFR II driver.');
+  ps(349, 'PrintService event 349: spooler failed to create the printer registry link', 'Older apps may not see printers. Restart the Print Spooler and check registry permissions; if it repeats, repair Windows with sfc /scannow.');
+  ps(350, 'PrintService event 350: document deleted, spooled file was corrupted', 'Print the document again. If it repeats with one driver, update or change that driver (try PCL 6 or UFR II instead of PostScript, or the other way round).');
+  ps(353, 'PrintService event 353: document failed, user lacks privileges', 'The user has no Print permission for that queue. In Printer properties, Security, give the user or group Print (and Manage documents if needed).');
+  ps(354, 'PrintService event 354: spooler component initialization failed', 'Restart the Print Spooler and the PC. If it repeats, check free disk space, memory, and run sfc /scannow.');
+  ps(361, 'PrintService event 361: printer failed to initialize its ports', 'Recreate the port with the Standard TCP/IP port monitor (printer IP, RAW 9100) and assign it to the queue.');
+  ps(362, 'PrintService event 362: spooler could not resolve the local machine name', 'Check the PC name, hosts file, and DNS, then restart the Print Spooler. A changed or duplicate computer name can cause this.');
+  ps(363, 'PrintService event 363: print spooler failed to start', 'Look at the events just before this one. Check the Print Spooler dependencies (Remote Procedure Call), start it from services.msc, and run sfc /scannow if it still fails.');
+  ps(364, 'PrintService event 364: print processor EnumDatatypes returned no data', 'The print processor is damaged. Reinstall the printer driver, or repair Windows with sfc /scannow.');
+  ps(365, 'PrintService event 365: print processor EnumDatatypes failed', 'The print processor is damaged. Reinstall the printer driver and print processor, then restart the Print Spooler.');
+  ps(367, 'PrintService event 367: print processor not found', 'The driver points to a print processor that is missing. Reinstall the current x64 driver from the vendor.');
+  ps(368, 'PrintService event 368: failed to verify the printer driver package', 'Reinstall the driver. If this started after a Windows upgrade, run sfc /scannow and reinstall the driver from the vendor.');
+  ps(370, 'PrintService event 370: failed to regenerate printer driver information', 'Delete the driver package in Print Management (drivers list), then install the current driver again.');
+  ps(371, 'PrintService event 371: failed to unshare the printer', 'Check the share name and printer permissions, then turn sharing off and on again. Restart the Server service if needed.');
+  ps(372, 'PrintService event 372: document failed to print', 'Print the document again, then restart the Print Spooler. If it repeats, check the printer port, update the driver, and test with a different document.');
+  ps(373, 'PrintService event 373: component has too many open GDI handles', 'A printer driver is leaking GDI handles. Update the driver (often an older HP or Canon driver), or switch to a current PCL 6 or UFR II driver.');
+
+  /* ---------- PrintService events: providers, connections, rendering ---------- */
+  ps(503, 'PrintService event 503: local print provider failed to initialize', 'Restart the Print Spooler and the PC. If it repeats, check the Spooler registry keys and run sfc /scannow.');
+  ps(509, 'PrintService event 509: PrinterBusEnumerator could not start', 'Restart the Print Spooler. If it repeats, run Windows Update and check device installation settings and permissions.');
+  ps(511, 'PrintService event 511: failed to load a print provider', 'Check the print providers configured for the spooler (Print Management, Drivers), remove any broken vendor provider, and restart the Print Spooler.');
+  ps(512, 'PrintService event 512: print provider initialization failed', 'Remove or reinstall the vendor print provider or port monitor, then restart the Print Spooler.');
+  ps(600, 'PrintService event 600: failed to import the downloaded driver into the driver store', 'The driver package is damaged or not signed correctly. Download the x64 package again, and install it as administrator.', MS_PNP);
+  ps(601, 'PrintService event 601: failed to download and import the driver from the server', 'The driver download failed. Install the driver locally as administrator, or check the network and credentials to the print server.', MS_PNP);
+  ps(602, 'PrintService event 602: failed to reopen a printer connection (bad registry data)', 'Remove the dead printer connection, then connect again. If it repeats, delete the cached printer connection key under HKCU\\Printers\\Connections as administrator and reconnect.');
+  ps(808, 'PrintService event 808: spooler failed to load a plug-in module', 'A print driver or print monitor DLL failed to load. Reinstall the driver package as administrator, or update the vendor port monitor.', MS_PNP);
+  ps(815, 'PrintService event 815: spooler failed to register the RPC protocol sequence', 'Restart the Print Spooler and the RPC service, and check that no firewall or policy blocks the spooler RPC ports.');
+  ps(816, 'PrintService event 816: spooler detected an invalid RPC protocol sequence', 'Check the spooler configuration and RPC services, restart the Print Spooler, and run sfc /scannow if it repeats.');
+  ps(818, 'PrintService event 818: spooler RPC server failed to start', 'Start the Remote Procedure Call services and the Print Spooler, and check firewall or endpoint protection that may block the spooler RPC server.');
+  ps(822, 'PrintService event 822: unknown print processor or invalid data type', 'The driver data type does not match the printer. Reinstall the driver, or pick the x64 driver that matches the printer (PCL 6, PS, or UFR II).');
+  ps(824, 'PrintService event 824: fatal error while printing, filter pipeline stopped', 'Update the printer driver. If it repeats for one file type, try another driver type (PCL 6 instead of PostScript, or the other way round).');
+  ps(825, 'PrintService event 825: client side rendering failed', 'Update the printer driver, or turn client-side rendering off for the queue and let the server render the job.');
+  ps(828, 'PrintService event 828: print job failed with an error code', 'Clear the queue, restart the Print Spooler, and check the port and driver. The error code in the event shows the cause.');
+  ps(851, 'PrintService event 851: Point and Print not allowed by policy', 'A policy blocks Point and Print to this queue. Allow the print server in Point and Print Restrictions, or install the driver locally as administrator.', MS_PNP);
+  ps(852, 'PrintService event 852: driver could not be installed, a replacement driver was used', 'Windows used a different driver for the connection. If features are missing, preinstall the correct driver on this PC as administrator, then reconnect.', '');
+  ps(865, 'PrintService event 865: print job failures, driver isolation changed', 'The driver crashed or failed jobs, so the spooler isolated it. Update the printer driver; if it keeps failing, use a different driver type.');
+  ps(866, 'PrintService event 866: failed to create the Plug and Play printer device', 'Restart the Print Spooler and the PC. If it repeats, update the printer driver and check Plug and Play services.');
+  ps(867, 'PrintService event 867: WS-Print Port Monitor failed to initialize', 'For a network printer, use a Standard TCP/IP port instead of WSD. If you need WSD, restart the Function Discovery services and update Windows.');
+  ps(869, 'PrintService event 869: adding printer driver failed, no valid catalog', 'The driver is unsigned, damaged, or for the wrong architecture. Use a WHQL-signed x64 driver from HP, Canon, or Windows Update.', MS_PNP);
+  ps(870, 'PrintService event 870: spooler blocked the driver package download', 'The package failed the trust check. Use a signed driver from the vendor or Windows Update, install it as administrator, and update Windows.');
+  ps(871, 'PrintService event 871: job rejected by Device Control Print Restrictions', 'A policy (for example Device Control or Print Restrictions) blocked this job. Check the policy for this user, printer, or port, and allow the job on purpose.');
+
+  /* ---------- Service Control Manager events for the Print Spooler ---------- */
+  scm(7031, 'Event 7031: Print Spooler service terminated unexpectedly', 'A driver or job is crashing the spooler. Stop the spooler, delete the files in C:\\Windows\\System32\\spool\\PRINTERS, start it again, and update or remove the most recent printer driver.');
+  scm(7034, 'Event 7034: Print Spooler service terminated unexpectedly', 'The spooler crashed. Restart the Print Spooler, clear stuck jobs, and update the printer driver that was added last.');
+  scm(7023, 'Event 7023: Print Spooler service terminated with an error', 'Check the error code in the event. Restart the Print Spooler, clear the spool folder if needed, and run sfc /scannow.');
+  scm(7000, 'Event 7000: Print Spooler service failed to start', 'Check the service logon account, dependencies (RPC), and the System events just before this one. Set the service to Automatic and start it.');
+  scm(7009, 'Event 7009: timeout waiting for the Print Spooler to connect', 'Restart the Print Spooler and the PC. If it repeats, check for a stuck job or a driver loading slowly, and update the driver.');
+  scm(7011, 'Event 7011: timeout waiting for the Print Spooler to respond', 'The spooler hung (often a stuck job or driver). Restart it, clear the spool folder, and update the printer driver.');
+  scm(7024, 'Event 7024: Print Spooler service stopped with a service-specific error', 'Check the error code in the event. Restart the service, reinstall the last printer driver added, and run sfc /scannow.');
+  scm(1053, 'Event 1053: Print Spooler service did not respond in time', 'The service took too long to start. Set the Print Spooler Startup type to Automatic, restart it, and check the System events around the same time.');
+  scm(1058, 'Event 1058: Print Spooler service cannot be started (disabled or missing)', 'The service is disabled or its file is missing. Set it to Automatic in services.msc; if the service is missing, run sfc /scannow.');
+  scm(7043, 'Event 7043: Print Spooler did not shut down correctly', 'Check for a stuck job or driver when Windows shuts down. Update the printer driver and check the spool folder.');
+
+  /* ---------- Other events that affect printing ---------- */
+  ev('Event ID', 1000, 'Application Error event 1000: spoolsv.exe crashed', 'The Print Spooler crashed. Restart it, clear C:\\Windows\\System32\\spool\\PRINTERS, update the printer driver added last, and check the faulting module named in the event.', MS_PRINT, null, { ctx: 'spoolsv\\.exe' });
+  ev('Event ID', 1001, 'Windows Error Reporting event 1001: spoolsv.exe crash report', 'Windows saved a crash report for the Print Spooler. Restart the spooler, clear stuck jobs, and update or remove the printer driver that was added last.', MS_PRINT, null, { ctx: 'spoolsv\\.exe' });
+  ev('Event ID', 4098, 'Group Policy Printers event 4098: driver not found, needs to be downloaded', 'The shared printer driver is not on this PC. Install the printer driver as administrator first, or allow the print server in Point and Print Restrictions (see the event page).', MS_PNP, null, { ctx: 'printer|0x80070bcb' });
+  ev('Event ID', 8192, 'Group Policy Printers event 8192: driver not found, needs to be downloaded', 'The shared printer driver is not on this PC. Install the printer driver as administrator first, or allow the print server in Point and Print Restrictions (see the event page).', MS_PNP, null, { ctx: 'printer|0x80070bcb' });
+  ev('Event ID', 1111, 'TerminalServices-Printers event 1111: printer driver is unknown', 'The remote desktop session needs the printer driver on this PC. Install the driver locally as administrator, then reconnect the session.', MS_PNP, null, { ctx: 'printer|driver' });
+  ev('Event ID', 23, 'Print event 23: printer failed to initialize, driver could not be found', 'The printer driver is missing or wrong for this Windows version. Install the current x64 driver as administrator, then restart the Print Spooler.', MS_PNP, null, { ctx: 'printer|driver' });
+  ev('Event ID', 22, 'PrintSpooler event 22: failed to upgrade printer settings', 'The saved printer settings could not be applied to the new driver. Delete the queue, add the printer again with the current driver, and set its options again.', MS_PNP, null, { ctx: 'printer|driver' });
+  sig('Event ID', /failed\s+to\s+import\s+the\s+printer\s+driver/i, 'SpoolerWin32SPL event 1: failed to import the printer driver', 'The downloaded driver could not be imported (bad package or signature). Install the signed x64 driver locally as administrator.', MS_PNP);
+  ev('Event ID', 19, 'Windows Update event 19: an update failed to install', 'Open Update history for the error code. For 0x80070643 with KB5034441, the recovery partition is too small; follow KB5028997 to enlarge it. Run the Windows Update troubleshooter if other updates fail.', 'https://support.microsoft.com/help/5028997', null, { ctx: 'WindowsUpdateClient|Windows\\s+Update|KB\\d{6,7}' });
+  ev('Event ID', 5719, 'Netlogon event 5719: no domain controller available', 'This PC cannot reach a domain controller. Check the cable or Wi-Fi, DNS (use the domain DNS servers), VPN, and the time. Shared printers on the domain may fail until this is fixed.');
+  ev('Event ID', 1058, 'Group Policy event 1058: cannot access gpt.ini on the domain', 'The PC cannot read Group Policy from \\\\domain\\sysvol. Check DNS points to a domain controller, the network or VPN is up, and the computer account can read the share.', '', null, { ctx: 'Group Policy|gpt\\.ini|sysvol' });
+  ev('Event ID', 1030, 'Group Policy event 1030: cannot query Group Policy objects', 'The PC cannot reach a domain controller for Group Policy. Check DNS, network, VPN, and the time. Printer connections deployed by Group Policy may not apply until this is fixed.', '', null, { ctx: 'Group Policy' });
+  ev('Event ID', 1129, 'Group Policy event 1129: no network connectivity at logon', 'Group Policy could not run because the network was not ready. Connect Wi-Fi or Ethernet before logon (or start VPN), then run gpupdate /force.', '', null, { ctx: 'Group Policy' });
+  ev('Event ID', 4199, 'TCP/IP event 4199: duplicate IP address on the network', 'Another device uses the same IP address. Give the printer a free static address outside the DHCP pool, or fix the DHCP reservation, then restart the printer.', '');
+  ev('Event ID', 4227, 'WLAN-AutoConfig event 4227: failed to connect to the wireless network', 'Check the Wi-Fi password, signal, and router band (many printers use 2.4 GHz only). Reconnect the printer with its Wi-Fi setup, or use an Ethernet cable.', '');
+})();
+/* ==ERR-SIGS-END== */
+
+
+/* ---------- Paste the error: UI ---------- */
+(function errApp() {
+  const $id = (id) => document.getElementById(id);
+  const textEl = $id('errText'), formEl = $id('errForm'), hintEl = $id('errHint'), outEl = $id('errResult');
+  if (!textEl || !formEl || !hintEl || !outEl) return;
+  for (const el of document.querySelectorAll('[data-err-count]')) el.textContent = String(ERR_SIGS.length);
+  const HINT = 'Paste, then choose Find the fix.';
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let ticketText = '';
+
+  function node(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined && text !== null) el.textContent = text;
+    return el;
+  }
+  function browserInfo() {
+    const ua = navigator.userAgent || '';
+    let name = '', ver = '', m;
+    if ((m = /Edg\/(\d+)/.exec(ua))) { name = 'Edge'; ver = m[1]; }
+    else if ((m = /OPR\/(\d+)/.exec(ua))) { name = 'Opera'; ver = m[1]; }
+    else if ((m = /Firefox\/(\d+)/.exec(ua))) { name = 'Firefox'; ver = m[1]; }
+    else if ((m = /Chrome\/(\d+)/.exec(ua))) { name = 'Chrome'; ver = m[1]; }
+    else if ((m = /Version\/(\d+).*Safari\//.exec(ua))) { name = 'Safari'; ver = m[1]; }
+    let os = '';
+    if (/Windows NT/.test(ua)) os = 'Windows';
+    else if (/Android/.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    const short = (name + (ver ? ' ' + ver : '') + (os ? ' on ' + os : '')).trim();
+    return { short: short || 'this browser', full: ua || 'not available' };
+  }
+  function corrId() {
+    const hex = (n) => {
+      const a = new Uint8Array(n);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+      let s = '';
+      for (const v of a) s += v.toString(16).padStart(2, '0').toUpperCase();
+      return s;
+    };
+    return 'PT-' + hex(2) + '-' + hex(2);
+  }
+  function squash(t) { return t.replace(/\s+/g, ' ').trim(); }
+  function matchInfo(m) {
+    let title = m.rule.title, url = m.rule.url;
+    if (m.rule.dyn) {
+      const digits = (m.text.match(/\d+/) || [''])[0];
+      title = title.replace('{n}', digits);
+      url = 'https://support.microsoft.com/help/' + digits;
+    }
+    return { title: title, url: url };
+  }
+  function findMatches(text) {
+    const t0 = performance.now();
+    const found = [];
+    ERR_SIGS.forEach((rule, i) => {
+      if (rule.ctx && !rule.ctx.test(text)) return;
+      const m = rule.re.exec(text);
+      if (m) found.push({ rule: rule, text: squash(m[0]), i: i });
+    });
+    /* Drop a match that sits inside a longer match from another signature, or repeats an earlier one. */
+    const matches = found.filter((m, x) => !found.some((n, y) => {
+      if (y === x) return false;
+      const a = n.text.toLowerCase(), b = m.text.toLowerCase();
+      if (!a.includes(b)) return false;
+      return a.length > b.length || (a.length === b.length && y < x);
+    }));
+    return { matches: matches, ms: performance.now() - t0 };
+  }
+  function buildTicket(text, matches, diag, browser) {
+    const MAX = 4000;
+    let pasted = text;
+    if (pasted.length > MAX) pasted = pasted.slice(0, MAX) + '\n[... ' + (text.length - MAX) + ' more characters in the paste ...]';
+    const lines = [
+      'PrinterTool error ticket',
+      'Correlation ID: ' + diag.corr,
+      'Timestamp: ' + diag.iso + ' (local ' + diag.local + ')',
+      'URL: ' + diag.url,
+      'Browser: ' + browser.short + ' — ' + browser.full,
+      ''
+    ];
+    if (matches.length) {
+      lines.push('Matched signatures (' + matches.length + ' of ' + ERR_SIGS.length + '):');
+      for (const m of matches.slice(0, 12)) {
+        const info = matchInfo(m);
+        lines.push('- [' + m.rule.cat + '] ' + info.title + ' — "' + m.text.slice(0, 120) + '"');
+      }
+      if (matches.length > 12) lines.push('- ... and ' + (matches.length - 12) + ' more');
+    } else {
+      lines.push('Matched signatures: none (checked ' + ERR_SIGS.length + ' signatures)');
+    }
+    lines.push('', 'Pasted error:', '-----', pasted, '-----');
+    return lines.join('\n');
+  }
+  function toast(msgEl, text, bad) {
+    msgEl.textContent = text;
+    msgEl.className = 'err-copy-msg' + (bad ? ' bad' : '');
+    if (bad) return;
+    setTimeout(() => { if (msgEl.textContent === text) { msgEl.textContent = ''; msgEl.className = 'err-copy-msg'; } }, 2000);
+  }
+  function copyTicket(btn, msgEl) {
+    const finish = (ok) => {
+      if (ok) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy ticket'; }, 1800); }
+      toast(msgEl, ok ? 'Ticket copied to the clipboard.' : 'Copy failed. Select the text and copy it.', !ok);
+    };
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = ticketText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove(); finish(ok);
+      } catch (e) { finish(false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ticketText).then(() => finish(true), fallback);
+    else fallback();
+  }
+  function rainBlock(diag, browser) {
+    const rain = node('div', 'err-rain');
+    const inner = node('div', 'err-rain-in');
+    const top = node('div', 'err-rain-top');
+    const title = node('span', 'err-rain-title');
+    title.appendChild(node('i'));
+    title.appendChild(document.createTextNode('Diagnostics attached automatically'));
+    top.appendChild(title);
+    top.appendChild(node('span', 'err-rain-note', 'The box fills these in for the ticket'));
+    inner.appendChild(top);
+    const grid = node('dl', 'err-rain-grid');
+    const stamp = diag.iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+    const cells = [['c1', 'URL', diag.url], ['c2', 'Browser', browser.short], ['c3', 'Timestamp', stamp], ['c4', 'Correlation ID', diag.corr]];
+    for (const [cls, label, value] of cells) {
+      const cell = node('div', 'err-cell ' + cls);
+      cell.appendChild(node('dt', '', label));
+      const dd = node('dd', '', value);
+      dd.title = value;
+      cell.appendChild(dd);
+      grid.appendChild(cell);
+    }
+    inner.appendChild(grid);
+    rain.appendChild(inner);
+    return rain;
+  }
+  function render(text) {
+    const found = findMatches(text);
+    const matches = found.matches;
+    const now = new Date();
+    const diag = {
+      corr: corrId(), iso: now.toISOString(), url: location.href,
+      local: now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' +
+        String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0')
+    };
+    const browser = browserInfo();
+    const withLink = matches.filter((m) => { const info = matchInfo(m); return !!info.url; });
+    const mode = !matches.length ? 'none' : (withLink.length ? 'fix' : 'ticket');
+    ticketText = buildTicket(text, matches, diag, browser);
+
+    const frag = document.createDocumentFragment();
+    /* Head */
+    const head = node('div', 'err-res-head');
+    const labels = { fix: ['fix', 'Fix found'], ticket: ['ticket', 'Ticket ready'], none: ['none', 'No known match'] };
+    const status = node('span', 'err-status ' + labels[mode][0]);
+    status.appendChild(node('i'));
+    status.appendChild(document.createTextNode(labels[mode][1]));
+    head.appendChild(status);
+    let heading = '';
+    if (mode === 'fix') heading = matches.length === 1 ? 'Known error. Try this fix.' : matches.length + ' known signatures matched. Try these fixes.';
+    else if (mode === 'ticket') heading = 'Ticket ready to send.';
+    else heading = 'No known signature matched.';
+    head.appendChild(node('h2', '', heading));
+    const count = matches.length ? matches.length + (matches.length === 1 ? ' signature' : ' signatures') + ' matched' : 'no signature matched';
+    let sub = 'Scanned ' + ERR_SIGS.length + ' signatures in ' + (found.ms < 1 ? 'under 1' : Math.round(found.ms)) + ' ms: ' + count + '. ';
+    if (mode === 'fix') sub += 'Open a fix link below. If it does not help, the box can make a ticket with the details attached.';
+    else if (mode === 'ticket') sub += 'There is no direct fix link for this one, so the ticket below is pre-filled and ready to copy.';
+    else sub += 'Paste more of the error to try again, or copy the pre-filled ticket below.';
+    head.appendChild(node('p', 'err-res-sub', sub));
+    frag.appendChild(head);
+
+    /* Rainbow diagnostics */
+    frag.appendChild(rainBlock(diag, browser));
+
+    /* Matches */
+    if (matches.length) {
+      const cards = node('div', 'err-cards');
+      for (const m of matches.slice(0, 4)) {
+        const info = matchInfo(m);
+        const card = node('article', 'err-card');
+        const cardTop = node('div', 'err-card-top');
+        cardTop.appendChild(node('span', 'err-cat', m.rule.cat));
+        card.appendChild(cardTop);
+        card.appendChild(node('h3', '', info.title));
+        card.appendChild(node('p', 'err-fix', m.rule.fix));
+        const hit = node('p', 'err-hit', 'Found in the paste:');
+        hit.appendChild(node('code', '', m.text.length > 90 ? m.text.slice(0, 87) + '…' : m.text));
+        card.appendChild(hit);
+        if (info.url) {
+          const a = node('a', 'btn btn-primary btn-sm', 'Open fix guide');
+          a.href = info.url; a.target = '_blank'; a.rel = 'noopener';
+          a.setAttribute('aria-label', 'Open fix guide: ' + info.title + ' (opens in a new tab)');
+          card.appendChild(a);
+        }
+        cards.appendChild(card);
+      }
+      frag.appendChild(cards);
+      if (matches.length > 4) {
+        const extra = matches.slice(4).map((m) => matchInfo(m).title).join(' · ');
+        frag.appendChild(node('p', 'err-more', 'Also matched (' + (matches.length - 4) + '): ' + extra));
+      }
+    }
+
+    /* Ticket */
+    const ticket = node('div', 'err-ticket');
+    const tTop = node('div', 'err-ticket-top');
+    tTop.appendChild(node('strong', '', 'Ticket body'));
+    tTop.appendChild(node('span', 'err-ticket-note', mode === 'fix' ? 'For a ticket if the fix does not help.' : 'Pre-filled and ready to copy.'));
+    const act = node('div', 'err-ticket-act');
+    const msg = node('span', 'err-copy-msg');
+    msg.setAttribute('role', 'status');
+    const copyBtn = node('button', 'btn btn-secondary btn-sm', 'Copy ticket');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => copyTicket(copyBtn, msg));
+    act.appendChild(msg);
+    act.appendChild(copyBtn);
+    tTop.appendChild(act);
+    ticket.appendChild(tTop);
+    const pre = node('pre', '', ticketText);
+    pre.tabIndex = 0;
+    pre.setAttribute('aria-label', 'Pre-filled ticket body');
+    ticket.appendChild(pre);
+    frag.appendChild(ticket);
+
+    if (mode === 'fix') {
+      ticket.hidden = true;
+      const alt = node('div', 'err-alt');
+      const altBtn = node('button', 'btn btn-secondary btn-sm', 'Make a ticket instead');
+      altBtn.type = 'button';
+      const altNote = node('span', 'err-alt-note', 'The ticket gets the URL, browser, time, correlation ID, and your paste.');
+      alt.appendChild(altBtn);
+      alt.appendChild(altNote);
+      frag.appendChild(alt);
+      altBtn.addEventListener('click', () => {
+        ticket.hidden = false; alt.hidden = true;
+        ticket.scrollIntoView({ behavior: reduceMotion && reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+        copyBtn.focus({ preventScroll: true });
+      });
+    }
+
+    outEl.textContent = '';
+    outEl.appendChild(frag);
+    outEl.hidden = false;
+    outEl.scrollIntoView({ behavior: reduceMotion && reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  formEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = textEl.value.trim();
+    if (!raw) {
+      hintEl.textContent = 'Paste the error text first.';
+      hintEl.className = 'err-box-hint bad';
+      try { textEl.focus(); } catch (err) { /* ignore */ }
+      return;
+    }
+    hintEl.textContent = 'Checked in this browser. Nothing was sent.';
+    hintEl.className = 'err-box-hint';
+    render(raw);
+  });
+  textEl.addEventListener('input', () => {
+    if (!outEl.hidden) { outEl.hidden = true; outEl.textContent = ''; ticketText = ''; }
+    if (hintEl.classList.contains('bad')) { hintEl.textContent = HINT; hintEl.className = 'err-box-hint'; }
+  });
+  textEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (formEl.requestSubmit) formEl.requestSubmit(); else formEl.querySelector('button[type="submit"]').click();
+    }
+  });
 })();
 
 </script>
